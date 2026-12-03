@@ -125,20 +125,25 @@ public class FullBondValueGrid
 	extends ValueGrid
 {
 	private List<SliceElastic> _sliceElasticList = null;
+	private VertexEventComposite _vertexEventComposite = null;
 
 	/**
 	 * <i>FullBondValueGrid</i> Constructor
 	 * 
 	 * @param sliceElasticList List of <i>SliceElastic</i> Instances
+	 * @param vertexEventComposite <i>VertexEventComposite</i> Instance
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public FullBondValueGrid (
-		final List<SliceElastic> sliceElasticList)
+		final List<SliceElastic> sliceElasticList,
+		final VertexEventComposite vertexEventComposite)
 		throws Exception
 	{
-		if (null == (_sliceElasticList = sliceElasticList) || _sliceElasticList.isEmpty()) {
+		if (null == (_sliceElasticList = sliceElasticList) || _sliceElasticList.isEmpty() ||
+			null == (_vertexEventComposite = vertexEventComposite))
+		{
 			throw new Exception ("FullBondValueGrid Constructor => Invalid Inputs");
 		}
 	}
@@ -155,6 +160,17 @@ public class FullBondValueGrid
 	}
 
 	/**
+	 * Retrieve the <i>VertexEventComposite</i> Instance
+	 * 
+	 * @return <i>VertexEventComposite</i> Instance
+	 */
+
+	public VertexEventComposite vertexEventComposite()
+	{
+		return _vertexEventComposite;
+	}
+
+	/**
 	 * Retrieve the Time Node Map of Bond PV's
 	 * 
 	 * @return Time Node Map of Bond PV's
@@ -162,10 +178,6 @@ public class FullBondValueGrid
 
 	@Override public TreeMap<Double, List<Double>> timetoPVListMap()
 	{
-		if (_sliceElasticList.isEmpty()) {
-			return null;
-		}
-
 		TreeMap<Double, List<Double>> timetoPVListMap = new TreeMap<Double, List<Double>>();
 
 		for (SliceElastic sliceElastic : _sliceElasticList) {
@@ -195,6 +207,32 @@ public class FullBondValueGrid
 		timetoPVListMap.put (0., cashFlowList);
 
 		return timetoPVListMap;
+	}
+
+	/**
+	 * Retrieve the Exercise Probability Map
+	 * 
+	 * @return Exercise Probability Map
+	 */
+
+	@Override public TreeMap<Double, Double> exerciseProbabilityMap()
+	{
+		TreeMap<Double, Double> exerciseTimeToCleanPriceMap =
+			_vertexEventComposite.exerciseTimeToCleanPriceMap();
+
+		TreeMap<Double, Double> exerciseProbabilityMap = new TreeMap<Double, Double>();
+
+		for (SliceElastic sliceElastic : _sliceElasticList) {
+			VertexElastic leftVertexElastic = sliceElastic.leftVertexElastic();
+
+			double leftVertexTime = leftVertexElastic.inelastic().time();
+
+			if (exerciseTimeToCleanPriceMap.containsKey (leftVertexTime)) {
+				exerciseProbabilityMap.put (leftVertexTime, leftVertexElastic.exerciseLikelihood());
+			}
+		}
+
+		return exerciseProbabilityMap;
 	}
 
 	/**

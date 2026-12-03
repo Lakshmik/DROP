@@ -58,6 +58,9 @@ DROP Sample Bessel illustrates the Estimates of the Bessel Functions.
  * [***ModifiedFirstFrobeniusEstimate***](https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bessel/ModifiedFirstFrobeniusEstimate.java)
  <i>ModifiedFirstFrobeniusEstimate</i> illustrates the Frobenius Series Based Estimation for the Modified Bessel Function of the First Kind.
 
+ * [***ModifiedFirstHankelAsymptote***](https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bessel/ModifiedFirstHankelAsymptote.java)
+ <i>ModifiedFirstHankelAsymptote</i> illustrates the Large z Hankel Asymptote Series Based Estimation for the Modified Bessel Function of the First Kind.
+
  * [***ModifiedFirstIntegralEstimate***](https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bessel/ModifiedFirstIntegralEstimate.java)
  <i>ModifiedFirstIntegralEstimate</i> illustrates the Integral Based Estimation for the Modified Bessel Function of the First Kind for Non-Integer Orders.
 

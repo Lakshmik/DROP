@@ -15,6 +15,14 @@ import org.drip.service.env.EnvManager;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -90,8 +98,8 @@ import org.drip.service.env.EnvManager;
 
 /**
  * <i>OptimalTrajectoryTradeAnalysis</i> analyzes the Impact of Input Parameters on the Trade Scheduling
- * using the Equity Market Impact Functions determined empirically by Almgren, Thum, Hauptmann, and Li
- * (2005), using the Parameterization of Almgren (2003) for IBM. The References are:
+ * 	using the Equity Market Impact Functions determined empirically by Almgren, Thum, Hauptmann, and Li
+ * 	(2005), using the Parameterization of Almgren (2003) for IBM. The References are:
  *  
  * <br><br>
  *  <ul>
@@ -115,86 +123,83 @@ import org.drip.service.env.EnvManager;
  *  	</li>
  *  </ul>
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/TransactionCostAnalyticsLibrary.md">Transaction Cost Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/athl/README.md">Almgren, Thum, Hauptmann, and Li (2005) Calibration</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/TransactionCostAnalyticsLibrary.md">Transaction Cost Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/athl/README.md">Almgren, Thum, Hauptmann, and Li (2005) Calibration</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
 
-public class OptimalTrajectoryTradeAnalysis {
+public class OptimalTrajectoryTradeAnalysis
+{
 
 	private static final void TradeSizeSensitivity (
-		final double dblADVRatio,
-		final double dblTradeSize,
-		final LinearPermanentExpectationParameters lpep)
+		final double advRatio,
+		final double tradeSize,
+		final LinearPermanentExpectationParameters linearPermanentExpectationParameters)
 		throws Exception
 	{
-		double dblTradeTime = 0.5;
-		int iNumInterval = 10;
+		double tradeTime = 0.5;
+		int intervalCount = 10;
 
-		double dblRiskAversion = 1.e-02;
+		double riskAversion = 1.e-02;
 
-		ContinuousPowerImpact cpi = ContinuousPowerImpact.Standard (
-			dblTradeSize,
-			dblTradeTime,
-			lpep,
-			dblRiskAversion
-		);
+		PowerImpactContinuous powerImpactContinuous =
+			(PowerImpactContinuous) ContinuousPowerImpact.Standard (
+				tradeSize,
+				tradeTime,
+				linearPermanentExpectationParameters,
+				riskAversion
+			).generate();
 
-		PowerImpactContinuous pic = (PowerImpactContinuous) cpi.generate();
+		R1ToR1 holdingsFunction = powerImpactContinuous.holdings();
 
-		R1ToR1 r1ToR1Holdings = pic.holdings();
+		double[] holdingsArray = new double[intervalCount];
+		double[] executionTimeArray = new double[intervalCount];
 
-		double[] adblHoldings = new double[iNumInterval];
-		double[] adblExecutionTime = new double[iNumInterval];
-
-		for (int i = 1; i <= iNumInterval; ++i) {
-			adblExecutionTime[i - 1] = dblTradeTime * i / iNumInterval;
-
-			adblHoldings[i - 1] = r1ToR1Holdings.evaluate (adblExecutionTime[i - 1]);
+		for (int intervalIndex = 1; intervalIndex <= intervalCount; ++intervalIndex) {
+			holdingsArray[intervalIndex - 1] = holdingsFunction.evaluate (
+				executionTimeArray[intervalIndex - 1] = tradeTime * intervalIndex / intervalCount
+			);
 		}
 
-		String strDump = "";
+		String dump = "";
 
-		for (int i = 0; i < adblHoldings.length; ++i)
-			strDump = strDump + FormatUtil.FormatDouble (adblHoldings[i] / dblTradeSize, 2, 2, 100.) + "% | ";
+		for (int holdingsIndex = 0; holdingsIndex < holdingsArray.length; ++holdingsIndex) {
+			dump += FormatUtil.FormatDouble (holdingsArray[holdingsIndex] / tradeSize, 2, 2, 100.) + "% | ";
+		}
 
 		System.out.println (
-			"\t| " +
-			FormatUtil.FormatDouble (dblADVRatio, 2, 0, 100.) + "% | " + strDump +
-			FormatUtil.FormatDouble (pic.characteristicTime(), 1, 3, 1.) + " ||"
+			"\t| " + FormatUtil.FormatDouble (advRatio, 2, 0, 100.) + "% | " + dump +
+			FormatUtil.FormatDouble (powerImpactContinuous.characteristicTime(), 1, 3, 1.) + " ||"
 		);
 	}
 
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String[] astrArgs)
+		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
-		String strAssetName = "IBM";
-		double dblAverageDailyVolume = 6561000.;
-		double dblSharesOutstanding = 1728000000.;
-		double dblBaseDailyVolatility = 1.57;
-
-		double[] adblADVRatio = new double[] {
+		String assetName = "IBM";
+		double baseDailyVolatility = 1.57;
+		double averageDailyVolume = 6561000.;
+		double sharesOutstanding = 1728000000.;
+		double[] advRatioArray =
+		{
 			0.01,
 			0.02,
 			0.03,
@@ -208,41 +213,60 @@ public class OptimalTrajectoryTradeAnalysis {
 			0.30
 		};
 
-		LinearPermanentExpectationParameters lpep = new DynamicsParameters (
+		LinearPermanentExpectationParameters linearPermanentExpectationParameters = new DynamicsParameters (
 			new AssetFlowSettings (
-				strAssetName,
-				dblAverageDailyVolume,
-				dblSharesOutstanding,
-				dblBaseDailyVolatility
+				assetName,
+				averageDailyVolume,
+				sharesOutstanding,
+				baseDailyVolatility
 			)
 		).almgren2003();
 
 		System.out.println();
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                        Trade Size Dependence on the Execution Schedule                                       ||");
+		System.out.println (
+			"\t|                                        Trade Size Dependence on the Execution Schedule                                       ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                                L -> R :                                                                      ||");
+		System.out.println (
+			"\t|                                                L -> R :                                                                      ||"
+		);
 
-		System.out.println ("\t|                                                        Trade Size as a Fraction of ADV                                       ||");
+		System.out.println (
+			"\t|                                                        Trade Size as a Fraction of ADV                                       ||"
+		);
 
-		System.out.println ("\t|                                                        Execution Time Nodes                                                  ||");
+		System.out.println (
+			"\t|                                                        Execution Time Nodes                                                  ||"
+		);
 
-		System.out.println ("\t|                                                        Characteristic Time                                                   ||");
+		System.out.println (
+			"\t|                                                        Characteristic Time                                                   ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double dblADVRatio : adblADVRatio)
+		for (double advRatio : advRatioArray) {
 			TradeSizeSensitivity (
-				dblADVRatio,
-				dblADVRatio * dblAverageDailyVolume,
-				lpep
+				advRatio,
+				advRatio * averageDailyVolume,
+				linearPermanentExpectationParameters
 			);
+		}
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

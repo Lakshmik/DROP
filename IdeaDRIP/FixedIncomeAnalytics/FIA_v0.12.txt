@@ -34,7 +34,7 @@
  --------------------------
 
  --------------------------
- #3 - Scaling of Yield Volatility in Pricing Callable Tax-exempt Municipal Bonds
+ #3 - Scaling of Yield Volatility in Pricing Callable Tax-exempt Municipal Bonds [COVERED]
  --------------------------
  --------------------------
 	- Yield Analysis and Calibration of Scaling Factor

@@ -205,7 +205,7 @@ public abstract class FirstSchlafliIntegralEstimator extends BesselFirstKindEsti
 					final double z)
 					throws Exception
 				{
-					if (!NumberUtil.IsValid (alpha) || NumberUtil.IsValid (z)) {
+					if (!NumberUtil.IsValid (alpha) || !NumberUtil.IsValid (z)) {
 						throw new Exception (
 							"FirstSchlafliIntegralEstimator::NonIntegerForm::evaluate => Invalid Inputs"
 						);

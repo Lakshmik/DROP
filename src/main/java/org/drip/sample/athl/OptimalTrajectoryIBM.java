@@ -15,6 +15,14 @@ import org.drip.service.env.EnvManager;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -90,8 +98,8 @@ import org.drip.service.env.EnvManager;
 
 /**
  * <i>OptimalTrajectoryIBM</i> demonstrates the Trade Scheduling using the Equity Market Impact Functions
- * determined empirically by Almgren, Thum, Hauptmann, and Li (2005), using the Parameterization of Almgren
- * (2003) for IBM. The References are:
+ * 	determined empirically by Almgren, Thum, Hauptmann, and Li (2005), using the Parameterization of Almgren
+ * 	(2003) for IBM. The References are:
  *  
  * <br><br>
  *  <ul>
@@ -115,142 +123,141 @@ import org.drip.service.env.EnvManager;
  *  	</li>
  *  </ul>
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/TransactionCostAnalyticsLibrary.md">Transaction Cost Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/athl/README.md">Almgren, Thum, Hauptmann, and Li (2005) Calibration</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/TransactionCostAnalyticsLibrary.md">Transaction Cost Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/athl/README.md">Almgren, Thum, Hauptmann, and Li (2005) Calibration</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
 
-public class OptimalTrajectoryIBM {
+public class OptimalTrajectoryIBM
+{
 
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String[] astrArgs)
+		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
-		String strAssetName = "IBM";
-		double dblAverageDailyVolume = 6561000.;
-		double dblSharesOutstanding = 1728000000.;
-		double dblDailyVolatility = 1.57;
+		String assetName = "IBM";
+		double dailyVolatility = 1.57;
+		double averageDailyVolume = 6561000.;
+		double sharesOutstanding = 1728000000.;
 
-		double dblTradeSize = 656100.;
-		double dblTradeTime = 1.;
-		int iNumInterval = 20;
+		double tradeTime = 1.;
+		int intervalCount = 20;
+		double tradeSize = 656100.;
 
-		double dblRiskAversion = 1.e-02;
+		double riskAversion = 1.e-02;
 
-		ContinuousPowerImpact cpi = ContinuousPowerImpact.Standard (
-			dblTradeSize,
-			dblTradeTime,
+		PowerImpactContinuous powerImpactContinuous = (PowerImpactContinuous) ContinuousPowerImpact.Standard (
+			tradeSize,
+			tradeTime,
 			new DynamicsParameters (
 				new AssetFlowSettings (
-					strAssetName,
-					dblAverageDailyVolume,
-					dblSharesOutstanding,
-					dblDailyVolatility
+					assetName,
+					averageDailyVolume,
+					sharesOutstanding,
+					dailyVolatility
 				)
 			).almgren2003(),
-			dblRiskAversion
-		);
+			riskAversion
+		).generate();
 
-		PowerImpactContinuous pic = (PowerImpactContinuous) cpi.generate();
+		R1ToR1 holdingsFunction = powerImpactContinuous.holdings();
 
-		R1ToR1 r1ToR1Holdings = pic.holdings();
+		double[] holdingsArray = new double[intervalCount];
+		double[] executionTimeArray = new double[intervalCount];
 
-		double[] adblHoldings = new double[iNumInterval];
-		double[] adblExecutionTime = new double[iNumInterval];
-
-		for (int i = 1; i <= iNumInterval; ++i) {
-			adblExecutionTime[i - 1] = dblTradeTime * i / iNumInterval;
-
-			adblHoldings[i - 1] = r1ToR1Holdings.evaluate (adblExecutionTime[i - 1]);
+		for (int intervalIndex = 1; intervalIndex <= intervalCount; ++intervalIndex) {
+			holdingsArray[intervalIndex - 1] = holdingsFunction.evaluate (
+				executionTimeArray[intervalIndex - 1] = tradeTime * intervalIndex / intervalCount
+			);
 		}
 
-		DiscreteTradingTrajectory dtt = DiscreteTradingTrajectory.Standard (
-			adblExecutionTime,
-			adblHoldings
-		);
-
-		double[] adblTradeList = dtt.tradeList();
+		double[] tradeListArray =
+			DiscreteTradingTrajectory.Standard (executionTimeArray, holdingsArray).tradeList();
 
 		System.out.println();
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-----------------------------------||");
 
-		System.out.println ("\t| IBM ATHL 2005 Optimal Trajectory   ||");
+		System.out.println ("\t| IBM ATHL 2005 Optimal Trajectory  ||");
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-----------------------------------||");
 
-		System.out.println ("\t|       L -> R:                      ||");
+		System.out.println ("\t|       L -> R:                     ||");
 
-		System.out.println ("\t|             - Execution Time Node  ||");
+		System.out.println ("\t|             - Execution Time Node ||");
 
-		System.out.println ("\t|             - Holdings Remaining   ||");
+		System.out.println ("\t|             - Holdings Remaining  ||");
 
-		System.out.println ("\t|             - Trade List Amount    ||");
+		System.out.println ("\t|             - Trade List Amount   ||");
 
-		System.out.println ("\t|             - Holdings (%)         ||");
+		System.out.println ("\t|             - Holdings (%)        ||");
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-----------------------------------||");
 
-		for (int i = 1; i < adblExecutionTime.length; ++i)
+		for (int executionTimeIndex = 1;
+			executionTimeIndex < executionTimeArray.length;
+			++executionTimeIndex)
+		{
 			System.out.println (
 				"\t| " +
-				FormatUtil.FormatDouble (adblExecutionTime[i], 1, 2, 1.) + " | " +
-				FormatUtil.FormatDouble (adblHoldings[i], 6, 0, 1.) + " | " + 
-				FormatUtil.FormatDouble (adblTradeList[i - 1], 6, 0, 1.) + " | " + 
-				FormatUtil.FormatDouble (adblHoldings[i] / dblTradeSize, 2, 1, 100.) + "% ||"
+				FormatUtil.FormatDouble (executionTimeArray[executionTimeIndex], 1, 2, 1.) + " | " +
+				FormatUtil.FormatDouble (holdingsArray[executionTimeIndex], 6, 0, 1.) + " | " + 
+				FormatUtil.FormatDouble (tradeListArray[executionTimeIndex - 1], 5, 0, 1.) + " | " + 
+				FormatUtil.FormatDouble (holdingsArray[executionTimeIndex] / tradeSize, 2, 1, 100.) + "% ||"
 			);
+		}
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-----------------------------------||");
 
 		System.out.println();
 
-		System.out.println ("\t|----------------------------------------------------------------------||");
+		System.out.println ("\t|---------------------------------------------------------------------||");
 
-		System.out.println ("\t|       IBM ATHL 2005 Optimal Trajectory Transaction Cost Measures     ||");
+		System.out.println ("\t|      IBM ATHL 2005 Optimal Trajectory Transaction Cost Measures     ||");
 
-		System.out.println ("\t|----------------------------------------------------------------------||");
+		System.out.println ("\t|---------------------------------------------------------------------||");
 
 		System.out.println (
-			"\t| Transaction Cost Expectation ( X 10^-09)                  : " +
-			FormatUtil.FormatDouble (pic.transactionCostExpectation(), 4, 2, 1.e-09) + " ||"
+			"\t| Transaction Cost Expectation ( X 10^-06)                  : " +
+				FormatUtil.FormatDouble (powerImpactContinuous.transactionCostExpectation(), 3, 2, 1.e-06) +
+				" ||"
 		);
 
 		System.out.println (
 			"\t| Transaction Cost Variance ( X 10^-09)                     : " +
-			FormatUtil.FormatDouble (pic.transactionCostVariance(), 4, 2, 1.e-09) + " ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.transactionCostVariance(), 3, 2, 1.e-09) +
+				" ||"
 		);
 
 		System.out.println (
 			"\t| Characteristic Time                                       : " +
-			FormatUtil.FormatDouble (pic.characteristicTime(), 4, 2, 1.) + " ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.characteristicTime(), 3, 2, 1.) + " ||"
 		);
 
 		System.out.println (
 			"\t| Efficient Frontier Hyperboloid Boundary Value ( X 10^-12) : " +
-			FormatUtil.FormatDouble (pic.hyperboloidBoundaryValue(), 4, 2, 1.e-12) + " ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.hyperboloidBoundaryValue(), 3, 2, 1.e-12) +
+				" ||"
 		);
 
-		System.out.println ("\t|----------------------------------------------------------------------||");
+		System.out.println ("\t|---------------------------------------------------------------------||");
 
 		EnvManager.TerminateEnv();
 	}

@@ -11,7 +11,7 @@ Regression Analytics Library maintains various Variants of Regression Analytics,
 
  |        Document         | Link |
  |-------------------------|------|
- | Technical Specification | [*Latest*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/RegressionAnalytics/RegressionAnalytics_v7.85.pdf) [*Previous*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/RegressionAnalytics) |
+ | Technical Specification | [*Latest*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/RegressionAnalytics/RegressionAnalytics_v8.06.pdf) [*Previous*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/RegressionAnalytics) |
  | User Guide              |  |
  | API                     | [*Javadoc*](https://lakshmik.github.io/DROP/Javadoc/index.html)|
 
@@ -42,6 +42,19 @@ Regression Analytics Library maintains various Variants of Regression Analytics,
 	* The Solution
 	* Choice of Damping Parameters
 	* Geodesic Acceleration
+	* References
+ * The Levenberg-Marquardt Algorithm for Non-linear Least Squares Curve Fitting Problems
+	* Introduction
+	* The Gradient Descent Function
+	* The Gauss-Newton Method
+	* The Levenberg-Marquardt Method
+	* Numerical Implementation
+	* Initialization and Update of the LM Coefficient 𝝀 and the Coefficients 𝒄
+	* Computation and Rank-1 Update of the Jacobian 𝝏𝒚̂(𝒄)𝝏𝒄
+	* Convergence Criteria
+	* Regularizing Ill-conditioned Matrix Equations
+	* Multiple Minima and Sensitivity to the Initial Guess
+	* Error Analysis
 	* References
  * Tikhonov Regularization
 	* Overview

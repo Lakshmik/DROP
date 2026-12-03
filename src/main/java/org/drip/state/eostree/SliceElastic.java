@@ -130,6 +130,7 @@ public class SliceElastic
 	class LeftPVArray
 	{
 		double[] _preExerciseDirtyPrice = null;
+		double _exerciseLikelihood = Double.NaN;
 		double[] _postExerciseDirtyPrice = null;
 	}
 
@@ -192,20 +193,19 @@ public class SliceElastic
 
 	private LeftPVArray leftPVArray()
 	{
-		double[] rightPostExerciseDirtyPVArray = _rightVertexElastic.postExerciseDirtyPVArray();
-
-		VertexInelastic rightVertexInelastic = _rightVertexElastic.inelastic();
-
 		LeftPVArray leftPVArray = new LeftPVArray();
 
 		double leftTime = _leftVertexInelastic.time();
 
-		double timeGap = rightVertexInelastic.time() - leftTime;
+		double[] discountFactorArray = discountFactorArray();
 
 		double leftPayAmount = _leftVertexInelastic.payAmount();
 
+		int exerciseCount = 0;
 		leftPVArray._preExerciseDirtyPrice = new double[_flatYieldArray.length];
 		leftPVArray._postExerciseDirtyPrice = new double[_flatYieldArray.length];
+
+		double[] rightPostExerciseDirtyPVArray = _rightVertexElastic.postExerciseDirtyPVArray();
 
 		double leftDirtyExercisePrice = _exerciseTimeToPriceMap.containsKey (leftTime) ? 
 			_exerciseTimeToPriceMap.get (leftTime) + _leftVertexInelastic.accrual().amount() : Double.NaN;
@@ -216,8 +216,8 @@ public class SliceElastic
 				++rightDiscountFactorIndex)
 			{
 				leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex] = leftPayAmount + (
-					rightPostExerciseDirtyPVArray[rightDiscountFactorIndex] /
-						(1. + _flatYieldArray[rightDiscountFactorIndex] * timeGap)
+					rightPostExerciseDirtyPVArray[rightDiscountFactorIndex] *
+						discountFactorArray[rightDiscountFactorIndex]
 					);
 
 				if (Double.isNaN (leftDirtyExercisePrice)) {
@@ -232,6 +232,12 @@ public class SliceElastic
 						leftDirtyExercisePrice
 					);
 				}
+
+				if (leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] ==
+					leftDirtyExercisePrice)
+				{
+					++exerciseCount;
+				}
 			}
 		} else {
 			for (int rightDiscountFactorIndex = 0;
@@ -242,7 +248,7 @@ public class SliceElastic
 					0.5 * (
 						rightPostExerciseDirtyPVArray[rightDiscountFactorIndex] +
 							rightPostExerciseDirtyPVArray[rightDiscountFactorIndex + 1]
-					) / (1. + _flatYieldArray[rightDiscountFactorIndex] * timeGap)
+					) * discountFactorArray[rightDiscountFactorIndex]
 				);
 
 				if (Double.isNaN (leftDirtyExercisePrice)) {
@@ -257,9 +263,16 @@ public class SliceElastic
 						leftDirtyExercisePrice
 					);
 				}
+
+				if (leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] ==
+					leftDirtyExercisePrice)
+				{
+					++exerciseCount;
+				}
 			}
 		}
 
+		leftPVArray._exerciseLikelihood = ((double) (exerciseCount)) / ((double) (_flatYieldArray.length));
 		return leftPVArray;
 	}
 
@@ -350,6 +363,36 @@ public class SliceElastic
 	}
 
 	/**
+	 * Retrieve the Time Width corresponding to the Slice
+	 * 
+	 * @return Time Width corresponding to the Slice
+	 */
+
+	public double timeWidth()
+	{
+		return _rightVertexElastic.inelastic().time() - _leftVertexInelastic.time();
+	}
+
+	/**
+	 * Retrieve the Slice Discount Factor Array
+	 * 
+	 * @return Slice Discount Factor Array
+	 */
+
+	public double[] discountFactorArray()
+	{
+		double[] discountFactorArray = new double[_flatYieldArray.length];
+
+		double timeWidth = _rightVertexElastic.inelastic().time() - _leftVertexInelastic.time();
+
+		for (int yieldIndex = 0; yieldIndex < _flatYieldArray.length; ++yieldIndex) {
+			discountFactorArray[yieldIndex] = 1. / (1. + _flatYieldArray[yieldIndex] * timeWidth);
+		}
+
+		return discountFactorArray;
+	}
+
+	/**
 	 * Construct the Left <i>VertexElastic</i> Instance
 	 * 
 	 * @return Left <i>VertexElastic</i> Instance
@@ -363,7 +406,8 @@ public class SliceElastic
 			return null == leftPVArray ? null : new VertexElastic (
 				_leftVertexInelastic,
 				leftPVArray._postExerciseDirtyPrice,
-				leftPVArray._preExerciseDirtyPrice
+				leftPVArray._preExerciseDirtyPrice,
+				leftPVArray._exerciseLikelihood
 			);
 		} catch (Exception e) {
 			e.printStackTrace();

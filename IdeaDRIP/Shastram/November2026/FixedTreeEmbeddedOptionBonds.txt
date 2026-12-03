@@ -1,0 +1,46 @@
+
+ --------------------------
+ #1 - A Model for Valuing Bonds with Embedded Options
+ --------------------------
+ 1.1) Transaction Costs
+	- Refinancing Costs on a Call => Debt refinanced on a call - transaction costs
+	- Tree incorporation - Call option exercise should exceed the refinancing costs
+	- Debt Refinancing at Maturity in the tree
+ 1.2) After-tax Valuation
+	- Bonds on an After-tax Basis
+	- Scaling the Yield Curve by the Tax Rate => Multiplying the entire on-the-run yield curve by 1-TaxRate
+	- Impact of Volatility in the Tax-adjusted Curve
+ --------------------------
+ 1.3) Analysis and Enhancement: (Cumulative => 5/12)
+	- Augment the grid on a flat forward yield basis to accommodate events (American exercise, coupons, sinks)
+	- Basis yield spread and OAS calculation
+	- Jacobian and Hessian on the state
+ --------------------------
+ --------------------------
+
+ --------------------------
+ #2 - AAA Municipal Curve
+ --------------------------
+ 2.1) Overview
+	- Each year for 30 years, and a smoothing extrapolation technique later
+ 2.2) Constituent Selection
+	- AAA-rated General Obligation GO and certain revenue bonds
+		- 5% coupon and a minimum call protection of at least 4 years
+		- AAA-grade by both by S&P and Moody’s
+		- GO/revenue bond for Education, General Purpose, and Public Improvement and Utilities, i.e., electricity, power, water, sewer
+		- At least one customer buy with a quantity size greater than on equal to 50,000 notional size in the last 3 months
+ --------------------------
+ 2.3) Analysis and Enhancement: (Cumulative => 8/12)
+	- <10Y non call Flat forward + >10Y callable bond Nelder Mead optimization on basket of callables
+	- Jacobian and Hessian on the state to the quotes
+	- Linking Nelder Mead insights to curve construction steps
+ --------------------------
+ --------------------------
+
+ --------------------------
+ #3 - Scaling of Yield Volatility in Pricing Callable Tax-exempt Municipal Bonds
+ --------------------------
+ --------------------------
+	- Yield Analysis and Calibration of Scaling Factor
+ --------------------------
+ 

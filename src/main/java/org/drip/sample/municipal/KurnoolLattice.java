@@ -383,7 +383,7 @@ public class KurnoolLattice
 		System.out.println ("\t||------------------------------------||");
 
 		for (SliceElastic segmentElastic :
-			bondEvaluator.backwardsInduction (spotDate, kalotayWilliamsFabozzi))
+			bondEvaluator.backwardsInduction (spotDate, kalotayWilliamsFabozzi).sliceElasticList())
 		{
 			VertexElastic rightVertexElastic = segmentElastic.rightVertexElastic();
 

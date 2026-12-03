@@ -151,32 +151,6 @@ public class FullBondEvaluator
 
 		boolean isAccrual = timeToAccrualMap.containsKey (time);
 
-		String eventFlags = "[";
-
-		if (isMaturity) {
-			eventFlags += "MATURITY, ";
-		}
-
-		if (isPrincipalPayDown) {
-			eventFlags += "PRINCIPALPAYDOWN, ";
-		}
-
-		if (isFullCoupon) {
-			eventFlags += "FULLCOUPON, ";
-		}
-
-		if (isAccrual) {
-			eventFlags += "ACCRUAL, ";
-		}
-
-		if (isExercisable) {
-			eventFlags += "EXERCISABLE, ";
-		}
-
-		if (vertexEventComposite.isCalibrationPillar (time)) {
-			eventFlags += "CALIBRATIONPILLAR, ";
-		}
-
 		try {
 			return new VertexInelastic (
 				time,
@@ -184,7 +158,19 @@ public class FullBondEvaluator
 				(isPrincipalPayDown ? timeToPrincipalPaydownMap.get (time) : (isMaturity ? 1. : 0.)) +
 					(isFullCoupon ? payTimeToFullCouponMap.get (time) : 0.),
 				isAccrual ? timeToAccrualMap.get (time) : VertexAccrual.Zero(),
-				eventFlags + "]"
+				"[" + (
+					isAccrual ? "A" : " "
+				) + (
+					vertexEventComposite.isCalibrationPillar (time) ? "C" : " "
+				) + (
+					isExercisable ? "E" : " "
+				) + (
+					isFullCoupon ? "F" : " "
+				) + (
+					isMaturity ? "M" : " "
+				) + (
+					isPrincipalPayDown ? "P" : " "
+				) + "]"
 			);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -222,15 +208,15 @@ public class FullBondEvaluator
 	}
 
 	/**
-	 * Roll the List of <i>SliceElastic</i> Instances Backwards
+	 * Roll the List of <i>SliceElastic</i> Backwards and generate the <i>FullBondValueGrid</i> Instance
 	 * 
 	 * @param spotDate Spot Date
 	 * @param kalotayWilliamsFabozzi Calibrated <i>KalotayWilliamsFabozzi</i> Instance
 	 * 
-	 * @return List of <i>SliceElastic</i> Instances Backwards
+	 * @return <i>FullBondValueGrid</i> Instance
 	 */
 
-	public List<SliceElastic> backwardsInduction (
+	public FullBondValueGrid backwardsInduction (
 		final JulianDate spotDate,
 		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi)
 	{
@@ -311,7 +297,13 @@ public class FullBondEvaluator
 			rightVertexTime = leftVertexTime;
 		}
 
-		return sliceElasticList;
+		try {
+			return new FullBondValueGrid (sliceElasticList, vertexEventComposite);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
 	}
 
 	/**
@@ -348,13 +340,7 @@ public class FullBondEvaluator
 		final JulianDate spotDate,
 		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi)
 	{
-		try {
-			return new FullBondValueGrid (backwardsInduction (spotDate, kalotayWilliamsFabozzi));
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		return null;
+		return backwardsInduction (spotDate, kalotayWilliamsFabozzi);
 	}
 
 	/**

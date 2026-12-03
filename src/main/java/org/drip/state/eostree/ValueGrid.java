@@ -132,6 +132,14 @@ public abstract class ValueGrid
 	public abstract TreeMap<Double, List<Double>> timetoPVListMap();
 
 	/**
+	 * Retrieve the Exercise Probability Map
+	 * 
+	 * @return Exercise Probability Map
+	 */
+
+	public abstract TreeMap<Double, Double> exerciseProbabilityMap();
+
+	/**
 	 * Retrieve the PV
 	 * 
 	 * @return The PV

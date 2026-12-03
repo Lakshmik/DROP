@@ -11,6 +11,14 @@ import org.drip.service.env.EnvManager;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -111,169 +119,211 @@ import org.drip.service.env.EnvManager;
  *  	</li>
  *  </ul>
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/TransactionCostAnalyticsLibrary.md">Transaction Cost Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/athl/README.md">Almgren, Thum, Hauptmann, and Li (2005) Calibration</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/TransactionCostAnalyticsLibrary.md">Transaction Cost Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/athl/README.md">Almgren, Thum, Hauptmann, and Li (2005) Calibration</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
 
-public class EquityMarketImpactIBM {
+public class EquityMarketImpactIBM
+{
 
 	private static final void TemporaryImpactReconciler (
-		final TemporaryImpact ti,
-		final double dblTradeSize,
-		final double dblTime,
-		final double dblNormalizedTemporaryImpactReconciler,
-		final double dblDenormalizedTemporaryImpactReconciler,
-		final double dblDenormalizedPermanentImpact,
-		final double dblRealizedImpactReconciler)
+		final TemporaryImpact temporaryImpact,
+		final double tradeSize,
+		final double time,
+		final double normalizedTemporaryImpactReconciler,
+		final double denormalizedTemporaryImpactReconciler,
+		final double denormalizedPermanentImpact,
+		final double realizedImpactReconciler)
 		throws Exception
 	{
-		double dblNormalizedTemporaryImpact = ti.evaluate (
-			dblTradeSize / (ti.assetFlowSettings().averageDailyVolume() * dblTime)
-		);
-
-		double dblDenormalizedTemporaryImpact = ti.evaluate (
-			dblTradeSize,
-			dblTime
-		);
+		double denormalizedTemporaryImpact = temporaryImpact.evaluate (tradeSize, time);
 
 		System.out.println (
-			"\t| " +
-			FormatUtil.FormatDouble (dblTime, 1, 1, 1.) + " | " +
-			FormatUtil.FormatDouble (dblNormalizedTemporaryImpact, 1, 3, 1.) + " | " +
-			FormatUtil.FormatDouble (dblNormalizedTemporaryImpactReconciler, 1, 3, 1.) + " || " +
-			FormatUtil.FormatDouble (dblDenormalizedTemporaryImpact, 2, 0, 100.) + " | " +
-			FormatUtil.FormatDouble (dblDenormalizedTemporaryImpactReconciler, 2, 0, 1.) + " ||" +
-			FormatUtil.FormatDouble (dblDenormalizedPermanentImpact + dblDenormalizedTemporaryImpact, 2, 0, 100.) + " | " +
-			FormatUtil.FormatDouble (dblRealizedImpactReconciler, 2, 0, 1.) + " ||"
+			"\t| " + FormatUtil.FormatDouble (
+				time,
+				1,
+				1,
+				1.
+			) + " | " + FormatUtil.FormatDouble (
+				temporaryImpact.evaluate (
+					tradeSize / (temporaryImpact.assetFlowSettings().averageDailyVolume() * time)
+				),
+				1,
+				3,
+				1.
+			) + " | " + FormatUtil.FormatDouble (
+				normalizedTemporaryImpactReconciler,
+				1,
+				3,
+				1.
+			) + " || " + FormatUtil.FormatDouble (
+				denormalizedTemporaryImpact,
+				2,
+				0,
+				100.
+			) + " | " + FormatUtil.FormatDouble (
+				denormalizedTemporaryImpactReconciler,
+				2,
+				0,
+				1.
+			) + " ||" + FormatUtil.FormatDouble (
+				denormalizedPermanentImpact + denormalizedTemporaryImpact,
+				2,
+				0,
+				100.
+			) + " | " + FormatUtil.FormatDouble (
+				realizedImpactReconciler,
+				2,
+				0,
+				1.
+			) + " ||"
 		);
 	}
 
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String[] astrArgs)
+		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
-		String strAssetName = "IBM";
-		double dblAverageDailyVolume = 6561000.;
-		double dblSharesOutstanding = 1728000000.;
-		double dblDailyVolatility = 1.57;
-		double dblTradeSize = 656100.;
-		double dblTradeTime = 1.;
+		double tradeTime = 1.;
+		String assetName = "IBM";
+		double tradeSize = 656100.;
+		double dailyVolatility = 1.57;
+		double averageDailyVolume = 6561000.;
+		double sharesOutstanding = 1728000000.;
 
-		double dblInverseTurnoverReconciler = 263.374;
-		double dblNormalizedTradeSizeReconciler = 0.1;
-		double dblNormalizedPermanentImpactReconciler = 0.126;
-		double dblDenormalizedPermanentImpactReconciler = 19.86;
-
-		double[] adblTime = new double[] {
+		double inverseTurnoverReconciler = 263.374;
+		double normalizedTradeSizeReconciler = 0.1;
+		double normalizedPermanentImpactReconciler = 0.126;
+		double denormalizedPermanentImpactReconciler = 19.86;
+		double[] timeArray =
+		{
 			0.1,
 			0.2,
 			0.5
 		};
-
-		double[] adblNormalizedTemporaryImpactReconciler = new double[] {
+		double[] normalizedTemporaryImpactReconcilerArray =
+		{
 			0.142,
 			0.094,
 			0.054
 		};
-
-		double[] adblDenormalizedTemporaryImpactReconciler = new double[] {
+		double[] denormalizedTemporaryImpactReconcilerArray =
+		{
 			22,
 			15,
 			8
 		};
-
-		double[] adblRealizedImpactReconciler = new double[] {
+		double[] realizedImpactReconcilerArray = new double[] {
 			32,
 			25,
 			18
 		};
 
-		AssetFlowSettings afs = new AssetFlowSettings (
-			strAssetName,
-			dblAverageDailyVolume,
-			dblSharesOutstanding,
-			dblDailyVolatility
+		AssetFlowSettings assetFlowSettings = new AssetFlowSettings (
+			assetName,
+			averageDailyVolume,
+			sharesOutstanding,
+			dailyVolatility
 		);
 
-		TemporaryImpact ti = new TemporaryImpact (afs);
+		TemporaryImpact temporaryImpact = new TemporaryImpact (assetFlowSettings);
 
-		PermanentImpactNoArbitrage pina = new PermanentImpactNoArbitrage (afs);
+		PermanentImpactNoArbitrage permanentImpactNoArbitrage =
+			new PermanentImpactNoArbitrage (assetFlowSettings);
 
-		double dblDenormalizedPermanentImpact = pina.evaluate (
-			dblTradeSize,
-			dblTradeTime
-		);
-
-		double dblNormalizedPermanentImpact = pina.evaluate (dblTradeSize / (afs.averageDailyVolume() * dblTradeTime));
+		double denormalizedPermanentImpact = permanentImpactNoArbitrage.evaluate (tradeSize, tradeTime);
 
 		System.out.println();
 
 		System.out.println ("\t|-------------------------------------------||");
 
-		System.out.println ("\t|  Asset                   =>  " + strAssetName);
+		System.out.println ("\t|  Asset                   =>  " + assetName);
 
-		System.out.println ("\t|  Average Daily Volume    => " + FormatUtil.FormatDouble (dblAverageDailyVolume, 1, 0, 1.));
+		System.out.println (
+			"\t|  Average Daily Volume    => " + FormatUtil.FormatDouble (averageDailyVolume, 1, 0, 1.)
+		);
 
-		System.out.println ("\t|  Shares Outstanding      => " + FormatUtil.FormatDouble (dblSharesOutstanding, 1, 0, 1.));
+		System.out.println (
+			"\t|  Shares Outstanding      => " + FormatUtil.FormatDouble (sharesOutstanding, 1, 0, 1.)
+		);
 
-		System.out.println ("\t|  Daily Volatility        => " + FormatUtil.FormatDouble (dblDailyVolatility, 1, 2, 1.) + "%");
+		System.out.println (
+			"\t|  Daily Volatility        => " + FormatUtil.FormatDouble (dailyVolatility, 1, 2, 1.) + "%"
+		);
 
-		System.out.println ("\t|  Trade Size              => " + FormatUtil.FormatDouble (dblTradeSize, 1, 0, 1.));
+		System.out.println (
+			"\t|  Trade Size              => " + FormatUtil.FormatDouble (tradeSize, 1, 0, 1.)
+		);
 
 		System.out.println ("\t|-------------------------------------------||\n");
 
-		System.out.println ("\t|--------------------------------------------------------||");
+		System.out.println ("\t|------------------------------------------------------||");
 
-		System.out.println ("\t|  ALMGREN, THUM, HAUPTMANN, and LI (2005) PERM. RECON   ||");
+		System.out.println ("\t| ALMGREN, THUM, HAUPTMANN, and LI (2005) PERM. RECON  ||");
 
-		System.out.println ("\t|--------------------------------------------------------||");
+		System.out.println ("\t|------------------------------------------------------||");
 
 		System.out.println (
 			"\t|  Inverse Turn-over              => " +
-			FormatUtil.FormatDouble (afs.inverseTurnover(), 3, 3, 1.) + " | " +
-			FormatUtil.FormatDouble (dblInverseTurnoverReconciler, 3, 3, 1.) + " ||"
+			FormatUtil.FormatDouble (assetFlowSettings.inverseTurnover(), 2, 3, 1.) + " | " +
+			FormatUtil.FormatDouble (inverseTurnoverReconciler, 2, 3, 1.) + " ||"
 		);
 
 		System.out.println (
-			"\t|  Normalized Trade Size          => " +
-			FormatUtil.FormatDouble (afs.normalizeTradeSize (dblTradeSize, dblTradeTime), 3, 3, 1.) + " | " +
-			FormatUtil.FormatDouble (dblNormalizedTradeSizeReconciler, 3, 3, 1.) + " ||"
+			"\t|  Normalized Trade Size          => " + FormatUtil.FormatDouble (
+				assetFlowSettings.normalizeTradeSize (tradeSize, tradeTime),
+				2,
+				3,
+				1.
+			) + " | " + FormatUtil.FormatDouble (
+				normalizedTradeSizeReconciler,
+				2,
+				3,
+				1.
+			) + " ||"
 		);
 
 		System.out.println (
-			"\t|  Normalized Permanent Impact    => " +
-			FormatUtil.FormatDouble (2. * dblNormalizedPermanentImpact, 3, 3, 1.) + " | " +
-			FormatUtil.FormatDouble (dblNormalizedPermanentImpactReconciler, 3, 3, 1.) + " ||"
+			"\t|  Normalized Permanent Impact    => " + FormatUtil.FormatDouble (
+				2. * permanentImpactNoArbitrage.evaluate (
+					tradeSize / (assetFlowSettings.averageDailyVolume() * tradeTime)
+				),
+				2,
+				3,
+				1.
+			) + " | " + FormatUtil.FormatDouble (
+				normalizedPermanentImpactReconciler,
+				2,
+				3,
+				1.
+			) + " ||"
 		);
 
 		System.out.println (
 			"\t|  De-normalized Permanent Impact => " +
-			FormatUtil.FormatDouble (2. * dblDenormalizedPermanentImpact, 3, 3, 100.) + " | " +
-			FormatUtil.FormatDouble (dblDenormalizedPermanentImpactReconciler, 3, 3, 1.) + " ||"
+			FormatUtil.FormatDouble (2. * denormalizedPermanentImpact, 2, 3, 100.) + " | " +
+			FormatUtil.FormatDouble (denormalizedPermanentImpactReconciler, 2, 3, 1.) + " ||"
 		);
 
-		System.out.println ("\t|--------------------------------------------------------||\n");
+		System.out.println ("\t|------------------------------------------------------||\n");
 
 		System.out.println ("\t|-------------------------------------------------||");
 
@@ -299,16 +349,17 @@ public class EquityMarketImpactIBM {
 
 		System.out.println ("\t|-------------------------------------------------||");
 
-		for (int i = 0; i < adblTime.length; ++i)
+		for (int timeIndex = 0; timeIndex < timeArray.length; ++timeIndex) {
 			TemporaryImpactReconciler (
-				ti,
-				dblTradeSize,
-				adblTime[i],
-				adblNormalizedTemporaryImpactReconciler[i],
-				adblDenormalizedTemporaryImpactReconciler[i],
-				dblDenormalizedPermanentImpact,
-				adblRealizedImpactReconciler[i]
+				temporaryImpact,
+				tradeSize,
+				timeArray[timeIndex],
+				normalizedTemporaryImpactReconcilerArray[timeIndex],
+				denormalizedTemporaryImpactReconcilerArray[timeIndex],
+				denormalizedPermanentImpact,
+				realizedImpactReconcilerArray[timeIndex]
 			);
+		}
 
 		System.out.println ("\t|-------------------------------------------------||\n");
 

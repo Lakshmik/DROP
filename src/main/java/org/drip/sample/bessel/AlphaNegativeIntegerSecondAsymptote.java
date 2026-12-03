@@ -12,6 +12,14 @@ import org.drip.specialfunction.gamma.EulerIntegralSecondKind;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -108,14 +116,15 @@ import org.drip.specialfunction.gamma.EulerIntegralSecondKind;
  * 			Wikipedia (2019): Bessel Function https://en.wikipedia.org/wiki/Bessel_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bessel/README.md">Estimates of the Bessel Functions</a></li>
- *  </ul>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/bessel/README.md">Estimates of the Bessel Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -149,27 +158,33 @@ public class AlphaNegativeIntegerSecondAsymptote
 
 		System.out.println ("\t|----------------------------------------------------||");
 
-		for (double alpha : alphaArray)
-		{
-			for (double z : zArray)
-			{
-				String display = "\t| [" +
-					FormatUtil.FormatDouble (alpha, 1, 1, 1., false) + ", " +
-					FormatUtil.FormatDouble (z, 1, 8, 1., false) + "] => " +
-					FormatUtil.FormatDouble (
-						besselSecondKindEstimatorAsymptote.bigY (
-							alpha,
-							z
-						), 1, 10, 1.
-					) + " | " +
-					FormatUtil.FormatDouble (
-						besselSecondKindEstimator.bigY (
-							alpha,
-							z
-						), 1, 10, 1.
-					) + " |";
-
-				System.out.println (display + "|");
+		for (double alpha : alphaArray) {
+			for (double z : zArray) {
+				System.out.println (
+					"\t| [" + FormatUtil.FormatDouble (
+						alpha,
+						1,
+						1,
+						1.,
+						false
+					) + ", " + FormatUtil.FormatDouble (
+						z,
+						1,
+						8,
+						1.,
+						false
+					) + "] => " + FormatUtil.FormatDouble (
+						besselSecondKindEstimatorAsymptote.bigY (alpha, z),
+						1,
+						10,
+						1.
+					) + " | " + FormatUtil.FormatDouble (
+						besselSecondKindEstimator.bigY (alpha, z),
+						1,
+						10,
+						1.
+					) + " |" + "|"
+				);
 			}
 
 			System.out.println ("\t|----------------------------------------------------||");
@@ -196,26 +211,26 @@ public class AlphaNegativeIntegerSecondAsymptote
 		int quadratureCount = 75;
 		double[] alphaArray =
 		{
-			-1.0,
-			-2.0,
-			-3.0,
-			-4.0,
-			-5.0,
-			-6.0,
-			-7.0,
-			-8.0,
+			-1.,
+			-2.,
+			-3.,
+			-4.,
+			-5.,
+			-6.,
+			-7.,
+			-8.,
 		};
 		double[] zArray =
 		{
-			0.0,
-			1.0,
-			2.0,
-			3.0,
-			4.0,
-			5.0,
-			6.0,
-			7.0,
-			8.0,
+			0.,
+			1.,
+			2.,
+			3.,
+			4.,
+			5.,
+			6.,
+			7.,
+			8.,
 		};
 
 		BesselY (

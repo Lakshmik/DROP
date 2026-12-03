@@ -123,6 +123,7 @@ import org.drip.numerical.common.NumberUtil;
 public class VertexElastic
 {
 	private VertexInelastic _inelastic = null;
+	private double _exerciseLikelihood = Double.NaN;
 	private double[] _preExerciseDirtyPVArray = null;
 	private double[] _postExerciseDirtyPVArray = null;
 
@@ -152,7 +153,7 @@ public class VertexElastic
 		}
 
 		try {
-			return new VertexElastic (inelastic, pvArray, pvArray);
+			return new VertexElastic (inelastic, pvArray, pvArray, 0.);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -166,6 +167,7 @@ public class VertexElastic
 	 * @param inelastic Underlying <i>VertexInelastic</i> Instance
 	 * @param postExerciseDirtyPVArray Vertex Post-exercise Dirty PV Array
 	 * @param preExerciseDirtyPVArray Vertex Post-exercise Dirty PV Array
+	 * @aparam exerciseLikelihood Exercise Likelihood
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
@@ -173,14 +175,17 @@ public class VertexElastic
 	public VertexElastic (
 		final VertexInelastic inelastic,
 		final double[] postExerciseDirtyPVArray,
-		final double[] preExerciseDirtyPVArray)
+		final double[] preExerciseDirtyPVArray,
+		final double exerciseLikelihood)
 		throws Exception
 	{
 		if (null == (_inelastic = inelastic) ||
 			null == (_postExerciseDirtyPVArray = postExerciseDirtyPVArray) ||
 				0 == _postExerciseDirtyPVArray.length || !NumberUtil.IsValid (_postExerciseDirtyPVArray) ||
 			null == (_preExerciseDirtyPVArray = preExerciseDirtyPVArray) ||
-				0 == _preExerciseDirtyPVArray.length || !NumberUtil.IsValid (_preExerciseDirtyPVArray))
+				0 == _preExerciseDirtyPVArray.length || !NumberUtil.IsValid (_preExerciseDirtyPVArray) ||
+			!NumberUtil.IsValid (_exerciseLikelihood = exerciseLikelihood) ||
+				1. < _exerciseLikelihood || 0. > _exerciseLikelihood)
 		{
 			throw new Exception ("VertexElastic Constructor => Invalid Inputs");
 		}
@@ -217,6 +222,17 @@ public class VertexElastic
 	public double[] preExerciseDirtyPVArray()
 	{
 		return _preExerciseDirtyPVArray;
+	}
+
+	/**
+	 * Retrieve the Exercise Likelihood
+	 * 
+	 * @return Exercise Likelihood
+	 */
+
+	public double exerciseLikelihood()
+	{
+		return _exerciseLikelihood;
 	}
 
 	/**

@@ -126,14 +126,24 @@ public class ProxyBondValueGrid
 	extends ValueGrid
 {
 	private TreeMap<Double, List<Double>> _timetoPVListMap = null;
+	private TreeMap<Double, Double> _exerciseProbabilityMap = null;
+	private TreeMap<Double, Double> _exerciseTimeToCleanPriceMap = null;
 
 	/**
-	 * Empty <i>ProxyBondValueGrid</i> Constructor
+	 * <i>ProxyBondValueGrid</i> Constructor
+	 * 
+	 * @param exerciseTimeToCleanPriceMap Exercise Time to Clean Price Map
+	 * @param exerciseProbabilityMap Map of Exercise Probabilities
 	 */
 
-	public ProxyBondValueGrid()
+	public ProxyBondValueGrid (
+		final TreeMap<Double, Double> exerciseTimeToCleanPriceMap,
+		final TreeMap<Double, Double> exerciseProbabilityMap)
 	{
 		_timetoPVListMap = new TreeMap<Double, List<Double>>();
+
+		_exerciseProbabilityMap = exerciseProbabilityMap;
+		_exerciseTimeToCleanPriceMap = exerciseTimeToCleanPriceMap;
 	}
 
 	/**
@@ -172,6 +182,28 @@ public class ProxyBondValueGrid
 	}
 
 	/**
+	 * Retrieve the Exercise Time to Clean Exercise Price
+	 * 
+	 * @return Exercise Time to Clean Exercise Price
+	 */
+
+	public TreeMap<Double, Double> exerciseTimeToCleanPriceMap()
+	{
+		return _exerciseTimeToCleanPriceMap;
+	}
+
+	/**
+	 * Retrieve the Exercise Probability Map
+	 * 
+	 * @return Exercise Probability Map
+	 */
+
+	public TreeMap<Double, Double> exerciseProbabilityMap()
+	{
+		return _exerciseProbabilityMap;
+	}
+
+	/**
 	 * 'JSON-ize' the State
 	 * 
 	 * @param prefix The JSON Prefix
@@ -182,7 +214,10 @@ public class ProxyBondValueGrid
 	public String toString (
 		final String prefix)
 	{
-		return prefix + " {Time to PV List Map: " + _timetoPVListMap + "}";
+		return prefix + " {" +
+			"Exercise Time To Clean Price Map: " + _exerciseTimeToCleanPriceMap +
+			"Time to PV List Map: " + _timetoPVListMap +
+		"}";
 	}
 
 	/**

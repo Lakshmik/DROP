@@ -329,6 +329,17 @@ public abstract class CompositePeriod {
 	}
 
 	/**
+	 * Retrieve the Coupon Day Count
+	 * 
+	 * @return The Coupon Day Count
+	 */
+
+	public String couponDC()
+	{
+		return _lsCUP.get (0).couponDC();
+	}
+
+	/**
 	 * Convert the Coupon Frequency into a Tenor
 	 * 
 	 * @return The Coupon Frequency converted into a Tenor

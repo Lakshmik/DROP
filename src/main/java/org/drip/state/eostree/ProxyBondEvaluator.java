@@ -302,10 +302,15 @@ public class ProxyBondEvaluator
 		double segmentEndPayoff = 1. + _coupon;
 		List<Double> succeedingProjectedBondValueList = null;
 
-		ProxyBondValueGrid proxyBondValueGrid = new ProxyBondValueGrid();
+		TreeMap<Double, Double> exerciseProbabilityMap = new TreeMap<Double, Double>();
 
 		TreeMap<Double, List<SegmentElastic>> pillarTimeToSegmentElasticListMap =
 			kalotayWilliamsFabozzi.pillarTimeToSegmentElasticListMap();
+
+		ProxyBondValueGrid proxyBondValueGrid = new ProxyBondValueGrid (
+			null == _callPriceSchedule ? _putPriceSchedule : _callPriceSchedule,
+			exerciseProbabilityMap
+		);
 
 		for (double pillarTime : pillarTimeToSegmentElasticListMap.descendingKeySet()) {
 			if (pillarTime > _maturityTime) {
@@ -318,7 +323,17 @@ public class ProxyBondEvaluator
 
 			List<Double> projectedBondValueList = new ArrayList<Double>();
 
-			for (int listIndex = 0; listIndex < segmentElasticList.size(); ++listIndex) {
+			int exerciseCount = 0;
+
+			int segmentElasticListSize = segmentElasticList.size();
+
+			double putPrice = null != _putPriceSchedule && _putPriceSchedule.containsKey (startTime) ?
+				_putPriceSchedule.get (startTime) : Double.NaN;
+
+			double callPrice = null != _callPriceSchedule && _callPriceSchedule.containsKey (startTime) ?
+				_callPriceSchedule.get (startTime) : Double.NaN;
+
+			for (int listIndex = 0; listIndex < segmentElasticListSize; ++listIndex) {
 				double succeedingBondPriceAverage = null == succeedingProjectedBondValueList ?
 					segmentEndPayoff : _coupon + 0.5 * (
 						succeedingProjectedBondValueList.get (listIndex) +
@@ -328,15 +343,30 @@ public class ProxyBondEvaluator
 				double discountedPrice =
 					succeedingBondPriceAverage * segmentElasticList.get (listIndex).forwardDiscountFactor();
 
-				if (null != _callPriceSchedule && _callPriceSchedule.containsKey (startTime)) {
-					discountedPrice = Math.min (discountedPrice, _callPriceSchedule.get (startTime));
+				if (!Double.isNaN (callPrice)) {
+					discountedPrice = Math.min (discountedPrice, callPrice);
+
+					if (callPrice == discountedPrice) {
+						++exerciseCount;
+					}
 				}
 
-				if (null != _putPriceSchedule && _putPriceSchedule.containsKey (startTime)) {
-					discountedPrice = Math.max (discountedPrice, _putPriceSchedule.get (startTime));
+				if (!Double.isNaN (putPrice)) {
+					discountedPrice = Math.max (discountedPrice, putPrice);
+
+					if (putPrice == discountedPrice) {
+						++exerciseCount;
+					}
 				}
 
 				projectedBondValueList.add (discountedPrice);
+			}
+
+			if (!Double.isNaN (callPrice) || !Double.isNaN (putPrice)) {
+				exerciseProbabilityMap.put (
+					pillarTime,
+					((double) exerciseCount) / ((double) segmentElasticListSize)
+				);
 			}
 
 			proxyBondValueGrid.addProjectedBondValueList (

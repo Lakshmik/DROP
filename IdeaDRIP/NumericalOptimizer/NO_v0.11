@@ -1,0 +1,334 @@
+
+ --------------------------
+ #1 - Simplex Algorithm
+ --------------------------
+ --------------------------
+ 1.1) Overview
+	- Canonical Form - minimize c^Tx subject to Ax <= b and x >= 0
+	- Feasible Region and basic Feasible Solution
+	- Convex Polytope
+	- Simplex Polyhedron navigation
+ 1.2) Standard Form
+	- Handling x >= a
+	- Slack Variables for less than inequalities
+	- Surplus Variables for greater than inequalities
+	- Handling Unrestricted Variables
+	- Feasible region as the Canonical Form
+	- Rank of A is the number of rows
+ 1.3) Simplex Tableau
+	- Canonical Form of A
+	- Basic Variables
+	- Non-basic/Free Variables
+	- Pricing Out
+	- Updated Objective Function - Relative Cost Coefficients
+ 1.4) Pivot Operations
+	- Entering and Leaving Variables
+ 1.5) Algorithm
+	- Linear Program as a Canonical Tableau - Basic Feasible Solution improved by successive iteration
+	- Choice of pivot column
+		- Entry in the objective row of the tableau is positive
+		- Entrering Variable Choice Rules/Devex Algorithm
+		- Objective Function Relative Cost Coefficients all negative
+	- Leaving variable selection
+		- Choosing the corresponding Pivot Row
+		- Minimum Ratio Test
+		- Dropping Variable Choice Rule
+ 1.6) Finding an initial canonical tableau
+	- Artificial Variables for Equality Constraints
+ --------------------------
+
+ --------------------------
+ #2 - Optimal Control
+ --------------------------
+ --------------------------
+ 2.1) Overview
+	- Continuous-time Cost Functional to be minimized
+		- J(x, u, t0, tf) = E(x(t0), t0, x(tf), tf) + Integrate F(x, u, t) over t0, tf
+	- First Order Dynamic Constraints - State Equations
+		- xdot(t) = f(x, u, t)
+	- Algebraic Path Constraints
+		- h(x, u, t) <= 0
+	- Endpoint Conditions
+		- e(t0, x(t0), tf, x(tf)) = 0
+ 2.2) Linear Quadratic Control
+	- Quadratic Continuous-time Cost Functional to be minimized
+		- J = 1/2.xTranspose(tf).Sf.x(tf) + 1/2.Integrate {xTranspose(t).Q(t).x(t) + uTranspose(t).R.u(t)} over t0, tf
+	- First Order Dynamic Constraints - State Equations
+		- xdot(t) = A(t).x(t)+B(t).u(t)
+	- Initial Conditions
+		- x(t0) = x0
+	- Linear Quadratic Regulator - LQR
+		- A, B, Q, R are constant
+		- tf -> Infinity
+		- Quadratic Continuous-time Cost Functional to be minimized
+			- J = 1/2.Integrate {xTranspose(t).Q(t).x(t) + uTranspose(t).R.u(t)} over t0, Infinity
+		- First Order Dynamic Constraints - State Equations
+			- xdot(t) = A(t).x(t)+B(t).u(t)
+		- Initial Conditions
+			- x(t0) = x0
+	- Q => PSD and R => PD for finite-horizon
+		- Infinite Horizon; Q/R also constant for positive cost
+	- Optimal Feedback for LQ/LQR:
+		- u(t) = -K(t).x(t)
+		- K(t) = RInverse.BTranspose.S(t)
+		- S(t) solution to differential Riccati equation:
+			- Sdot(t) = -S.A-ATranspose.S+S.B.RInverse.BTranspose.S-Q
+			- S(tf) = Sf
+		- Infinite Horizon - Algebraic Riccati Equation ARE:
+			- 0 = -S.A-ATranspose.S+S.B.RInverse.BTranspose.S-Q
+ 2.3) Numerical Methods for Optimal Control
+	- Indirect Cost based Solution
+		- Hamiltonian H = F + lambdaTranspose.f - muTranspose.h (lambda, mu => Lagrange multipliers)
+		- xdot = dH/dlambda
+		- lamdadot = -dH/dx
+ --------------------------
+
+ --------------------------
+ #3 - Hamilton-Jacobi-Bellman Equation
+ --------------------------
+ --------------------------
+ 3.1) Optimal Control Problems
+	- Expression for Deterministic Optimal Control Path-based Cost Function
+	- xdot as a Function of x and u (the control vector)
+ 3.2) PDE
+	- Deterministic Optimal Control Path-based Cost Function PDE
+	- Deterministic Optimal Control Path-based Cost Function Terminal Condition
+ 3.3) Intuition behind Deterministic Optimal Control Path-based Cost Function
+	- Deterministic Optimal Control Path-based Cost Function in terms of optimal incremental subsequent Cost and adjacent Value Function
+		- Taylor expansion of Value Function
+		- Incorporation of xdot
+ 3.3) Extension to Stochastic Problems
+	- Cost Function Adaptation to the Stochastic State Vector
+		- xdot is implicitly a Function of x and u (the control vector) through the stochastic evolver
+	- Stochastic Version of the HJB Equation
+	- Terminal Cost Function remains the same
+ 3.4) Extension to Stochastic Problems - LCQ Control
+	- Evolution of x in terms of x, u, and Brownian
+	- Explicit Form for the Cost Accumulation
+	- Formulation of HJB for Quadratic Control
+	- Expression for Optimal Action
+ --------------------------
+
+ --------------------------
+ #4 - Bellman Equation
+ --------------------------
+ --------------------------
+ 4.1) Derivation
+	- A Dynamic Decision Problem
+		- Infinite-horizon Decision Problem: V(x_0) = Max across all a_t Sum over t (MDF^t . Payoff(x_t, a_t))
+		- Constraints:
+			- Action choice set a_t in {Action Set (x_t)}
+			- Next state = T(x_t, a_t)
+	- Bellman's Principle of Optimality
+		- Infinite-horizon Decision Problem: V(x_0) = Max across all a_0 (Payoff(x_0, a_0) + Sum over t not t_0 MDF . (MDF^(t-1) . Payoff(x_t, a_t)))
+		- Eventual Constraints:
+			- Action choice set a_t in {Action Set (x_t)}
+			- Next state = T(x_t, a_t)
+		- Initial Constraints:
+			- Action choice set a_0 in {Action Set (x_0)}
+			- Next state = T(x_0, a_0)
+	- The Bellman Equation
+		- Infinite-horizon Decision Problem: V(x_0) = Max across all a_0 (Payoff(x_0, a_0) + MDF . V(x_1)
+		- Eventual Constraints:
+			- Action choice set a_t in {Action Set (x_t)}
+			- Next state = T(x_t, a_t)
+		- Initial Constraints:
+			- Action choice set a_0 in {Action Set (x_0)}
+			- Next state = T(x_0, a_0)
+		- Generalized Form: V(x_0) = Max across all a_t in {Action Set (x_t)} (Payoff(x_t, a_t) + MDF . V(T(x_t, a_t))
+	- In a Stochastic Problem
+		- Infinite-horizon Decision Problem: V(c_0) = Max across all a_t Sum over t (MDF^t . Payoff(c_t, a_t))
+			- Current Endowment is a_t - Initial is a_0
+			- State is Consumption c_t
+			- MDF = 1 / (1 + r) => r being the Stochastic Interest Rate
+		- a_(t+1) = (1 + r).(a_t - c_t)
+		- Stochastic Interest Rate implies that V(x) will be a quadrature over the future interest rate paths
+			- Quadrature Measure Q over the filtration adapted over the realized interest rate trajectory
+		- Stochastic Sequential Optimization Problem - Ex-post over stochastic path evolution
+			- V(x, z) = max over {Action choice set a in {Action Set (x)}} {Payoff(x, a, z) + MDF.Integral over z' {V(T(x, a), z')}}
+ 4.2) Markov Decision Process
+	- Discrete Time Version of the above is the Bellman Optimality Equation, V(.) is called the Reward R(.)
+ --------------------------
+
+ --------------------------
+ #5 - Understanding Exact Dynamic Programming through Bellman Operators
+ --------------------------
+ --------------------------
+ 5.1) Value Functions as Vectors
+	- State space made up of n R^1 states s_1 through s_n
+	- Action space made up of m actions a_1 through a_m
+	- Stochastic Action Policy (probability of action a at state s)
+		- Deterministic Action Policy: Policy at state s is a
+	- Value Function v as function of policy pi given a starting state s => v_pi(s)
+	- Optimal Value Function v_*(s) = max over pi v_pi(s)
+ 5.2) Reward and Probabilities
+	- R_(s, a) => Expected Reward on action a in state s
+	- P_(s, s', a) => Probability of Transition s -> s' on action a
+	- R_pi(s) = sum over a pi (a given s).R_(s, a)
+	- P_pi(s, s') = sum over a pi (a given s).P_(s, s', a)
+	- Gamma - MDP Discount Factor
+ 5.3) Bellman Operators B_pi and B_star
+	- Bellman Policy Operator B_pi: B_pi(v) = R_pi + Gamma.B_pi(v)
+		- B_pi is a linear operator with a fixed point v_pi
+	- Bellman Optimality Operator B_pi: B_star(v)(s) = max over a {R_(s, a) + Gamma.sum over (s' element of S) [P_(s, s', a)(v)(s')]}
+		- B_pi is a non-linear operator with a fixed point v_pi
+	- Deterministic Greedy Policy G(v): G(v)(s) = arg max of a {R_(s, a) + Gamma.sum over (s' element of S) [P_(s, s', a)(v)(s')]}
+		- B_G(v).v = B_star.v
+ 5.4) Contraction and Monotonicity of Operators
+	- B_pi and B_star are gamma contraction under L_infinity norm, i.e.,
+		- ||B_pi(v1) - B_pi(v2)||_infinity <= gamma.||v1 - v2||_infinity
+		- ||B_star(v1) - B_pi(star)||_infinity <= gamma.||v1 - v2||_infinity
+	- B_pi and B_star are monotonic, i.e.,
+		- v1 <= v2 => B_pi(v1) <= B_pi(v2)
+		- v1 <= v2 => B_star(v1) <= B_star(v2)
+ 5.5) Policy Evaluation
+	- Bellman Expectation Equation => B_pi(v_pi) = v_pi
+	- Policy Evaluation Algorithm => Repeatedly applying B_pi on v => lim (N -> Infinity) B_pi (Iteration N) (v) = v_pi
+ 5.6) Policy Improvement
+	- Proof that Policy Evaluation Iteration Scheme above results in locating the Fixed Point - Consequence of:
+		- Increasing Monotonocity of Reward
+		- Bellman Operator Contractibility
+ --------------------------
+
+ --------------------------
+ #6 - Levenberg-Marquardt Algorithm [COVERED]
+ --------------------------
+ 6.1) Problem:
+	- Inputs: of m empirical pairs (x_i,y_i ) of independent and dependent variables
+	- Minimize Sum of the squares of the deviations S(β) β ̂∈■(arg⁡min@β) S(β)=■(arg⁡min@β) ∑_(i=1)^m▒[y_i-S(x_i,β)]^2 
+ 6.2) Solution:
+	- Replacing β by β+δ: In each iteration step, the β is replaced by a new estimate β+δ
+	- Linearizing f(x_i,β+δ): To determine δ, f(x_i,β+δ) is approximated by f(x_i,β+δ)≈f(x_i,β+δ)+J_i δ where J_i=∂f(x_i,β)/∂β
+	- Minima of S(β):
+		- S(β) has its minimum at a zero gradient with respect to β
+		- Using first-order approximation gives S(β+δ)≈∑_(i=1)^m▒[y_i-f(x_i,β)-Jδ]^2 
+			- f(x_i,β+δ)≈‖y-f(β)-Jδ‖^2
+				=[y-f(β)-Jδ]^T [y-f(β)-Jδ]=[y-f(β)]^T [y-f(β)]-[y-f(β)]^T Jδ-(Jδ)^T [y-f(β)]+δ^T J^T Jδ
+				=[y-f(β)]^T [y-f(β)]-2[y-f(β)]^T Jδ+δ^T J^T Jδ
+	- Gauss-Newton Method: Taking the derivative of this approximation of S(β+δ) with respect to δ and setting to zero gives:
+		- (J^T J)δ=J^T [y-f(β)]
+	- Levenberg replaced this equation by a “damped version” (J^T J+λI)δ=J^T [y-f(β)]
+	- Non-negative damping factor λ is adjusted at each iteration.
+		- Rapid reduction of S, a smaller λ used => bringing the algorithm closer to the Gauss-Newton algorithm
+		- If an iteration gives insufficient reduction in the residual, λ can be increased => closer to the gradient-descent direction
+	- Impact of Parameter Size λ: Gradient of S with respect to β equals 〖-2(J^T [y-f(β)])〗^T
+		- Large values of λ, the step will be taken approximately in the direction opposite to the gradient
+	- When λ is large relative to ‖J^T J‖, inverting J^T J+λI is not necessary
+		- Update is well-approximated by the small gradient step λ^(-1) J^T [y-f(β)]
+	- Scale-Invariant Marquardt’s Algorithm:
+		- Marquardt’s algorithm solved a modified problem with each component of the gradient scaled according to the curvature
+		- Larger movement along the directions where the gradient is smaller, which avoids slow convergence in the direction of small gradients
+	- Fletcher’s Modification to the Marquardt’s Algorithm => [J^T J+λ Diag(J^T J)]δ=J^T [y-f(β)]
+ 6.3) Choice of Damping Parameters
+	- Marquardt’s Choice for λ_0/ν: Initial λ_0 and ν>1
+	- Iterative Approach for λ:
+		- Compute the starting S(λ_0, β) and S(λ_0/ν, β)
+		- If S(λ_0, β) < S(λ_0/ν, β), new λ=λ_0 ν^k until the corresponding S is smaller.
+	- Delayed Gratification Strategy:
+		- Increasing the parameter by a small amount for each uphill step, and decreasing by a large for each downhill step
+		- This avoids moving downhill too fast in the beginning of optimization
+			- This restricting future steps available and therefore slowing down convergence
+		- Typical Case - Increase Factor 2 and Decrease Factor 3; Large Problems - Increase 1.5 and Decrease 5
+	- Geodesic Acceleration
+		- Adding a Geodesic Acceleration Term: v_k+1/2 a_k where J_k a_k=-f_vv
+		- Dependence only on the directional derivative f_vv=v_μ v_v  (∂^2 f(x))/(∂v_μ ∂v_v )
+		- f_(vv,i)≈(f_i (x+hδ)-2f_i (x)+f_i (x-hδ))/h^2 =2/h [(f_i (x+hδ)-f_i (x))/h-Jδ]
+			- h=0.1 suggested by Transtrum and Sethna (2011)
+		- Transtrum and Sethna (2011) Anti-stall Criterion - Prevents "small" damping 2‖a_k ‖/‖v_k ‖ ≤α wher α<=1
+ --------------------------
+
+ --------------------------
+ #7 - The Levenberg-Marquardt Algorithm for Non-linear Least Squares Curve Fitting Problems
+ --------------------------
+ 7.1) Introduction:
+	- LM Algorithm Formulation: χ^2 (c)=∑_(i=1)^m▒〖[(y(t_i )-y ̂(t;c))/σ_i ]^2=[y-y ̂(c)]^T W[y-y ̂(c)] 〗=y^T Wy-2y^T Wy ̂(c)+y ̂^T (c)Wy ̂(c)
+	- Weighting: W_ii=1/(σ_i^2 )
+	- Chi-squared error Condition: Scalar-valued χ^2 => Sum of the normally distributed random variables distributed as chi-squared
+ 7.2) Gradient Descent Function: Updates coefficient values in the downhill direction
+	- (∂χ^2)/∂c=2[y-y ̂(c)]^T W ∂[y-y ̂(c)]/∂c=-2[y-y ̂(c)]^T W (∂y ̂(c))/∂c=-2[y-y ̂(c)]^T WJ
+	- Coefficient Update h: h_gd=αJ^T W[y-y ̂(c)]
+ 7.3) Gauss-Newton Method: y ̂(c+h)≈y ̂(c)+(∂y ̂(c))/∂c h=y ̂(c)+Jh
+	- χ^2 (c+h)≈y ̂^T (c)Wy ̂(c)+y^T Wy-2[y-y ̂(c)]WJh+h^T J^T WJh
+	- (∂χ^2)/∂h=0 => (∂χ^2 (c+h))/∂h≈-2[y-y ̂(c)]WJh+2h^T J^T WJh => [J^T WJ] h_gn=J^T W^T [y-y ̂(c)]
+ 7.4) Levenberg-Marquardt Method: [J^T WJ+diag(J^T WJ)] h_gn=J^T W^T [y-y ̂(c)]
+	- If iteration results in a worse approximation χ^2 (c+h_LM )>χ^2 (c) then λ is increased
+ 7.5) Numerical Implementation: If ρ_i(c) > ε_4 step from χ^2 (c) to χ^2 (c+h) is accepted
+	- General Equation: ρ_i (h_LM )=(χ^2 (c)+χ^2 (c+h_LM ))/|[y-y ̂(c)]^T W[y-y ̂(c)]-[y-y ̂(c)-Jh_LM ]^T W[y-y ̂(c)-Jh_LM ]| 
+	- If [J^T WJ+λI] h_LM=J^T W^T [y-y ̂(c)] then
+		- ρ_i (h_LM )=(χ^2 (c)+χ^2 (c+h_LM ))/|h_LM^T {λ_i h_LM+J^T W[y-y ̂(c)]}| 
+	- If [J^T WJ+λI] h_LM=J^T W^T [y-y ̂(c)] then
+		- ρ_i (h_LM )=(χ^2 (c)+χ^2 (c+h_LM ))/|h_LM^T {λ_i diag(J^T WJ) h_LM+J^T W[y-y ̂(c)]}| 
+ 7.6) Initialization and Update of the LM Coefficient λ and the Coefficients c
+	- Option 1: h_LM update using [J^T WJ+λ_i diag(J^T WJ)I] h_LM=J^T W[y-y ̂(c)]
+		- ρ_i (h_LM )=(χ^2 (c)+χ^2 (c+h_LM ))/|h_LM^T {λ_i diag(J^T WJ) h_LM+J^T W[y-y ̂(c)]}| 
+		- If ρ>ε_4 then c→c+h and λ_(i+1)=max⁡(λ_i/L_↓ ,10^(-7) )
+			- Otherwise λ_(i+1)=max⁡(λ_i L_↑,10^(-7) )
+		- Good convergence is exhibited with L_↑≈11 and L_↓≈9
+	- Option 2: h_LM update using [J^T WJ+λI] h_LM=J^T W^T [y-y ̂(c)]
+		- ρ_i (h_LM )=(χ^2 (c)-χ^2 (c+h_LM ))/|h_LM^T {λ_i h_LM+J^T W[y-y ̂(c)]}| 
+		- α={J^T W[y-y ̂(c)]}h/((χ^2 (c+h)-χ^2 (c))/2+2{J^T W[y-y ̂(c)]}h)
+		- If ρ>ε_4 then c→c+αh and λ_(i+1)=max⁡(λ_i/(1+α),10^(-7) )
+			- Otherwise λ_(i+1)=λ_i+(χ^2 (c+h)-χ^2 (c))/(2α)
+	- Option #3: h_LM update using [J^T WJ+λI] h_LM=J^T W^T [y-y ̂(c)]
+		- ρ_i (h_LM )=(χ^2 (c)-χ^2 (c+h_LM ))/|h_LM^T {λ_i h_LM+J^T W[y-y ̂(c)]}| 
+		- If ρ>ε_4 then c→c+h and λ_(i+1)=max⁡(1/3,1-[2ρ_i-1]^(-3) ) and ν_i=2
+			- Otherwise λ_(i+1)=λ_i ν_i and ν_(i+1)=2ν_i
+ 7.7) Computation and Rank-1 Update of the Jacobian (∂y ̂(c))/∂c
+	- Forward differences on the first, every 2n, and every time χ^2 (c+h)>χ^2 (c)
+	- Otherwise J=J+([y ̂(t_i;c+h)-y ̂(t_i;c)-Jh] h^T)/(h^T h)
+ 7.8) Convergence Criteria:
+	- Convergence in the Gradient: max⁡(J^T W[y-y ̂(c)])<ε_1
+	- Convergence in the Coefficients: max⁡(h_i/c_i )<ε_2
+	- Convergence in the χ^2: Uses the value of the reduced χ^2  χ_ν^2=χ^2/(m-n)<ε_3
+ 7.9) Regularizing Ill-conditioned Matrix Equations
+	- Replace X=J^T WJ+λdiag(J^T WJ)I or X=J^T WJ+λI with X+D where D=(10^(-6)  trace (X)I)/n
+	- Resulting  h can be reduced by a factor of 10 so that the steps associated with poorly-conditioned systems are small
+ --------------------------
+
+ --------------------------
+ #8 - Gauss-Newton Algorithm [COVERED]
+ --------------------------
+ 8.1) Description:
+	- Iterative Solution for β: S(β)=∑_(i=1)^m▒〖r_i (β)^2 〗 where r=(r_1,⋯,r_m ) and β=(β_1,⋯,β_n ) and m≥n
+	- β_(s+1)=β_s-(J_r^T J_r )^(-1) J_r^T r(β_s )
+	- ∆=β_(s+1)-β_s; ∆=-(J_r^T J_r )^(-1) J_r^T r(β_s ) => J_r^T J_r ∆=-J_r^T r(β_s )
+	- Setting A=J_r^T J_r, b=-J_r^T r(β_s ), and x=∆ produces Ax=b
+	- 1D Newton: If m=n then β_(s+1)=β_s-J_r^(-1) r(β_s )
+	- Model Function f(x,β): r_i (β)=y_i-f(x_i,β)
+		- J_f=-J_r => β_(s+1)=β_s+(J_f^T J_f )^(-1) J_f^T r(β_s )
+ 8.2) Notes:
+	- Linear Approximation of r_i => r(β)≈r(β_s )+J_r (β_s )∆ with ∆=β-β_s
+	- Linear Least-Squares Problem: min⁡(‖r(β_s )+J_r (β_s )∆‖_2^2 )
+ 8.3) Convergence to a Local Minimum - COnditions:
+	- r_1,⋯,r_m are twice continuously differentiable in an open convex set β ̂∈D
+	- J_r (β ̂ ) is of full column rank
+	- Initial iterate β_0 is near β ̂
+	- Local minimum value |S(β ̂ )| is small
+	- The convergence is quadratic if |S(β ̂ )|=0
+ 8.4) Derivation from Newton’s Method:
+	- β_(s+1)=β_s-H^(-1) g
+	- g_j=∑_(i=1)^m▒〖r_i  (∂r_i)/(∂β_j )〗
+	- H_jk=2∑_(i=1)^m▒((∂r_i)/(∂β_j )  (∂r_i)/(∂β_k )+r_i  (∂^2 r_i)/(∂β_j ∂β_k )) 
+	- Approximating the Hessian => H_jk=2∑_(i=1)^m▒〖J_ij J_ik 〗
+	- Matrix Form of the Approximation: g=2J_r r H≈2J_r^T J_r
+	- Matrix Based Recurrence Equations: β_(s+1)=β_s+∆ results in ∆=-(J_r^T J_r )^(-1) J_r^T r(β_s )
+	- Approximation Validity: |(∂r_i)/(∂β_j )  (∂r_i)/(∂β_k )|≫|r_i  (∂^2 r_i)/(∂β_j ∂β_k )|
+		- r_i are small in magnitude
+		- Mildly non-linear, that is (∂^2 r_i)/(∂β_j ∂β_k ) is small
+ 8.5) Improved Versions:
+	- With the Gauss-Newton method, S may not decrease at every iteration
+	- Since ∆ is descent direction, unless S(β_s ) is a stationary point, it holds that S(β_s+α)<S(β_s ) for small α>0
+		- β_(s+1)=β_s+α∆
+	- Optimal value for α found by using a line search algorithm; 0<α<1 that minimizes S or back-tracking line-search such as Armijo
+		- α should satisfy Wolfe or Goldstein conditions
+	- α is close to zero => Use Levenberg-Marquardt algorithm, a trust region method
+	- Biasing ∆ Towards Steepest Descent: [J^T J+λD]∆=-J^T r => D is a positive diagonal matrix
+	- When D is I and λ→+∞  λ∆→-J^T r
+	- Choosing λ: Line-search is inefficient. So increase λ until S decreases; retain this λ till S -> 0
+ 8.6) Large Scale Optimization:
+	- Sparse Matrix of J_r => Efficxient storage of rows of J_r in a compressed form - makes transposition complicated
+	- c_i => row i of the J_r used in J_r^T J_r p=∑_i▒〖c_i (c_i∙p) 〗
+ 8.7) Quasi-Newton Schemes:
+	- Estimate of the full Hessian (∂^2 S)/(∂β_j ∂β_k ) is built up numerically using the first derivatives (∂r_i)/(∂β_j )
+		- After n refinement cycles the method closely approximates Newton’s method in performance
+ --------------------------
