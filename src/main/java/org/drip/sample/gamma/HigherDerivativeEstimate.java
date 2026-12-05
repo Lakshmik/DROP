@@ -10,6 +10,14 @@ import org.drip.specialfunction.gamma.EulerIntegralSecondKind;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -106,14 +114,15 @@ import org.drip.specialfunction.gamma.EulerIntegralSecondKind;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -147,58 +156,68 @@ public class HigherDerivativeEstimate
 		};
 		double[] zArray =
 		{
-			2.00,
-			2.50,
-			3.00,
-			3.50,
-			4.00,
-			4.50,
-			5.00,
-			5.50,
-			6.00,
-			6.50,
-			7.00,
-			7.50,
-			8.00,
-			8.50,
-			9.00,
-			9.50,
+			2.0,
+			2.5,
+			3.0,
+			3.5,
+			4.0,
+			4.5,
+			5.0,
+			5.5,
+			6.0,
+			6.5,
+			7.0,
+			7.5,
+			8.0,
+			8.5,
+			9.0,
+			9.5,
 		};
 
 		EulerIntegralSecondKind eulerIntegralSecondKind = new EulerIntegralSecondKind (null);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                         HIGHER ORDER GAMMA FUNCTION DERIVATIVE                                         ||");
+		System.out.println (
+			"\t|                                         HIGHER ORDER GAMMA FUNCTION DERIVATIVE                                         ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                         ||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                         ||"
+		);
 
-		System.out.println ("\t|                - z                                                                                                     ||");
+		System.out.println (
+			"\t|                - z                                                                                                     ||"
+		);
 
-		System.out.println ("\t|                - [Higher Order Derivatives]                                                                            ||");
+		System.out.println (
+			"\t|                - [Higher Order Derivatives]                                                                            ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double z : zArray)
-		{
+		for (double z : zArray) {
 			String display = "\t|" + FormatUtil.FormatDouble (z, 1, 2, 1.) + " => ";
 
-			for (int order : orderArray)
-			{
-				display = display + FormatUtil.FormatDouble (
-					eulerIntegralSecondKind.derivative (
-						z,
-						order
-					), 8, 4, 1.
-				) + " |";
+			for (int order : orderArray) {
+				display +=
+					FormatUtil.FormatDouble (eulerIntegralSecondKind.derivative (z, order), 8, 4, 1.) + " |";
 			}
 
 			System.out.println (display + "|");
 		}
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

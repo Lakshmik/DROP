@@ -1,8 +1,11 @@
 
 package org.drip.sample.fdmimplicit;
 
+import java.util.Map;
+import java.util.Set;
+
 import org.drip.fdm.definition.EvolutionGrid1D;
-import org.drip.fdm.definition.R1EvolutionSnapshot;
+import org.drip.fdm.definition.R1StateResponseSnapshot;
 import org.drip.fdm.definition.R1StateResponseSnapshotDiagnostics;
 import org.drip.fdm.implicit.ForwardEulerDiffusion1D;
 import org.drip.function.definition.RdToR1;
@@ -95,10 +98,10 @@ import org.drip.service.env.EnvManager;
  * 	<ul>
  * 		<li>
  * 			Datta, B. N. (2010): <i>Numerical Linear Algebra and Applications 2<sup>nd</sup> Edition</i>
- * 				<b>SIAM</b> Philadelphia, PA
+ * 				<b>SIAM</b> Philadelphia PA
  * 		</li>
  * 		<li>
- * 			Cebeci, T. (2002): <i>Convective Heat Transfer</i> <b>Horizon Publishing</b> Hammond, IN
+ * 			Cebeci, T. (2002): <i>Convective Heat Transfer</i> <b>Horizon Publishing</b> Hammond IN
  * 		</li>
  * 		<li>
  * 			Crank, J., and P. Nicolson (1947): A Practical Method for Numerical Evaluation of Solutions of
@@ -107,7 +110,7 @@ import org.drip.service.env.EnvManager;
  * 		</li>
  * 		<li>
  * 			Thomas, J. W. (1995): <i>Numerical Partial Differential Equations: Finite Difference Methods</i>
- * 				<b>Springer-Verlag</b> Berlin, Germany
+ * 				<b>Springer-Verlag</b> Berlin Germany
  * 		</li>
  * 		<li>
  * 			Wikipedia (2023): Alternating-direction implicit method
@@ -149,8 +152,8 @@ public class ForwardEulerDiffusionEvolver1D
 		EnvManager.InitEnv ("");
 
 		double diffusionCoefficient = 0.5;
-
-		double[] timeArray = new double[] {
+		double[] timeArray =
+		{
 			0.0,
 			0.5,
 			1.0,
@@ -163,8 +166,8 @@ public class ForwardEulerDiffusionEvolver1D
 			4.5,
 			5.0
 		};
-
-		double[] factorPredictorArray = new double[] {
+		double[] factorPredictorArray =
+		{
 			0.,
 			1.,
 			2.,
@@ -176,8 +179,8 @@ public class ForwardEulerDiffusionEvolver1D
 			8.,
 			9.
 		};
-
-		double[] startingStateResponseArray = new double[] {
+		double[] startingStateResponseArray =
+		{
 			1.,
 			0.,
 			0.,
@@ -203,8 +206,7 @@ public class ForwardEulerDiffusionEvolver1D
 		);
 
 		System.out.println (
-			"\t| Diffusion Coefficient         =>" +
-				FormatUtil.FormatDouble (diffusionCoefficient, 1, 2, 1.)
+			"\t| Diffusion Coefficient         =>" + FormatUtil.FormatDouble (diffusionCoefficient, 1, 2, 1.)
 		);
 
 		System.out.println (
@@ -212,21 +214,12 @@ public class ForwardEulerDiffusionEvolver1D
 		);
 
 		System.out.println (
-			"\t| Factor Predictor Array        =>" + NumberUtil.ArrayRow (
-				factorPredictorArray,
-				1,
-				1,
-				false
-			)
+			"\t| Factor Predictor Array        =>" + NumberUtil.ArrayRow (factorPredictorArray, 1, 1, false)
 		);
 
 		System.out.println (
-			"\t| Starting State Response Array =>" + NumberUtil.ArrayRow (
-				startingStateResponseArray,
-				1,
-				1,
-				false
-			)
+			"\t| Starting State Response Array =>" +
+				NumberUtil.ArrayRow (startingStateResponseArray, 1, 1, false)
 		);
 
 		System.out.println (
@@ -235,8 +228,11 @@ public class ForwardEulerDiffusionEvolver1D
 
 		System.out.println();
 
-		R1EvolutionSnapshot r1EvolutionSnapshot = new ForwardEulerDiffusion1D (
-			new EvolutionGrid1D (timeArray, factorPredictorArray),
+		Map<Double, R1StateResponseSnapshot> timeStateResponseMap = new ForwardEulerDiffusion1D (
+			new EvolutionGrid1D (
+				timeArray,
+				factorPredictorArray
+			),
 			new RdToR1 (null)
 			{
 				@Override public int dimension()
@@ -252,7 +248,11 @@ public class ForwardEulerDiffusionEvolver1D
 				}
 			},
 			true
-		).evolve (startingStateResponseArray);
+		).evolve (
+			startingStateResponseArray
+		).timeStateResponseMap();
+
+		Set<Double> timeKeySet = timeStateResponseMap.keySet();
 
 		System.out.println (
 			"\t|--------------------------------------------------------------------------------------------------||"
@@ -282,13 +282,17 @@ public class ForwardEulerDiffusionEvolver1D
 			"\t|--------------------------------------------------------------------------------------------------||"
 		);
 
-		for (double time : r1EvolutionSnapshot.timeStateResponseMap().keySet()) {
-			R1StateResponseSnapshotDiagnostics r1StateResponseSnapshotDiagnostics =
-				(R1StateResponseSnapshotDiagnostics) (r1EvolutionSnapshot.timeStateResponseMap().get (time));
-
+		for (double time : timeKeySet) {
 			System.out.println (
-				"\t| " + FormatUtil.FormatDouble (time, 1, 1, 1.) + " => " + NumberUtil.ArrayRow (
-					r1StateResponseSnapshotDiagnostics.realizationArray(),
+				"\t| " + FormatUtil.FormatDouble (
+					time,
+					1,
+					1,
+					1.
+				) + " => " + NumberUtil.ArrayRow (
+					(
+						(R1StateResponseSnapshotDiagnostics) (timeStateResponseMap.get (time))
+					).realizationArray(),
 					1,
 					4,
 					false
@@ -330,13 +334,17 @@ public class ForwardEulerDiffusionEvolver1D
 			"\t|--------------------------------------------------------------------------------------------------||"
 		);
 
-		for (double time : r1EvolutionSnapshot.timeStateResponseMap().keySet()) {
-			R1StateResponseSnapshotDiagnostics r1StateResponseSnapshotDiagnostics =
-				(R1StateResponseSnapshotDiagnostics) (r1EvolutionSnapshot.timeStateResponseMap().get (time));
-
+		for (double time : timeKeySet) {
 			System.out.println (
-				"\t| " + FormatUtil.FormatDouble (time, 1, 1, 1.) + " => " + NumberUtil.ArrayRow (
-					r1StateResponseSnapshotDiagnostics.vonNeumannStabilityMetricArray(),
+				"\t| " + FormatUtil.FormatDouble (
+					time,
+					1,
+					1,
+					1.
+				) + " => " + NumberUtil.ArrayRow (
+					(
+						(R1StateResponseSnapshotDiagnostics) (timeStateResponseMap.get (time))
+					).vonNeumannStabilityMetricArray(),
 					1,
 					4,
 					false
@@ -378,13 +386,17 @@ public class ForwardEulerDiffusionEvolver1D
 			"\t|--------------------------------------------------------------------------------------------------||"
 		);
 
-		for (double time : r1EvolutionSnapshot.timeStateResponseMap().keySet()) {
-			R1StateResponseSnapshotDiagnostics r1StateResponseSnapshotDiagnostics =
-				(R1StateResponseSnapshotDiagnostics) (r1EvolutionSnapshot.timeStateResponseMap().get (time));
-
+		for (double time : timeKeySet) {
 			System.out.println (
-				"\t| " + FormatUtil.FormatDouble (time, 1, 1, 1.) + " => " + NumberUtil.ArrayRow (
-					r1StateResponseSnapshotDiagnostics.weightedNodeValueConstraintArray(),
+				"\t| " + FormatUtil.FormatDouble (
+					time,
+					1,
+					1,
+					1.
+				) + " => " + NumberUtil.ArrayRow (
+					(
+						(R1StateResponseSnapshotDiagnostics) (timeStateResponseMap.get (time))
+					).weightedNodeValueConstraintArray(),
 					1,
 					4,
 					false
@@ -422,20 +434,23 @@ public class ForwardEulerDiffusionEvolver1D
 			"\t|    - <<State Response Time Shift Jacobian Matrix for the Factors Span>>                            ||"
 		);
 
-		for (double time : r1EvolutionSnapshot.timeStateResponseMap().keySet()) {
+		for (double time : timeKeySet) {
 			System.out.println (
 				"\t|----------------------------------------------------------------------------------------------------||"
 			);
 
-			R1StateResponseSnapshotDiagnostics r1StateResponseSnapshotDiagnostics =
-				(R1StateResponseSnapshotDiagnostics) (r1EvolutionSnapshot.timeStateResponseMap().get (time));
+			double[][] timeShiftJacobian =
+				((R1StateResponseSnapshotDiagnostics) (timeStateResponseMap.get (time))).timeShiftJacobian();
 
-			double[][] timeShiftJacobian = r1StateResponseSnapshotDiagnostics.timeShiftJacobian();
-
-			for (int i = 0; i < timeShiftJacobian.length; ++i) {
+			for (int jacobianIndex = 0; jacobianIndex < timeShiftJacobian.length; ++jacobianIndex) {
 				System.out.println (
-					"\t| " + FormatUtil.FormatDouble (time, 1, 1, 1.) + " => [" + NumberUtil.ArrayRow (
-						timeShiftJacobian[i],
+					"\t| " + FormatUtil.FormatDouble (
+						time,
+						1,
+						1,
+						1.
+					) + " => [" + NumberUtil.ArrayRow (
+						timeShiftJacobian[jacobianIndex],
 						1,
 						4,
 						false

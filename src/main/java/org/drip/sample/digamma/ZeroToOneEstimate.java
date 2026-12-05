@@ -12,6 +12,14 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -108,14 +116,15 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  * 			Wikipedia (2019): Digamma Function https://en.wikipedia.org/wiki/Digamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/digamma/README.md">Estimates of the Digamma Function</a></li>
- *  </ul>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/digamma/README.md">Estimates of the Digamma Function</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -178,47 +187,80 @@ public class ZeroToOneEstimate
 		CumulativeSeriesEstimator exponentialAsymptoticSeries =
 			CumulativeSeriesEstimator.ExponentialAsymptote();
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                         0 -> 1 DIGAMMA ESTIMATE                           ||");
+		System.out.println (
+			"\t|                         0 -> 1 DIGAMMA ESTIMATE                           ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|    L -> R:                                                                ||");
+		System.out.println (
+			"\t|    L -> R:                                                                ||"
+		);
 
-		System.out.println ("\t|        - z                                                                ||");
+		System.out.println (
+			"\t|        - z                                                                ||"
+		);
 
-		System.out.println ("\t|        - Abramowitz-Stegun (2007)                                         ||");
+		System.out.println (
+			"\t|        - Abramowitz-Stegun (2007)                                         ||"
+		);
 
-		System.out.println ("\t|        - Gauss                                                            ||");
+		System.out.println (
+			"\t|        - Gauss                                                            ||"
+		);
 
-		System.out.println ("\t|        - Exponential Asymptotic                                           ||");
+		System.out.println (
+			"\t|        - Exponential Asymptotic                                           ||"
+		);
 
-		System.out.println ("\t|        - Mezo Hoffman (2017)                                              ||");
+		System.out.println (
+			"\t|        - Mezo Hoffman (2017)                                              ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
-		for (double z : zArray)
-		{
+		for (double z : zArray) {
 			System.out.println (
-				"\t|" + FormatUtil.FormatDouble (z, 1, 2, 1.) + " => " +
-				FormatUtil.FormatDouble (
+				"\t|" + FormatUtil.FormatDouble (
+					z,
+					1,
+					2,
+					1.
+				) + " => " + FormatUtil.FormatDouble (
 					abramowitzStegunSeries.evaluate (z),
-					2, 10, 1.
+					2,
+					10,
+					1.
 				) + " | " + FormatUtil.FormatDouble (
 					gaussSeries.evaluate (z),
-					2, 10, 1.
+					2,
+					10,
+					1.
 				) + " | " + FormatUtil.FormatDouble (
 					-1. * Math.log (exponentialAsymptoticSeries.evaluate (z)),
-					2, 10, 1.
+					2,
+					10,
+					1.
 				) + " | " + FormatUtil.FormatDouble (
 					mezoHoffmanSeries.evaluate (z),
-					2, 10, 1.
+					2,
+					10,
+					1.
 				) + " ||"
 			);
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

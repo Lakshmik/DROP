@@ -10,6 +10,14 @@ import org.drip.spaces.cover.L1R1CoveringBounds;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -86,21 +94,22 @@ import org.drip.spaces.cover.L1R1CoveringBounds;
 
 /**
  * <i>BoundedFunction</i> demonstrates Computation of the Lower and the Upper Bounds for Functions that are
- * absolutely Bounded.
+ * 	absolutely Bounded.
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/StatisticalLearningLibrary.md">Statistical Learning</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/coveringnumber/README.md">R<sup>d</sup>Agnostic Function Covering Number Bounds</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/coveringnumber/README.md">R<sup>d</sup>Agnostic Function Covering Number Bounds</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class BoundedFunction {
+public class BoundedFunction
+{
 
 	/**
 	 * Entry Point
@@ -116,20 +125,19 @@ public class BoundedFunction {
 	{
 		EnvManager.InitEnv ("");
 
-		L1R1CoveringBounds bfcnVariation = new L1R1CoveringBounds (
-			1.,
-			1.,
-			Double.NaN
-		);
+		L1R1CoveringBounds variationCoveringBounds = new L1R1CoveringBounds (1., 1., Double.NaN);
 
-		L1R1CoveringBounds bfcnBounded = new L1R1CoveringBounds (
-			1.,
-			1.,
-			1.
-		);
+		L1R1CoveringBounds boundedCoveringBounds = new L1R1CoveringBounds (1., 1., 1.);
 
-		double[] adblCover = new double[] {
-			0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08
+		double[] coverArray =
+		{
+			0.02,
+			0.03,
+			0.04,
+			0.05,
+			0.06,
+			0.07,
+			0.08
 		};
 
 		System.out.println ("\n\t||------------------------------------------||");
@@ -150,13 +158,19 @@ public class BoundedFunction {
 
 		System.out.println ("\t||------------------------------------------||");
 
-		for (double dblCover : adblCover)
-			System.out.println ("\t|| [" + FormatUtil.FormatDouble (dblCover, 1, 2, 1.) + "] => " +
-				FormatUtil.FormatDouble (Math.log (bfcnVariation.logLowerBound (dblCover)), 1, 2, 1.) + " ->" +
-				FormatUtil.FormatDouble (Math.log (bfcnVariation.logUpperBound (dblCover)), 1, 2, 1.) + " | " +
-				FormatUtil.FormatDouble (Math.log (bfcnBounded.logLowerBound (dblCover)), 1, 2, 1.) + " ->" +
-				FormatUtil.FormatDouble (Math.log (bfcnBounded.logUpperBound (dblCover)), 1, 2, 1.) + " ||"
+		for (double cover : coverArray) {
+			System.out.println (
+				"\t|| [" + FormatUtil.FormatDouble (cover, 1, 2, 1.) + "] => " +
+				FormatUtil.FormatDouble (Math.log (variationCoveringBounds.logLowerBound (cover)), 1, 2, 1.)
+					+ " ->" +
+				FormatUtil.FormatDouble (Math.log (variationCoveringBounds.logUpperBound (cover)), 1, 2, 1.)
+					+ " | " +
+				FormatUtil.FormatDouble (Math.log (boundedCoveringBounds.logLowerBound (cover)), 1, 2, 1.) +
+					" ->" +
+				FormatUtil.FormatDouble (Math.log (boundedCoveringBounds.logUpperBound (cover)), 1, 2, 1.) +
+					" ||"
 			);
+		}
 
 		System.out.println ("\t||------------------------------------------||");
 

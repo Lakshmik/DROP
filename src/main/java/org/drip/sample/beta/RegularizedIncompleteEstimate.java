@@ -13,6 +13,14 @@ import org.drip.specialfunction.beta.IntegrandEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -108,14 +116,15 @@ import org.drip.specialfunction.beta.IntegrandEstimator;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/beta/README.md">Estimates of the Beta Functions</a></li>
- *  </ul>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/beta/README.md">Estimates of the Beta Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -131,20 +140,13 @@ public class RegularizedIncompleteEstimate
 		throws Exception
 	{
 		String display =
-			"\t| [" +
-			FormatUtil.FormatDouble (a, 1, 1, 1., false) + ", " +
+			"\t| [" + FormatUtil.FormatDouble (a, 1, 1, 1., false) + ", " +
 			FormatUtil.FormatDouble (b, 1, 1, 1., false) + "] => ";
 
-		for (double x : xArray)
-		{
-			display = display +
-				FormatUtil.FormatDouble (
-					regularizedIncompleteBetaEstimator.evaluate (
-						x,
-						a,
-						b
-					), 1, 6, 1.
-				) + " |";
+		for (double x : xArray) {
+			display +=
+				FormatUtil.FormatDouble (regularizedIncompleteBetaEstimator.evaluate (x, a, b), 1, 6, 1.) +
+				" |";
 		}
 
 		System.out.println (display + "|");
@@ -166,17 +168,17 @@ public class RegularizedIncompleteEstimate
 
 		double[] xArray =
 		{
-			1.00,
-			0.90,
-			0.80,
-			0.70,
-			0.60,
-			0.50,
-			0.40,
-			0.30,
-			0.20,
-			0.10,
-			0.00,
+			1.0,
+			0.9,
+			0.8,
+			0.7,
+			0.6,
+			0.5,
+			0.4,
+			0.3,
+			0.2,
+			0.1,
+			0.,
 		};
 		double[] aArray =
 		{
@@ -205,36 +207,47 @@ public class RegularizedIncompleteEstimate
 			IntegrandEstimator.EulerFirstRightPlane (eulerIntegrandBetaTermCount)
 		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                             REGULARIZED INCOMPLETE BETA FUNCTION ESTIMATE                                             ||");
+		System.out.println (
+			"\t|                                             REGULARIZED INCOMPLETE BETA FUNCTION ESTIMATE                                             ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                                        ||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                                        ||"
+		);
 
-		System.out.println ("\t|                - a                                                                                                                    ||");
+		System.out.println (
+			"\t|                - a                                                                                                                    ||"
+		);
 
-		System.out.println ("\t|                - b                                                                                                                    ||");
+		System.out.println (
+			"\t|                - b                                                                                                                    ||"
+		);
 
-		System.out.println ("\t|                - Regularized Incomplete Beta Estimates for x E (1 ... 0)                                                              ||");
+		System.out.println (
+			"\t|                - Regularized Incomplete Beta Estimates for x E (1 ... 0)                                                              ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double a : aArray)
-		{
-			for (double b : bArray)
-			{
-				Estimate (
-					xArray,
-					a,
-					b,
-					incompleteRegularizedEstimator
-				);
+		for (double a : aArray) {
+			for (double b : bArray) {
+				Estimate (xArray, a, b, incompleteRegularizedEstimator);
 			}
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

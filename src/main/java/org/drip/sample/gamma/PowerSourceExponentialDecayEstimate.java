@@ -11,6 +11,14 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -107,14 +115,15 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -128,10 +137,7 @@ public class PowerSourceExponentialDecayEstimate
 		throws Exception
 	{
 		PowerSourceExponentialDecay powerSourceExponentialDecayIntegral =
-			new PowerSourceExponentialDecay (
-				null,
-				sourcePowerCoefficient
-			);
+			new PowerSourceExponentialDecay (null, sourcePowerCoefficient);
 
 		PowerSourceExponentialDecay powerSourceExponentialDecayAnalytic =
 			PowerSourceExponentialDecay.Analytic (
@@ -141,12 +147,17 @@ public class PowerSourceExponentialDecayEstimate
 
 		String display = "\t|" + FormatUtil.FormatDouble (sourcePowerCoefficient, 1, 2, 1.) + " => ";
 
-		for (double exponentialDecayCoefficient : exponentialDecayCoefficientArray)
-		{
-			display = display + "{" + FormatUtil.FormatDouble (
-				powerSourceExponentialDecayIntegral.evaluate (exponentialDecayCoefficient), 2, 3, 1.
+		for (double exponentialDecayCoefficient : exponentialDecayCoefficientArray) {
+			display += "{" + FormatUtil.FormatDouble (
+				powerSourceExponentialDecayIntegral.evaluate (exponentialDecayCoefficient),
+				2,
+				3,
+				1.
 			) + " -" + FormatUtil.FormatDouble (
-				powerSourceExponentialDecayAnalytic.evaluate (exponentialDecayCoefficient), 2, 3, 1.
+				powerSourceExponentialDecayAnalytic.evaluate (exponentialDecayCoefficient),
+				2,
+				3,
+				1.
 			) + " }";
 		}
 
@@ -193,40 +204,45 @@ public class PowerSourceExponentialDecayEstimate
 			3.5,
 		};
 
-		System.out.println
-			("\t|-----------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-----------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println
-			("\t|                                                    POWER SOURCE EXPONENTIAL DECAY ESTIMATE                                                    ||");
+		System.out.println (
+			"\t|                                                    POWER SOURCE EXPONENTIAL DECAY ESTIMATE                                                    ||"
+		);
 
-		System.out.println
-			("\t|-----------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-----------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println
-			("\t|        L -> R:                                                                                                                                ||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                                                ||"
+		);
 
-		System.out.println
-			("\t|                - Source Power Coefficient                                                                                                     ||");
+		System.out.println (
+			"\t|                - Source Power Coefficient                                                                                                     ||"
+		);
 
-		System.out.println
-			("\t|                - Integral Estimate                                                                                                            ||");
+		System.out.println (
+			"\t|                - Integral Estimate                                                                                                            ||"
+		);
 
-		System.out.println
-			("\t|                - Analytic Estimate                                                                                                            ||");
+		System.out.println (
+			"\t|                - Analytic Estimate                                                                                                            ||"
+		);
 
-		System.out.println
-			("\t|-----------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-----------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double sourcePowerCoefficient : sourcePowerCoefficientArray)
-		{
-			Demonstrate (
-				exponentialDecayCoefficientArray,
-				sourcePowerCoefficient
-			);
+		for (double sourcePowerCoefficient : sourcePowerCoefficientArray) {
+			Demonstrate (exponentialDecayCoefficientArray, sourcePowerCoefficient);
 		}
 
-		System.out.println
-			("\t|-----------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-----------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

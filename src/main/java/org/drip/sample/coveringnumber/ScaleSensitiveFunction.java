@@ -11,6 +11,14 @@ import org.drip.spaces.cover.ScaleSensitiveCoveringBounds;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -87,55 +95,60 @@ import org.drip.spaces.cover.ScaleSensitiveCoveringBounds;
 
 /**
  * <i>ScaleSensitiveFunction</i> demonstrates Computation of the Restricted Covers, Restricted Probability
- * Bounds, the Lower Bounds, and the Upper Bounds for Functions that are absolutely Bounded.
+ * 	Bounds, the Lower Bounds, and the Upper Bounds for Functions that are absolutely Bounded.
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/StatisticalLearningLibrary.md">Statistical Learning</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/coveringnumber/README.md">R<sup>d</sup>Agnostic Function Covering Number Bounds</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/coveringnumber/README.md">R<sup>d</sup>Agnostic Function Covering Number Bounds</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class ScaleSensitiveFunction {
+public class ScaleSensitiveFunction
+{
 
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String[] astrArgs)
+		final String[] argumentArray)
 		throws Exception
 	{
 		EnvManager.InitEnv ("");
 
-		final int iSampleSize = 10;
+		final int sampleSize = 10;
+		double[] coverArray =
+		{
+			500.,
+			600.,
+			700.,
+			800.,
+			900.,
+			960.
+		};
 
-		R1ToR1 auFatShatter = new R1ToR1 (null) {
-			@Override public double evaluate (
-				final double dblX)
-				throws Exception
+		ScaleSensitiveCoveringBounds scaleSensitiveCoveringBounds = new ScaleSensitiveCoveringBounds (
+			new R1ToR1 (null)
 			{
-				return iSampleSize;
-			}
-		};
-
-		ScaleSensitiveCoveringBounds sscn = new ScaleSensitiveCoveringBounds (
-			auFatShatter,
-			iSampleSize
+				@Override public double evaluate (
+					final double dblX)
+					throws Exception
+				{
+					return sampleSize;
+				}
+			},
+			sampleSize
 		);
-
-		double[] adblCover = new double[] {
-			500., 600., 700., 800., 900., 960.
-		};
 
 		System.out.println ("\n\t||------------------------------------------------||");
 
@@ -157,14 +170,41 @@ public class ScaleSensitiveFunction {
 
 		System.out.println ("\t||------------------------------------------------||");
 
-		for (double dblCover : adblCover)
-			System.out.println ("\t|| [" + FormatUtil.FormatDouble (dblCover, 3, 0, 1.) + "] => " +
-				FormatUtil.FormatDouble (sscn.sampleSizeLowerBound (dblCover), 1, 1, 1.) + " |" +
-				FormatUtil.FormatDouble (sscn.restrictedSubsetCardinality (dblCover), 3, 0, 1.) + " | " +
-				FormatUtil.FormatDouble (sscn.upperProbabilityBoundWeight (dblCover), 5, 0, 1.) + " | " +
-				FormatUtil.FormatDouble (Math.log (sscn.logLowerBound (dblCover)), 1, 2, 1.) + " -> " +
-				FormatUtil.FormatDouble (Math.log (sscn.logUpperBound (dblCover)), 1, 2, 1.) + " ||"
+		for (double cover : coverArray) {
+			System.out.println (
+				"\t|| [" + FormatUtil.FormatDouble (
+					cover,
+					3,
+					0,
+					1.
+				) + "] => " + FormatUtil.FormatDouble (
+					scaleSensitiveCoveringBounds.sampleSizeLowerBound (cover),
+					1,
+					1,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					scaleSensitiveCoveringBounds.restrictedSubsetCardinality (cover),
+					3,
+					0,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
+					scaleSensitiveCoveringBounds.upperProbabilityBoundWeight (cover),
+					5,
+					0,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
+					Math.log (scaleSensitiveCoveringBounds.logLowerBound (cover)),
+					1,
+					2,
+					1.
+				) + " -> " + FormatUtil.FormatDouble (
+					Math.log (scaleSensitiveCoveringBounds.logUpperBound (cover)),
+					1,
+					2,
+					1.
+				) + " ||"
 			);
+		}
 
 		System.out.println ("\t||------------------------------------------------||");
 

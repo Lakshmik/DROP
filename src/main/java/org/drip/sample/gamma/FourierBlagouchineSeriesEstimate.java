@@ -10,6 +10,14 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -107,14 +115,15 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -165,28 +174,47 @@ public class FourierBlagouchineSeriesEstimate
 
 		InfiniteSumEstimator blagouchine = InfiniteSumEstimator.Blagouchine2015 (blagouchineTermCount);
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|            MALMSTEN-BLAGOUCHINE FOURIER SERIES GAMMA ESTIMATE             ||");
+		System.out.println (
+			"\t|            MALMSTEN-BLAGOUCHINE FOURIER SERIES GAMMA ESTIMATE             ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|      L -> R:                                                              ||");
+		System.out.println (
+			"\t|      L -> R:                                                              ||"
+		);
 
-		System.out.println ("\t|            - s                                                            ||");
+		System.out.println (
+			"\t|            - s                                                            ||"
+		);
 
-		System.out.println ("\t|            - Malmsten-Blagouchine Fourier Series Log Gamma                ||");
+		System.out.println (
+			"\t|            - Malmsten-Blagouchine Fourier Series Log Gamma                ||"
+		);
 
-		System.out.println ("\t|            - Blagouchine (2015) Fourier Series Log Gamma                  ||");
+		System.out.println (
+			"\t|            - Blagouchine (2015) Fourier Series Log Gamma                  ||"
+		);
 
-		System.out.println ("\t|            - Malmsten-Blagouchine Fourier Series Gamma                    ||");
+		System.out.println (
+			"\t|            - Malmsten-Blagouchine Fourier Series Gamma                    ||"
+		);
 
-		System.out.println ("\t|            - Blagouchine (2015) Fourier Series Gamma                      ||");
+		System.out.println (
+			"\t|            - Blagouchine (2015) Fourier Series Gamma                      ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
-		for (double s : sArray)
-		{
+		for (double s : sArray) {
 			double fourierLogGamma = fourier.evaluate (s);
 
 			double blagouchineLogGamma = blagouchine.evaluate (s);
@@ -200,7 +228,9 @@ public class FourierBlagouchineSeriesEstimate
 			);
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

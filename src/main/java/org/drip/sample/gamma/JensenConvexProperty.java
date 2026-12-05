@@ -12,6 +12,14 @@ import org.drip.specialfunction.property.GammaInequalityLemma;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -108,14 +116,15 @@ import org.drip.specialfunction.property.GammaInequalityLemma;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -158,25 +167,18 @@ public class JensenConvexProperty
 
 		System.out.println ("\t|------------------------------------------||");
 
-		for (int runIndex = 0; runIndex < runCount; ++runIndex)
-		{
+		for (int runIndex = 0; runIndex < runCount; ++runIndex) {
 			double[] xArray = new double[multiPointCount];
 			double[] yArray = new double[multiPointCount];
 
-			for (int multiPointIndex = 0; multiPointIndex < multiPointCount; ++multiPointIndex)
-			{
+			for (int multiPointIndex = 0; multiPointIndex < multiPointCount; ++multiPointIndex) {
 				xArray[multiPointIndex] = Math.random();
 
 				yArray[multiPointIndex] = Math.random();
 			}
 
 			R1PropertyVerification r1ToR1PropertyVerification =
-				GammaInequalityLemma.JensenMultiPointInterpolant (
-					Array2D.FromArray (
-						xArray,
-						yArray
-					)
-				);
+				GammaInequalityLemma.JensenMultiPointInterpolant (Array2D.FromArray (xArray, yArray));
 
 			System.out.println (
 				"\t|" + FormatUtil.FormatDouble (runIndex, 2, 0, 1.) + " =>" +

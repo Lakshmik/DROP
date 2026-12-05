@@ -13,6 +13,14 @@ import org.drip.specialfunction.beta.IntegrandEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -108,14 +116,15 @@ import org.drip.specialfunction.beta.IntegrandEstimator;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/beta/README.md">Estimates of the Beta Functions</a></li>
- *  </ul>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/beta/README.md">Estimates of the Beta Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -130,20 +139,20 @@ public class CumulativeBinomialDistribution
 		final IncompleteRegularizedEstimator incompleteRegularizedEstimator)
 		throws Exception
 	{
-		String display =
-			"\t| {n:" +
-			FormatUtil.FormatDouble (n, 2, 0, 1., false) + ", k:" +
+		String display = "\t| {n:" + FormatUtil.FormatDouble (n, 2, 0, 1., false) + ", k:" +
 			FormatUtil.FormatDouble (k, 2, 0, 1., false) + "} =>";
 
-		for (double p : pArray)
-		{
-			display = display + FormatUtil.FormatDouble (
+		for (double p : pArray) {
+			display += FormatUtil.FormatDouble (
 				CombinatorialEstimate.CumulativeBinomialDistribution (
 					n,
 					k,
 					p,
 					incompleteRegularizedEstimator
-				), 1, 8, 1.
+				),
+				1,
+				8,
+				1.
 			) + " |";
 		}
 
@@ -166,12 +175,12 @@ public class CumulativeBinomialDistribution
 
 		double[] pArray =
 		{
-			1.00,
-			0.80,
-			0.60,
-			0.40,
-			0.20,
-			0.00,
+			1.0,
+			0.8,
+			0.6,
+			0.4,
+			0.2,
+			0.0,
 		};
 		double[] nArray =
 		{
@@ -208,36 +217,47 @@ public class CumulativeBinomialDistribution
 			IntegrandEstimator.EulerFirstRightPlane (eulerIntegrandBetaTermCount)
 		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                          CUMULATIVE BINOMIAL DISTRIBUTION ESTIMATE                          ||");
+		System.out.println (
+			"\t|                          CUMULATIVE BINOMIAL DISTRIBUTION ESTIMATE                          ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                              ||");
+		System.out.println (
+			"\t|        L -> R:                                                                              ||"
+		);
 
-		System.out.println ("\t|                - n                                                                          ||");
+		System.out.println (
+			"\t|                - n                                                                          ||"
+		);
 
-		System.out.println ("\t|                - k                                                                          ||");
+		System.out.println (
+			"\t|                - k                                                                          ||"
+		);
 
-		System.out.println ("\t|                - Cumulative Binomial Distribution Estimate                                  ||");
+		System.out.println (
+			"\t|                - Cumulative Binomial Distribution Estimate                                  ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------||"
+		);
 
-		for (double n : nArray)
-		{
-			for (double k : kArray)
-			{
-				Estimate (
-					pArray,
-					n,
-					k,
-					incompleteRegularizedEstimator
-				);
+		for (double n : nArray) {
+			for (double k : kArray) {
+				Estimate (pArray, n, k, incompleteRegularizedEstimator);
 			}
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

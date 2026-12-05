@@ -18,6 +18,14 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -114,14 +122,15 @@ import org.drip.specialfunction.loggamma.InfiniteSumEstimator;
  * 			Wikipedia (2019): Gamma Function https://en.wikipedia.org/wiki/Gamma_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gamma/README.md">Estimates of the Gamma Functions</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -182,9 +191,9 @@ public class ComparativeEstimate
 			7.00000,
 		};
 
-		StirlingSeries factorial = new StirlingSeries (null);
-
 		NemesAnalytic nemesGamma = new NemesAnalytic (null);
+
+		StirlingSeries factorial = new StirlingSeries (null);
 
 		LogReciprocal logReciprocal = new LogReciprocal (null);
 
@@ -192,56 +201,90 @@ public class ComparativeEstimate
 
 		WindschitlTothAnalytic windschitlTothGamma = new WindschitlTothAnalytic (null);
 
+		EulerIntegralSecondKind eulerIntegralSecondKind = new EulerIntegralSecondKind (null);
+
 		InfiniteSumEstimator eulerInfiniteProduct = InfiniteSumEstimator.Euler (eulerTermCount);
 
 		BinetIntegralFirstKindEstimator binetIntegralFirstKind = new BinetIntegralFirstKindEstimator (null);
 
-		BinetIntegralSecondKindEstimator binetIntegralSecondKind = new BinetIntegralSecondKindEstimator (null);
+		BinetIntegralSecondKindEstimator binetIntegralSecondKind =
+			new BinetIntegralSecondKindEstimator (null);
 
-		EulerIntegralSecondKind eulerIntegralSecondKind = new EulerIntegralSecondKind (null);
+		InfiniteSumEstimator weierstrassInfiniteProduct =
+			InfiniteSumEstimator.Weierstrass (weierstrassTermCount);
 
-		InfiniteSumEstimator weierstrassInfiniteProduct = InfiniteSumEstimator.Weierstrass (weierstrassTermCount);
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|                                                               GAMMA FUNCTION ESTIMATE                                                                ||"
+		);
 
-		System.out.println ("\t|                                                               GAMMA FUNCTION ESTIMATE                                                                ||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                                                       ||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                                                       ||");
+		System.out.println (
+			"\t|                - s                                                                                                                                   ||"
+		);
 
-		System.out.println ("\t|                - s                                                                                                                                   ||");
+		System.out.println (
+			"\t|                - Windschitl-Toth                                                                                                                     ||"
+		);
 
-		System.out.println ("\t|                - Windschitl-Toth                                                                                                                     ||");
+		System.out.println (
+			"\t|                - Nemes                                                                                                                               ||"
+		);
 
-		System.out.println ("\t|                - Nemes                                                                                                                               ||");
+		System.out.println (
+			"\t|                - Euler Infinite Product Series                                                                                                       ||"
+		);
 
-		System.out.println ("\t|                - Euler Infinite Product Series                                                                                                       ||");
+		System.out.println (
+			"\t|                - Weierstrass Infinite Product Series                                                                                                 ||"
+		);
 
-		System.out.println ("\t|                - Weierstrass Infinite Product Series                                                                                                 ||");
+		System.out.println (
+			"\t|                - Ramanujan                                                                                                                           ||"
+		);
 
-		System.out.println ("\t|                - Ramanujan                                                                                                                           ||");
+		System.out.println (
+			"\t|                - Stirling                                                                                                                            ||"
+		);
 
-		System.out.println ("\t|                - Stirling                                                                                                                            ||");
+		System.out.println (
+			"\t|                - Euler Integral Second Kind                                                                                                          ||"
+		);
 
-		System.out.println ("\t|                - Euler Integral Second Kind                                                                                                          ||");
+		System.out.println (
+			"\t|                - Log Reciprocal                                                                                                                      ||"
+		);
 
-		System.out.println ("\t|                - Log Reciprocal                                                                                                                      ||");
+		System.out.println (
+			"\t|                - Binet Integral First Kind                                                                                                           ||"
+		);
 
-		System.out.println ("\t|                - Binet Integral First Kind                                                                                                           ||");
+		System.out.println (
+			"\t|                - Binet Integral Second Kind                                                                                                          ||"
+		);
 
-		System.out.println ("\t|                - Binet Integral Second Kind                                                                                                          ||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
-
-		for (double s : sArray)
-		{
+		for (double s : sArray) {
 			System.out.println (
 				"\t|" + FormatUtil.FormatDouble (s, 1, 5, 1.) + " => " +
 				FormatUtil.FormatDouble (windschitlTothGamma.evaluate (s), 3, 6, 1.) + " | " +
 				FormatUtil.FormatDouble (nemesGamma.evaluate (s), 3, 6, 1.) + " | " +
 				FormatUtil.FormatDouble (Math.exp (eulerInfiniteProduct.evaluate (s)), 3, 6, 1.) + " | " +
-				FormatUtil.FormatDouble (Math.exp (weierstrassInfiniteProduct.evaluate (s)), 3, 6, 1.) + " | " +
+				FormatUtil.FormatDouble (Math.exp (weierstrassInfiniteProduct.evaluate (s)), 3, 6, 1.) +
+					" | " +
 				FormatUtil.FormatDouble (ramanujanGamma.evaluate (s), 3, 6, 1.) + " | " +
 				FormatUtil.FormatDouble (factorial.evaluate (s), 3, 6, 1.) + " | " +
 				FormatUtil.FormatDouble (eulerIntegralSecondKind.evaluate (s), 3, 6, 1.) + " | " +
@@ -251,7 +294,9 @@ public class ComparativeEstimate
 			);
 		}
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}
