@@ -18,6 +18,14 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -114,14 +122,15 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  * 				Likelihood Equations <i>The American Statistician</i> <b>71 (2)</b> 177-181
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -139,12 +148,7 @@ public class MaximumLikelihoodInference
 				final double t)
 				throws Exception
 			{
-				return new LowerEulerIntegral (
-					null,
-					t
-				).evaluate (
-					s
-				);
+				return new LowerEulerIntegral (null, t).evaluate (s);
 			}
 		};
 	}
@@ -168,10 +172,7 @@ public class MaximumLikelihoodInference
 			lowerIncompleteGammaEstimator
 		);
 
-		for (int simulationIndex = 0;
-			simulationIndex < simulationCount;
-			++simulationIndex)
-		{
+		for (int simulationIndex = 0; simulationIndex < simulationCount; ++simulationIndex) {
 			marsagliaRandomArray[simulationIndex] = gammaDistribution.randomMarsaglia1977();
 		}
 
@@ -190,40 +191,36 @@ public class MaximumLikelihoodInference
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
-		double[] kArray = {
-			0.50,
-			1.00,
-			1.50,
-			2.00,
-			2.50,
-			3.00,
-			3.50,
+		double[] kArray =
+		{
+			0.5,
+			1.0,
+			1.5,
+			2.0,
+			2.5,
+			3.0,
+			3.5,
 		};
-		double[] thetaArray = {
-			0.50,
-			1.00,
-			1.50,
-			2.00,
-			2.50,
-			3.00,
-			3.50,
+		double[] thetaArray =
+		{
+			0.5,
+			1.0,
+			1.5,
+			2.0,
+			2.5,
+			3.0,
+			3.5,
 		};
 		int simulationCount = 100000;
 		int digammaTermCount = 1000;
 
-		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (
-			null
-		);
+		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (null);
 
 		R2ToR1 lowerIncompleteGammaEstimator = LowerIncompleteGamma();
 
-		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (
-			digammaTermCount
-		);
+		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (digammaTermCount);
 
 		System.out.println ("\t|--------------------------------||");
 
@@ -243,10 +240,8 @@ public class MaximumLikelihoodInference
 
 		System.out.println ("\t|--------------------------------||");
 
-		for (double k : kArray)
-		{
-			for (double theta : thetaArray)
-			{
+		for (double k : kArray) {
+			for (double theta : thetaArray) {
 				R1ParameterEstimator parameterEstimator =
 					R1MaximumLikelihoodEstimator.FromRealizationArray (
 						Generate (
@@ -263,9 +258,9 @@ public class MaximumLikelihoodInference
 
 				System.out.println (
 					"\t| [" + FormatUtil.FormatDouble (k, 1, 2, 1., false) + " | " +
-					FormatUtil.FormatDouble (theta, 1, 2, 1., false) + "] => {" +
-					FormatUtil.FormatDouble (shapeScaleParameters.shape(), 1, 2, 1., false) + " | " +
-					FormatUtil.FormatDouble (shapeScaleParameters.scale(), 1, 2, 1., false) + "} ||"
+						FormatUtil.FormatDouble (theta, 1, 2, 1., false) + "] => {" +
+						FormatUtil.FormatDouble (shapeScaleParameters.shape(), 1, 2, 1., false) + " | " +
+						FormatUtil.FormatDouble (shapeScaleParameters.scale(), 1, 2, 1., false) + "} ||"
 				);
 			}
 		}

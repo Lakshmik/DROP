@@ -15,6 +15,14 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -111,14 +119,15 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  * 				Likelihood Equations <i>The American Statistician</i> <b>71 (2)</b> 177-181
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -136,10 +145,7 @@ public class ShapeScaleMedianEstimate
 				final double t)
 				throws Exception
 			{
-				return new LowerEulerIntegral (
-					null,
-					t
-				).evaluate (s);
+				return new LowerEulerIntegral (null, t).evaluate (s);
 			}
 		};
 	}
@@ -159,7 +165,7 @@ public class ShapeScaleMedianEstimate
 		EnvManager.InitEnv ("");
 
 		int digammaTermCount = 1000;
-		double theta= 1.0;
+		double theta = 1.;
 		int[] kArray =
 		{
 			 1,
@@ -173,40 +179,57 @@ public class ShapeScaleMedianEstimate
 			 9,
 		};
 
-		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (
-			null
-		);
+		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (null);
 
 		R2ToR1 lowerIncompleteGammaEstimator = LowerIncompleteGamma();
 
-		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (
-			digammaTermCount
+		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (digammaTermCount);
+
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------||"
 		);
 
-		System.out.println ("\t|-------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|                SHAPE SCALE GAMMA DISTRIBUTION MEDIAN ESTIMATE                 ||"
+		);
 
-		System.out.println ("\t|                SHAPE SCALE GAMMA DISTRIBUTION MEDIAN ESTIMATE                 ||");
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|-------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|        L -> R:                                                                ||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                ||");
+		System.out.println (
+			"\t|                - Shape                                                        ||"
+		);
 
-		System.out.println ("\t|                - Shape                                                        ||");
+		System.out.println (
+			"\t|                - Chen-Rubin Median Lower Bound                                ||"
+		);
 
-		System.out.println ("\t|                - Chen-Rubin Median Lower Bound                                ||");
+		System.out.println (
+			"\t|                - Median                                                       ||"
+		);
 
-		System.out.println ("\t|                - Median                                                       ||");
+		System.out.println (
+			"\t|                - Banneheke-Ekayanake Approximation for the Median             ||"
+		);
 
-		System.out.println ("\t|                - Banneheke-Ekayanake Approximation for the Median             ||");
+		System.out.println (
+			"\t|                - Ramanujan-Choi Approximation for the Median                  ||"
+		);
 
-		System.out.println ("\t|                - Ramanujan-Choi Approximation for the Median                  ||");
+		System.out.println (
+			"\t|                - Chen-Rubin Median Upper Bound                                ||"
+		);
 
-		System.out.println ("\t|                - Chen-Rubin Median Upper Bound                                ||");
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|-------------------------------------------------------------------------------||");
-
-		for (int k : kArray)
-		{
+		for (int k : kArray) {
 			R1ShapeScaleDistribution gammaDistribution = R1ShapeScaleDistribution.Standard (
 				k,
 				theta,
@@ -215,24 +238,45 @@ public class ShapeScaleMedianEstimate
 				lowerIncompleteGammaEstimator
 			);
 
-			String display = "\t| [" + FormatUtil.FormatDouble (k, 1, 0, 1., false) + "] =>";
-
-			display = display + " " + FormatUtil.FormatDouble (
-				gammaDistribution.chenRubinMedianLowerBound(), 1, 8, 1., false
-			) + " | " + FormatUtil.FormatDouble (
-				gammaDistribution.median(), 1, 8, 1., false
-			) + " | " + FormatUtil.FormatDouble (
-				gammaDistribution.bannehekeEkayanakeMedianApproximation(), 1, 8, 1., false
-			) + " | " + FormatUtil.FormatDouble (
-				gammaDistribution.ramanujanChoiMedianApproximation(), 1, 8, 1., false
-			) + " | " + FormatUtil.FormatDouble (
-				gammaDistribution.chenRubinMedianUpperBound(), 1, 8, 1., false
-			) + " |";
-
-			System.out.println (display + "|");
+			System.out.println (
+				"\t| [" + FormatUtil.FormatDouble (
+					k,
+					1,
+					0,
+					1.,
+					false
+				) + "] => " + FormatUtil.FormatDouble (
+					gammaDistribution.chenRubinMedianLowerBound(),
+					1,
+					8,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					gammaDistribution.median(),
+					1,
+					8,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					gammaDistribution.bannehekeEkayanakeMedianApproximation(),
+					1,
+					8,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					gammaDistribution.ramanujanChoiMedianApproximation(),
+					1,
+					8,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					gammaDistribution.chenRubinMedianUpperBound(),
+					1,
+					8,
+					1.
+				) + " ||"
+			);
 		}
 
-		System.out.println ("\t|-------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

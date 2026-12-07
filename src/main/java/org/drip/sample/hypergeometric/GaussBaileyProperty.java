@@ -12,6 +12,14 @@ import org.drip.specialfunction.property.HypergeometricEqualityLemma;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -109,14 +117,15 @@ import org.drip.specialfunction.property.HypergeometricEqualityLemma;
  * 			Wikipedia (2019): Hyper-geometric Function https://en.wikipedia.org/wiki/Hypergeometric_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/hypergeometric/README.md">Estimates of Hyper-geometric Function</a></li>
- *  </ul>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/hypergeometric/README.md">Estimates of Hyper-geometric Function</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -130,10 +139,7 @@ public class GaussBaileyProperty
 		final R2ToR1Property gaussBaileyProperty)
 		throws Exception
 	{
-		R1PropertyVerification propertyVerification = gaussBaileyProperty.verify (
-			a,
-			c
-		);
+		R1PropertyVerification propertyVerification = gaussBaileyProperty.verify (a, c);
 
 		System.out.println (
 			"\t| {" + FormatUtil.FormatDouble (a, 1, 2, 1., false) + ", " +
@@ -160,23 +166,23 @@ public class GaussBaileyProperty
 
 		double[] aArray =
 		{
-			0.10,
-			0.20,
-			0.30,
-			0.40,
-			0.50,
-			0.60,
-			0.70,
-			0.80,
-			0.90,
+			0.1,
+			0.2,
+			0.3,
+			0.4,
+			0.5,
+			0.6,
+			0.7,
+			0.8,
+			0.9,
 		};
 		double[] cArray =
 		{
-			1.0,
-			2.0,
-			3.0,
-			4.0,
-			5.0,
+			1.,
+			2.,
+			3.,
+			4.,
+			5.,
 		};
 
 		R2ToR1Property gaussBaileyProperty = HypergeometricEqualityLemma.GaussBaileyZPlusHalf();
@@ -201,15 +207,9 @@ public class GaussBaileyProperty
 
 		System.out.println ("\t|------------------------------------------------------||");
 
-		for (double a : aArray)
-		{
-			for (double c : cArray)
-			{
-				Verifier (
-					a,
-					c,
-					gaussBaileyProperty
-				);
+		for (double a : aArray) {
+			for (double c : cArray) {
+				Verifier (a, c, gaussBaileyProperty);
 			}
 		}
 

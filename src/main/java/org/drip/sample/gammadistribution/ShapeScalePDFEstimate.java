@@ -15,6 +15,14 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -111,14 +119,15 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  * 				Likelihood Equations <i>The American Statistician</i> <b>71 (2)</b> 177-181
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -136,12 +145,7 @@ public class ShapeScalePDFEstimate
 				final double t)
 				throws Exception
 			{
-				return new LowerEulerIntegral (
-					null,
-					t
-				).evaluate (
-					s
-				);
+				return new LowerEulerIntegral (null, t).evaluate (s);
 			}
 		};
 	}
@@ -158,18 +162,16 @@ public class ShapeScalePDFEstimate
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
 		int digammaTermCount = 1000;
 		double[] thetaArray =
 		{
-			 1.0,
-			 2.0,
-			 3.0,
-			 4.0,
-			 5.0,
+			 1.,
+			 2.,
+			 3.,
+			 4.,
+			 5.,
 		};
 		double[] tArray =
 		{
@@ -221,34 +223,42 @@ public class ShapeScalePDFEstimate
 			 0.99,
 		};
 
-		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (
-			null
-		);
+		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (null);
 
 		R2ToR1 lowerIncompleteGammaEstimator = LowerIncompleteGamma();
 
-		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (
-			digammaTermCount
+		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (digammaTermCount);
+
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
 		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|                                               PROBABILITY DENSITY FUNCTION ESTIMATE                                             ||"
+		);
 
-		System.out.println ("\t|                                               PROBABILITY DENSITY FUNCTION ESTIMATE                                             ||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                                  ||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                                  ||");
+		System.out.println (
+			"\t|                - Shape, Scale                                                                                                   ||"
+		);
 
-		System.out.println ("\t|                - Shape, Scale                                                                                                   ||");
+		System.out.println (
+			"\t|                - Values for different t                                                                                         ||"
+		);
 
-		System.out.println ("\t|                - Values for different t                                                                                         ||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
-
-		for (double theta : thetaArray)
-		{
-			for (int k : kArray)
-			{
+		for (double theta : thetaArray) {
+			for (int k : kArray) {
 				R1ShapeScaleDistribution gammaDistribution = R1ShapeScaleDistribution.Standard (
 					k,
 					theta,
@@ -257,46 +267,53 @@ public class ShapeScalePDFEstimate
 					lowerIncompleteGammaEstimator
 				);
 
-				String display = "\t| [" +
-					FormatUtil.FormatDouble (k, 1, 0, 1., false) + ", " +
-					FormatUtil.FormatDouble (theta, 1, 0, 1., false) +
-				"] =>";
+				String display = "\t| [" + FormatUtil.FormatDouble (k, 1, 0, 1., false) + "," +
+					FormatUtil.FormatDouble (theta, 1, 0, 1.) + "] =>";
 
-				for (double t : tArray)
-				{
-					display = display + " " + FormatUtil.FormatDouble (
-						gammaDistribution.density (
-							t
-						), 1, 5, 1., false
-					) + " |";
+				for (double t : tArray) {
+					display += FormatUtil.FormatDouble (gammaDistribution.density (t), 1, 5, 1.) + " |";
 				}
 
 				System.out.println (display + "|");
 			}
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		System.out.println();
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                             CUMULATIVE DISTRIBUTION FUNCTION ESTIMATE                                           ||");
+		System.out.println (
+			"\t|                                             CUMULATIVE DISTRIBUTION FUNCTION ESTIMATE                                           ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                                  ||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                                  ||"
+		);
 
-		System.out.println ("\t|                - Shape, Scale                                                                                                   ||");
+		System.out.println (
+			"\t|                - Shape, Scale                                                                                                   ||"
+		);
 
-		System.out.println ("\t|                - Values for different t                                                                                         ||");
+		System.out.println (
+			"\t|                - Values for different t                                                                                         ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double theta : thetaArray)
-		{
-			for (int k : kArray)
-			{
+		for (double theta : thetaArray) {
+			for (int k : kArray) {
 				R1ShapeScaleDistribution gammaDistribution = R1ShapeScaleDistribution.Standard (
 					k,
 					theta,
@@ -305,44 +322,53 @@ public class ShapeScalePDFEstimate
 					lowerIncompleteGammaEstimator
 				);
 
-				String display = "\t| [" +
-					FormatUtil.FormatDouble (k, 1, 0, 1., false) + ", " +
-					FormatUtil.FormatDouble (theta, 1, 0, 1., false) +
-				"] =>";
+				String display = "\t| [" + FormatUtil.FormatDouble (k, 1, 0, 1., false) + "," +
+					FormatUtil.FormatDouble (theta, 1, 0, 1.) + "] =>";
 
-				for (double t : tArray)
-				{
-					display = display + " " + FormatUtil.FormatDouble (
-						gammaDistribution.cumulative (t), 1, 5, 1., false
-					) + " |";
+				for (double t : tArray) {
+					display += FormatUtil.FormatDouble (gammaDistribution.cumulative (t), 1, 5, 1.) + " |";
 				}
 
 				System.out.println (display + "|");
 			}
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		System.out.println();
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                         INVERSE CUMULATIVE DISTRIBUTION FUNCTION ESTIMATE                                       ||");
+		System.out.println (
+			"\t|                                         INVERSE CUMULATIVE DISTRIBUTION FUNCTION ESTIMATE                                       ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                                  ||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                                  ||"
+		);
 
-		System.out.println ("\t|                - Shape, Scale                                                                                                   ||");
+		System.out.println (
+			"\t|                - Shape, Scale                                                                                                   ||"
+		);
 
-		System.out.println ("\t|                - Values for different p                                                                                         ||");
+		System.out.println (
+			"\t|                - Values for different p                                                                                         ||"
+		);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double theta : thetaArray)
-		{
-			for (int k : kArray)
-			{
+		for (double theta : thetaArray) {
+			for (int k : kArray) {
 				R1ShapeScaleDistribution gammaDistribution = R1ShapeScaleDistribution.Standard (
 					k,
 					theta,
@@ -351,23 +377,21 @@ public class ShapeScalePDFEstimate
 					lowerIncompleteGammaEstimator
 				);
 
-				String display = "\t| [" +
-					FormatUtil.FormatDouble (k, 1, 0, 1., false) + ", " +
-					FormatUtil.FormatDouble (theta, 1, 0, 1., false) +
-				"] =>";
+				String display = "\t| [" + FormatUtil.FormatDouble (k, 1, 0, 1., false) + "," +
+					FormatUtil.FormatDouble (theta, 1, 0, 1.) + "] =>";
 
-				for (double p : pValueArray)
-				{
-					display = display + " " + FormatUtil.FormatDouble (
-						gammaDistribution.invCumulative (p), 1, 2, 1., false
-					) + " |";
+				for (double p : pValueArray) {
+					display +=
+						FormatUtil.FormatDouble (gammaDistribution.invCumulative (p), 1, 2, 1.) + " |";
 				}
 
 				System.out.println (display + "|");
 			}
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|---------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

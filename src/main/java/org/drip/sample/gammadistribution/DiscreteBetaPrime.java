@@ -17,6 +17,14 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -113,14 +121,15 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  * 				Likelihood Equations <i>The American Statistician</i> <b>71 (2)</b> 177-181
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></li>
- *  </ul>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/gammadistribution/README.md">R<sup>1</sup> Gamma Distribution Usage/Properties</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -138,50 +147,69 @@ public class DiscreteBetaPrime
 				final double t)
 				throws Exception
 			{
-				return new LowerEulerIntegral (
-					null,
-					t
-				).evaluate (
-					s
-				);
+				return new LowerEulerIntegral (null, t).evaluate (s);
 			}
 		};
 	}
 
 	private static final void StatisticsArray (
-		final UnivariateCentralMeasures ahrensDieterThinStatistics,
-		final UnivariateCentralMeasures marsagliaThinStatistics)
+		final UnivariateCentralMeasures ahrensDieterUnivariateCentralMeasures,
+		final UnivariateCentralMeasures marsagliaUnivariateCentralMeasures)
 		throws Exception
 	{
 		System.out.println (
 			"\t| Average => " + FormatUtil.FormatDouble (
-				ahrensDieterThinStatistics.average(), 2, 6, 1.
+				ahrensDieterUnivariateCentralMeasures.average(),
+				2,
+				6,
+				1.
 			) + " | " + FormatUtil.FormatDouble (
-				marsagliaThinStatistics.average(), 2, 6, 1.
+				marsagliaUnivariateCentralMeasures.average(),
+				2,
+				6,
+				1.
 			) + " ||"
 		);
 
 		System.out.println (
 			"\t| Error   => " + FormatUtil.FormatDouble (
-				ahrensDieterThinStatistics.error(), 2, 6, 1.
+				ahrensDieterUnivariateCentralMeasures.error(),
+				2,
+				6,
+				1.
 			) + " | " + FormatUtil.FormatDouble (
-				marsagliaThinStatistics.error(), 2, 6, 1.
+				marsagliaUnivariateCentralMeasures.error(),
+				2,
+				6,
+				1.
 			) + " ||"
 		);
 
 		System.out.println (
 			"\t| Maximum => " + FormatUtil.FormatDouble (
-				ahrensDieterThinStatistics.maximum(), 2, 6, 1.
+				ahrensDieterUnivariateCentralMeasures.maximum(),
+				2,
+				6,
+				1.
 			) + " | " + FormatUtil.FormatDouble (
-				marsagliaThinStatistics.maximum(), 2, 6, 1.
+				marsagliaUnivariateCentralMeasures.maximum(),
+				2,
+				6,
+				1.
 			) + " ||"
 		);
 
 		System.out.println (
 			"\t| Minimum => " + FormatUtil.FormatDouble (
-				ahrensDieterThinStatistics.minimum(), 2, 6, 1.
+				ahrensDieterUnivariateCentralMeasures.minimum(),
+				2,
+				6,
+				1.
 			) + " | " + FormatUtil.FormatDouble (
-				marsagliaThinStatistics.minimum(), 2, 6, 1.
+				marsagliaUnivariateCentralMeasures.minimum(),
+				2,
+				6,
+				1.
 			) + " ||"
 		);
 	}
@@ -236,14 +264,9 @@ public class DiscreteBetaPrime
 			R1ShapeScaleDiscrete.DISCRETE_RANDOM_FROM_MARSAGLIA
 		);
 
-		for (int simulationIndex = 0;
-			simulationIndex < simulationCount;
-			++simulationIndex)
-		{
-			marsagliaRandomArray[simulationIndex] = R1ShapeScaleComposite.RandomBetaPrime (
-				marsagilaGammaDiscrete1,
-				marsagilaGammaDiscrete2
-			);
+		for (int simulationIndex = 0; simulationIndex < simulationCount; ++simulationIndex) {
+			marsagliaRandomArray[simulationIndex] =
+				R1ShapeScaleComposite.RandomBetaPrime (marsagilaGammaDiscrete1, marsagilaGammaDiscrete2);
 
 			ahrensDieterRandomArray[simulationIndex] = R1ShapeScaleComposite.RandomBetaPrime (
 				ahrensDieterGammaDiscrete1,
@@ -251,62 +274,34 @@ public class DiscreteBetaPrime
 			);
 		}
 
-		System.out.println (
-			"\t|-------------------------------------------------||" 
-		);
+		System.out.println ("\t|-------------------------------------------------||");
 
-		System.out.println (
-			"\t|   DISCRETE BETA PRIME RANDOM NUMBER GENERATION  ||" 
-		);
+		System.out.println ("\t|   DISCRETE BETA PRIME RANDOM NUMBER GENERATION  ||");
 
-		System.out.println (
-			"\t|-------------------------------------------------||" 
-		);
+		System.out.println ("\t|-------------------------------------------------||");
 
-		System.out.println (
-			"\t|          k1      => " + k1
-		);
+		System.out.println ("\t|          k1      => " + k1);
 
-		System.out.println (
-			"\t|          theta1  => " + theta1
-		);
+		System.out.println ("\t|          theta1  => " + theta1);
 
-		System.out.println (
-			"\t|          k2      => " + k2
-		);
+		System.out.println ("\t|          k2      => " + k2);
 
-		System.out.println (
-			"\t|          theta2  => " + theta2
-		);
+		System.out.println ("\t|          theta2  => " + theta2);
 
-		System.out.println (
-			"\t|-------------------------------------------------||" 
-		);
+		System.out.println ("\t|-------------------------------------------------||");
 
-		System.out.println (
-			"\t|          - Using Ahrens-Dieter (1982)           ||" 
-		);
+		System.out.println ("\t|          - Using Ahrens-Dieter (1982)           ||");
 
-		System.out.println (
-			"\t|          - Using Marsaglia (1977)               ||" 
-		);
+		System.out.println ("\t|          - Using Marsaglia (1977)               ||");
 
-		System.out.println (
-			"\t|-------------------------------------------------||" 
-		);
+		System.out.println ("\t|-------------------------------------------------||");
 
 		StatisticsArray (
-			new UnivariateCentralMeasures (
-				ahrensDieterRandomArray
-			),
-			new UnivariateCentralMeasures (
-				marsagliaRandomArray
-			)
+			new UnivariateCentralMeasures (ahrensDieterRandomArray),
+			new UnivariateCentralMeasures (marsagliaRandomArray)
 		);
 
-		System.out.println (
-			"\t|-------------------------------------------------||" 
-		);
+		System.out.println ("\t|-------------------------------------------------||");
 
 		System.out.println();
 	}
@@ -323,26 +318,28 @@ public class DiscreteBetaPrime
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
-		double[] k1Array = {
+		double[] k1Array =
+		{
 			1.5,
 			1.0,
 			0.5,
 		};
-		double[] k2Array = {
+		double[] k2Array =
+		{
 			1.5,
 			1.0,
 			0.5,
 		};
-		double[] theta1Array = {
+		double[] theta1Array =
+		{
 			0.5,
 			1.0,
 			2.0,
 		};
-		double[] theta2Array = {
+		double[] theta2Array =
+		{
 			0.5,
 			1.0,
 			2.0,
@@ -350,24 +347,16 @@ public class DiscreteBetaPrime
 		int simulationCount = 100000;
 		int digammaTermCount = 1000;
 
-		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (
-			null
-		);
+		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (null);
 
 		R2ToR1 lowerIncompleteGammaEstimator = LowerIncompleteGamma();
 
-		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (
-			digammaTermCount
-		);
+		R1ToR1 digammaEstimator = CumulativeSeriesEstimator.AbramowitzStegun2007 (digammaTermCount);
 
-		for (double k1 : k1Array)
-		{
-			for (double theta1 : theta1Array)
-			{
-				for (double k2 : k2Array)
-				{
-					for (double theta2 : theta2Array)
-					{
+		for (double k1 : k1Array) {
+			for (double theta1 : theta1Array) {
+				for (double k2 : k2Array) {
+					for (double theta2 : theta2Array) {
 						GenerateAndComputeStatistics (
 							gammaEstimator,
 							digammaEstimator,

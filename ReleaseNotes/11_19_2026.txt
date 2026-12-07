@@ -1,0 +1,21 @@
+
+Features:
+
+Bug Fixes/Re-organization:
+
+Samples:
+
+	- Gamma Distribution - Maximum Likelihood Inference #1 (1, 2, 3)
+	- Gamma Distribution - Maximum Likelihood Inference #2 (4, 5, 6)
+	- Gamma Distribution - Maximum Likelihood Inference #3 (7, 8, 9)
+	- Gamma Distribution - Maximum Likelihood Inference #4 (10, 11, 12)
+	- Gamma Distribution - Maximum Likelihood Inference #5 (13, 14, 15)
+	- Gamma Distribution - Maximum Likelihood Inference #6 (16, 17, 18)
+	- Gamma Distribution - Maximum Likelihood Inference #7 (19, 20, 21)
+	- Gamma Distribution - Maximum Likelihood Inference #8 (22, 23, 24)
+	- Gamma Distribution - Maximum Likelihood Inference #9 (25, 26, 27)
+	- Gamma Distribution - Maximum Likelihood Inference #10 (28, 29)
+	- Gamma Distribution - Maximum Likelihood Inference #11 (30, 31)
+
+
+IdeaDRIP:

@@ -13,6 +13,14 @@ import org.drip.specialfunction.hypergeometric.EulerQuadratureEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -110,14 +118,15 @@ import org.drip.specialfunction.hypergeometric.EulerQuadratureEstimator;
  * 			Wikipedia (2019): Hyper-geometric Function https://en.wikipedia.org/wiki/Hypergeometric_function
  * 		</li>
  * 	</ul>
- *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/hypergeometric/README.md">Estimates of Hyper-geometric Function</a></li>
- *  </ul>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/hypergeometric/README.md">Estimates of Hyper-geometric Function</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -135,19 +144,14 @@ public class EulerQuadratureEstimate
 		throws Exception
 	{
 		EulerQuadratureEstimator eulerQuadratureEstimator = new EulerQuadratureEstimator (
-			new HypergeometricParameters (
-				a,
-				b,
-				c
-			),
+			new HypergeometricParameters (a, b, c),
 			logBetaEstimator,
 			quadratureCount
 		);
 
-		for (double z : zArray)
-		{
-			System.out.println ("\t| {a=" +
-				FormatUtil.FormatDouble (a, 1, 2, 1., false) + ", b=" +
+		for (double z : zArray) {
+			System.out.println (
+				"\t| {a=" + FormatUtil.FormatDouble (a, 1, 2, 1., false) + ", b=" +
 				FormatUtil.FormatDouble (b, 1, 2, 1., false) + "; c=" +
 				FormatUtil.FormatDouble (c, 1, 2, 1., false) + "; z=" +
 				FormatUtil.FormatDouble (z, 1, 2, 1.) + "} => " +
@@ -222,12 +226,9 @@ public class EulerQuadratureEstimate
 
 		System.out.println ("\t|----------------------------------------------------||");
 
-		for (double a : aArray)
-		{
-			for (double b : bArray)
-			{
-				for (double c : cArray)
-				{
+		for (double a : aArray) {
+			for (double b : bArray) {
+				for (double c : cArray) {
 					Hypergeometric (
 						a,
 						b,
