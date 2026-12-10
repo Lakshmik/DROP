@@ -142,12 +142,14 @@ public class UniformSamplingAsymptotics
 	{
 		EnvManager.InitEnv ("");
 
-		double[] leftBoundArray = new double[] {
+		double[] leftBoundArray =
+		{
 			0.,
 			0.
 		};
 
-		double[] rightBoundArray = new double[] {
+		double[] rightBoundArray =
+		{
 			1.,
 			1.
 		};
@@ -167,7 +169,8 @@ public class UniformSamplingAsymptotics
 			}
 		};
 
-		int[] samplingPointCountArray = {
+		int[] samplingPointCountArray =
+		{
 			10,
 			100,
 			1000,

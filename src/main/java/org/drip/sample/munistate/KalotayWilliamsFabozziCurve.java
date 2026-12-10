@@ -216,11 +216,8 @@ public class KalotayWilliamsFabozziCurve
 
 		TreeMap<Double, Double> timeToCalibrationYieldMapInput = TimeToCalibrationYieldMapInput();
 
-		ExplicitBootMuniCurve explicitBootMuniCurve = new ExplicitBootMuniCurve (
-			spotDate.julian(),
-			code,
-			currency
-		);
+		ExplicitBootMuniCurve explicitBootMuniCurve =
+			new ExplicitBootMuniCurve (spotDate.julian(), code, currency);
 
 		for (double endTime : timeToCalibrationYieldMapInput.keySet()) {
 			explicitBootMuniCurve.setNodeValue ((int) endTime, timeToCalibrationYieldMapInput.get (endTime));

@@ -262,10 +262,13 @@ public class FullBondEvaluator
 				continue;
 			}
 
-			List<SegmentElastic> segmentElasticList =
+			List<SegmentElastic> rightVertexSegmentElasticList =
 				timeToSegmentElasticListMap.containsKey (rightVertexTime) ?
 				timeToSegmentElasticListMap.get (rightVertexTime) :
-				kalotayWilliamsFabozzi.bespokeSegmentElasticList (rightVertexTime);
+				kalotayWilliamsFabozzi.bespokeSegmentElasticList (
+					rightVertexTime,
+					KalotayWilliamsFabozzi.STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS
+				);
 
 			SliceElastic sliceElastic = SliceElastic.Standard (
 				MakeVertexInelastic (
@@ -275,6 +278,7 @@ public class FullBondEvaluator
 					false,
 					exerciseTimeToPriceMap.containsKey (leftVertexTime)
 				),
+				timeToSegmentElasticListMap.get (leftVertexTime).size(),
 				null == rightVertexElastic ? VertexElastic.Terminal (
 					MakeVertexInelastic (
 						rightVertexTime,
@@ -283,9 +287,9 @@ public class FullBondEvaluator
 						true,
 						exerciseTimeToPriceMap.containsKey (rightVertexTime)
 					),
-					segmentElasticList.size()
+					rightVertexSegmentElasticList.size()
 				) : rightVertexElastic,
-				segmentElasticList,
+				rightVertexSegmentElasticList,
 				isPut,
 				exerciseTimeToPriceMap
 			);

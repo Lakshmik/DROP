@@ -269,6 +269,8 @@ public class MSRBCurve
 
 		System.out.println ("\t|    - Period");
 
+		System.out.println ("\t|    - Forward Yield");
+
 		System.out.println ("\t|    - Projected Node Forward Rates");
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
@@ -287,7 +289,13 @@ public class MSRBCurve
 			List<SegmentElastic> kalotayWilliamsFabozziPeriodStateList =
 				timeToProjectedPeriodStateMap.get (endTime);
 
-			String dump = "\t|" + kalotayWilliamsFabozziPeriodStateList.get (0).inelastic() + " =>";
+			String dump = "\t|" + kalotayWilliamsFabozziPeriodStateList.get (0).inelastic() + " =>" +
+				FormatUtil.FormatDouble (
+					timeToZeroVolatilityPeriodStateMap.get (endTime).forwardYield(),
+					1,
+					3,
+					100.
+				) + "% || ";
 
 			for (int i = 0; i < kalotayWilliamsFabozziPeriodStateList.size(); ++i) {
 				dump += FormatUtil.FormatDouble (
@@ -313,7 +321,11 @@ public class MSRBCurve
 
 		System.out.println ("\t|    - Period");
 
+		System.out.println ("\t|    - Forward Yield");
+
 		System.out.println ("\t|    - Projected Node Forward Rates");
+
+		System.out.println ("\t|    - Expected Forward Yield");
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
 
@@ -330,18 +342,35 @@ public class MSRBCurve
 			List<SegmentElastic> kalotayWilliamsFabozziPeriodStateList =
 				timeToProjectedPeriodStateMap.get (endTime);
 
-			String dump = "\t|" + kalotayWilliamsFabozziPeriodStateList.get (0).inelastic() + " =>";
-
-			for (int i = 0; i < kalotayWilliamsFabozziPeriodStateList.size(); ++i) {
-				dump += FormatUtil.FormatDouble (
-					kalotayWilliamsFabozziPeriodStateList.get (i).forwardYield(),
+			String dump = "\t|" + kalotayWilliamsFabozziPeriodStateList.get (0).inelastic() + " =>" +
+				FormatUtil.FormatDouble (
+					timeToZeroVolatilityPeriodStateMap.get (endTime).forwardYield(),
 					1,
 					3,
 					100.
-				) + "% |";
+				) + "% || ";
+
+			double cumulativeForwardYield = 0.;
+
+			int vertexStateRealizationCount = kalotayWilliamsFabozziPeriodStateList.size();
+
+			for (int i = 0; i < vertexStateRealizationCount; ++i) {
+				double forwardYield = kalotayWilliamsFabozziPeriodStateList.get (i).forwardYield();
+
+				cumulativeForwardYield += forwardYield;
+
+				dump += FormatUtil.FormatDouble (forwardYield, 1, 3, 100.) + "% |";
 			}
 
-			System.out.println (dump + "|");
+			System.out.println (
+				dump + "|"  +
+					FormatUtil.FormatDouble (
+						cumulativeForwardYield / vertexStateRealizationCount,
+						1,
+						3,
+						100.
+					) + "% || "
+			);
 		}
 
 		System.out.println ("\t|-----------------------------------------||");

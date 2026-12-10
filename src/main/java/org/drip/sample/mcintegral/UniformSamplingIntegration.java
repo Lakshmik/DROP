@@ -144,12 +144,14 @@ public class UniformSamplingIntegration
 
 		int samplingPointCount = 10000;
 
-		double[] leftBoundArray = new double[] {
+		double[] leftBoundArray =
+		{
 			0.,
 			0.
 		};
 
-		double[] rightBoundArray = new double[] {
+		double[] rightBoundArray =
+		{
 			1.,
 			1.
 		};

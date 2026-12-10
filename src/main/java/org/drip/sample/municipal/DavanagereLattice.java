@@ -388,11 +388,16 @@ public class DavanagereLattice
 		System.out.println ("\t||------------------------------------||");
 
 		for (double time : timeToPeriodStateListMap.keySet()) {
-			for (SegmentElastic kalotayWilliamsFabozziPeriodState :
-				timeToPeriodStateListMap.get (time))
-			{
+			System.out.println ("\t|| " + FormatUtil.FormatDouble (time, 2, 2, 1.));
+
+			for (SegmentElastic kalotayWilliamsFabozziPeriodState : timeToPeriodStateListMap.get (time)) {
 				System.out.println (
-					"\t||" + FormatUtil.FormatDouble (time, 2, 2, 1.) + " =>" + FormatUtil.FormatDouble (
+					"\t||" + FormatUtil.FormatDouble (
+						time,
+						2,
+						2,
+						1.
+					) + " =>" + FormatUtil.FormatDouble (
 						kalotayWilliamsFabozziPeriodState.beginDiscountFactor(),
 						1,
 						4,

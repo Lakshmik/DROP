@@ -18,6 +18,14 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -115,15 +123,15 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  *  		Wikipedia (2020): Minimum Spanning Tree https://en.wikipedia.org/wiki/Minimum_spanning_tree
  *  	</li>
  *  </ul>
- *
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/GraphAlgorithmLibrary.md">Graph Algorithm Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/mst/README.md">Minimum Spanning Tree and Forest Algorithms</a></li>
- *  </ul>
- * <br><br>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/GraphAlgorithmLibrary.md">Graph Algorithm Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/mst/README.md">Minimum Spanning Tree and Forest Algorithms</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -143,9 +151,7 @@ public class CompleteUniformRandomSteele
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
 		int digammaTermCount = 1000;
 
@@ -158,25 +164,22 @@ public class CompleteUniformRandomSteele
 		System.out.println ("\t|---------------------------------------------------||");
 
 		System.out.println (
-			"\t| U[0, 1] Asymptotic Frieze MST Length => " +
-			FormatUtil.FormatDouble (
-				SteeleCompleteUniformRandomTree.AsymptoticFriezeMSTLength(), 1, 6, 1.
+			"\t| U[0, 1] Asymptotic Frieze MST Length => " + FormatUtil.FormatDouble (
+				SteeleCompleteUniformRandomTree.AsymptoticFriezeMSTLength(),
+				1,
+				6,
+				1.
 			) + " ||"
 		);
 
 		System.out.println (
-			"\t| Gamma Asymptotic Frieze MST Length   => " +
-			FormatUtil.FormatDouble (
+			"\t| Gamma Asymptotic Frieze MST Length   => " + FormatUtil.FormatDouble (
 				SteeleCompleteUniformRandomTree.AsymptoticFriezeMSTLength (
 					R1ShapeScaleDistribution.FromShapeAndRate (
 						1.,
 						1.,
-						new EulerIntegralSecondKind (
-							null
-						),
-						CumulativeSeriesEstimator.AbramowitzStegun2007 (
-							digammaTermCount
-						),
+						new EulerIntegralSecondKind (null),
+						CumulativeSeriesEstimator.AbramowitzStegun2007 (digammaTermCount),
 						new R2ToR1()
 						{
 							@Override public double evaluate (
@@ -184,16 +187,14 @@ public class CompleteUniformRandomSteele
 								final double t)
 								throws Exception
 							{
-								return new LowerEulerIntegral (
-									null,
-									t
-								).evaluate (
-									s
-								);
+								return new LowerEulerIntegral (null, t).evaluate (s);
 							}
 						}
 					)
-				), 1, 6, 1.
+				),
+				1,
+				6,
+				1.
 			) + " ||"
 		);
 
@@ -226,15 +227,21 @@ public class CompleteUniformRandomSteele
 				vertexCountMapEntry.getValue();
 
 			System.out.println (
-				"\t| [" + vertexCountMapEntry.getKey() + "] => " +
-				FormatUtil.FormatDouble (
-					steeleCompleteUniformRandomEntry.mstLengthNumerator(), 12, 0, 1.
-				) + " / " +
-				FormatUtil.FormatDouble (
-					steeleCompleteUniformRandomEntry.mstLengthDenominator(), 12, 0, 1.
-				) + " | " +
-				FormatUtil.FormatDouble (
-					steeleCompleteUniformRandomEntry.approximateExpectedMSTLength(), 1, 7, 1.
+				"\t| [" + vertexCountMapEntry.getKey() + "] => " + FormatUtil.FormatDouble (
+					steeleCompleteUniformRandomEntry.mstLengthNumerator(),
+					12,
+					0,
+					1.
+				) + " / " + FormatUtil.FormatDouble (
+					steeleCompleteUniformRandomEntry.mstLengthDenominator(),
+					12,
+					0,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
+					steeleCompleteUniformRandomEntry.approximateExpectedMSTLength(),
+					1,
+					7,
+					1.
 				) + " ||"
 			);
 		}

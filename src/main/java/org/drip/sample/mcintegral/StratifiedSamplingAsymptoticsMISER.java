@@ -148,13 +148,15 @@ public class StratifiedSamplingAsymptoticsMISER
 		int inDimensionEstimationPointCount = 5;
 		int outOfDimensionEstimationPointCount = 5;
 
-		double[] leftBoundArray = new double[] {
+		double[] leftBoundArray =
+		{
 			0.,
 			0.,
 			0.
 		};
 
-		double[] rightBoundArray = new double[] {
+		double[] rightBoundArray =
+		{
 			1.,
 			9.,
 			4.

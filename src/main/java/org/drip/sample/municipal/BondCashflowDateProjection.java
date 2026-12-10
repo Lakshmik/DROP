@@ -207,10 +207,10 @@ public class BondCashflowDateProjection
 		final int bespokeDateJulian)
 		throws Exception
 	{
-		List<SegmentElastic> bespokePeriodStateList =
-			kalotayWilliamsFabozzi.bespokeSegmentElasticList (
-				((double) (bespokeDateJulian - spotDateJulian)) / 365.25
-			);
+		List<SegmentElastic> bespokePeriodStateList = kalotayWilliamsFabozzi.bespokeSegmentElasticList (
+			((double) (bespokeDateJulian - spotDateJulian)) / 365.25,
+			KalotayWilliamsFabozzi.STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS
+		);
 
 		System.out.println (
 			"\t||-------------------------------------------------------------------------------------||"

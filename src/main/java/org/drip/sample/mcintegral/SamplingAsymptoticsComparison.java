@@ -148,13 +148,15 @@ public class SamplingAsymptoticsComparison
 		int inDimensionEstimationPointCount = 5;
 		int outOfDimensionEstimationPointCount = 5;
 
-		double[] leftBoundArray = new double[] {
+		double[] leftBoundArray =
+		{
 			0.,
 			0.,
 			0.
 		};
 
-		double[] rightBoundArray = new double[] {
+		double[] rightBoundArray =
+		{
 			1.,
 			9.,
 			4.
@@ -177,7 +179,8 @@ public class SamplingAsymptoticsComparison
 			}
 		};
 
-		int[] samplingPointCountArray = {
+		int[] samplingPointCountArray =
+		{
 			100,
 			1000,
 			10000,
@@ -252,16 +255,42 @@ public class SamplingAsymptoticsComparison
 			).quadratureRun();
 
 			System.out.println (
-				"\t|" + FormatUtil.FormatDouble (samplingPointCount, 7, 0, 1.) + " =>" +
-					FormatUtil.FormatDouble (uniformMonteCarloRun.quadratureValue(), 5, 1, 1.) + " |" +
-					FormatUtil.FormatDouble (equiStratifiedMonteCarloRun.quadratureValue(), 5, 1, 1.) + " |" +
-					FormatUtil.FormatDouble (miserStratifiedMonteCarloRun.quadratureValue(), 5, 1, 1.) + " |" +
-					FormatUtil.FormatDouble (uniformMonteCarloRun.quadratureErrorPercent(), 2, 2, 100) +
-						"% |" +
-					FormatUtil.FormatDouble (equiStratifiedMonteCarloRun.quadratureErrorPercent(), 2, 2, 100) +
-						"% |" +
-					FormatUtil.FormatDouble (miserStratifiedMonteCarloRun.quadratureErrorPercent(), 2, 2, 100) +
-						"% ||"
+				"\t|" + FormatUtil.FormatDouble (
+					samplingPointCount,
+					7,
+					0,
+					1.
+				) + " =>" + FormatUtil.FormatDouble (
+					uniformMonteCarloRun.quadratureValue(),
+					5,
+					1,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					equiStratifiedMonteCarloRun.quadratureValue(),
+					5,
+					1,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					miserStratifiedMonteCarloRun.quadratureValue(),
+					5,
+					1,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					uniformMonteCarloRun.quadratureErrorPercent(),
+					2,
+					2,
+					100
+				) + "% |" + FormatUtil.FormatDouble (
+					equiStratifiedMonteCarloRun.quadratureErrorPercent(),
+					2,
+					2,
+					100
+				) + "% |" + FormatUtil.FormatDouble (
+					miserStratifiedMonteCarloRun.quadratureErrorPercent(),
+					2,
+					2,
+					100
+				) + "% ||"
 			);
 		}
 

@@ -168,10 +168,12 @@ public class VertexEventComposite
 			double payTime = (payDateJulian - spotDateJulian) / 365.25;
 
 			try {
-				if (!vertexEventComposite.containsTime (payTime) &&
-					!vertexEventComposite.addStateList (
+				if (!vertexEventComposite.addStateList (
 						payTime,
-						kalotayWilliamsFabozzi.bespokeSegmentElasticList (payTime)
+						kalotayWilliamsFabozzi.bespokeSegmentElasticList (
+							payTime,
+							KalotayWilliamsFabozzi.STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS
+						)
 					)
 				)
 				{
@@ -208,11 +210,13 @@ public class VertexEventComposite
 		if (null == outstandingFactorSchedule) {
 			double maturityTime = (maturityDateJulian - spotDateJulian) / 365.25;
 
-			return vertexEventComposite.containsTime (maturityTime) ||
-				vertexEventComposite.addStateList (
+			return vertexEventComposite.addStateList (
+				maturityTime,
+				kalotayWilliamsFabozzi.bespokeSegmentElasticList (
 					maturityTime,
-					kalotayWilliamsFabozzi.bespokeSegmentElasticList (maturityTime)
-				);
+					KalotayWilliamsFabozzi.STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS
+				)
+			);
 		}
 
 		double priorOutstandingFactor = 1.;
@@ -231,10 +235,12 @@ public class VertexEventComposite
 			if (
 				(
 					priorOutstandingFactor != outstandingFactorArray[dateIndex] &&
-					!vertexEventComposite.containsTime (notionalTime) &&
 					!vertexEventComposite.addStateList (
 						notionalTime,
-						kalotayWilliamsFabozzi.bespokeSegmentElasticList (notionalTime)
+						kalotayWilliamsFabozzi.bespokeSegmentElasticList (
+							notionalTime,
+							KalotayWilliamsFabozzi.STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS
+						)
 					)
 				) || !vertexEventComposite.addPrincipalPaydown (
 					notionalTime,
@@ -274,10 +280,12 @@ public class VertexEventComposite
 
 			if (
 				(
-					!vertexEventComposite.containsTime (exerciseTime) &&
 					!vertexEventComposite.addStateList (
 						exerciseTime,
-						kalotayWilliamsFabozzi.bespokeSegmentElasticList (exerciseTime)
+						kalotayWilliamsFabozzi.bespokeSegmentElasticList (
+							exerciseTime,
+							KalotayWilliamsFabozzi.STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS
+						)
 					)
 				) || !vertexEventComposite.addExercise (
 					exerciseTime,
@@ -354,20 +362,24 @@ public class VertexEventComposite
 		TreeMap<Double, List<SegmentElastic>> pillarTimeToSegmentElasticListMap =
 			kalotayWilliamsFabozzi.pillarTimeToSegmentElasticListMap();
 
+		Set<Double> pillarTimeKeySet = pillarTimeToSegmentElasticListMap.keySet();
+
 		VertexEventComposite vertexEventComposite = null;
 
 		try {
-			vertexEventComposite = new VertexEventComposite (pillarTimeToSegmentElasticListMap.keySet());
+			vertexEventComposite = new VertexEventComposite (pillarTimeKeySet);
 		} catch (Exception e) {
 			e.printStackTrace();
 
 			return null;
 		}
 
-		for (double pillarTime : pillarTimeToSegmentElasticListMap.keySet()) {
+		for (double pillarTime : pillarTimeKeySet) {
+			List<SegmentElastic> segmentElasticList = pillarTimeToSegmentElasticListMap.get (pillarTime);
+
 			if (!vertexEventComposite.addStateList (
-				pillarTime,
-				pillarTimeToSegmentElasticListMap.get (pillarTime)
+				segmentElasticList.get (0).inelastic().startTime(),
+				segmentElasticList
 			))
 			{
 				return null;
@@ -527,6 +539,10 @@ public class VertexEventComposite
 			null == segmentElasticList || 0 == segmentElasticList.size())
 		{
 			return false;
+		}
+
+		if (_timeToSegmentElasticListMap.containsKey (time)) {
+			return true;
 		}
 
 		_timeToSegmentElasticListMap.put (time, segmentElasticList);

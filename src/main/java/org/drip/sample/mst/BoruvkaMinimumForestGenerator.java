@@ -14,6 +14,14 @@ import org.drip.service.env.EnvManager;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -111,14 +119,15 @@ import org.drip.service.env.EnvManager;
  *  		Wikipedia (2019): Boruvka's Algorithm https://en.wikipedia.org/wiki/Bor%C5%AFvka's_algorithm
  *  	</li>
  *  </ul>
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/GraphAlgorithmLibrary.md">Graph Algorithm Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/mst/README.md">Minimum Spanning Tree and Forest Algorithms</a></li>
- *  </ul>
- * <br><br>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/GraphAlgorithmLibrary.md">Graph Algorithm Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/mst/README.md">Minimum Spanning Tree and Forest Algorithms</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -138,11 +147,9 @@ public class BoruvkaMinimumForestGenerator
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
-		String[] vertexArray = new String[]
+		String[] vertexArray =
 		{
 			"delhi     ",
 			"bombay    ",
@@ -156,9 +163,9 @@ public class BoruvkaMinimumForestGenerator
 			"jaipur    "
 		};
 
-		Directed<Double> graph = new Directed<Double>();
+		Directed<Double> directedGraph = new Directed<Double>();
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[0], // Delhi
 				vertexArray[1], // Bombay
@@ -166,7 +173,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[0], // Delhi
 				vertexArray[2], // Madras
@@ -174,7 +181,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[1], // Bombay
 				vertexArray[2], // Madras
@@ -182,7 +189,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[0], // Delhi
 				vertexArray[3], // Calcutta
@@ -190,7 +197,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[1], // Bombay
 				vertexArray[3], // Calcutta
@@ -198,7 +205,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[2], // Madras
 				vertexArray[3], // Calcutta
@@ -206,7 +213,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[2], // Madras
 				vertexArray[4], // Bangalore
@@ -214,7 +221,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[2], // Madras
 				vertexArray[5], // Hyderabad
@@ -222,7 +229,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[2], // Madras
 				vertexArray[6], // Cochin
@@ -230,7 +237,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[1], // Bombay
 				vertexArray[7], // Pune
@@ -238,7 +245,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[1], // Bombay
 				vertexArray[8], // Ahmedabad
@@ -246,7 +253,7 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		graph.addBidirectionalEdge (
+		directedGraph.addBidirectionalEdge (
 			new Edge (
 				vertexArray[0], // Delhi
 				vertexArray[9], // Jaipur
@@ -254,15 +261,10 @@ public class BoruvkaMinimumForestGenerator
 			)
 		);
 
-		BoruvkaGenerator<?> boruvka = new BoruvkaGenerator<Double> (
-			graph,
-			false
-		);
+		Map<String, Tree<?>> minimumSpanningForest =
+			new BoruvkaGenerator<Double> (directedGraph, false).optimalSpanningForest().treeMap();
 
-		Map<String, Tree<?>> minimumSpanningForest = boruvka.optimalSpanningForest().treeMap();
-
-		for (Tree<?> minimumSpanningTree : minimumSpanningForest.values())
-		{
+		for (Tree<?> minimumSpanningTree : minimumSpanningForest.values()) {
 			System.out.println (
 				"\t|-----------------------------------------------------------------------------------|"
 			);
@@ -275,11 +277,8 @@ public class BoruvkaMinimumForestGenerator
 				"\t|-----------------------------------------------------------------------------------|"
 			);
 
-			for (Edge edge : minimumSpanningTree.edgeMap().values())
-			{
-				System.out.println (
-					"\t| " + edge
-				);
+			for (Edge edge : minimumSpanningTree.edgeMap().values()) {
+				System.out.println ("\t| " + edge);
 			}
 
 			System.out.println (
@@ -294,9 +293,7 @@ public class BoruvkaMinimumForestGenerator
 				"\t| Minimum Bottleneck Edge => " + minimumSpanningTree.minimumBottleneckEdge()
 			);
 
-			System.out.println (
-				"\t| Total MST Length        => " + minimumSpanningTree.length()
-			);
+			System.out.println ("\t| Total MST Length        => " + minimumSpanningTree.length());
 
 			System.out.println (
 				"\t|-----------------------------------------------------------------------------------|"

@@ -139,6 +139,18 @@ public class KalotayWilliamsFabozzi
 
 	public static final int EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD = 1;
 
+	/**
+	 * Generate Bespoke Segment Elastics using Backwards Induction
+	 */
+
+	public static final int BACKWARDS_INDUCTION_BESPOKE_SEGMENT_ELASTICS = 0;
+
+	/**
+	 * Generate Bespoke Segment Elastics using State Estimation
+	 */
+
+	public static final int STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS = 1;
+
 	private TreeMap<Double, Double> _pillarTimeToCalibrationYieldMap = null;
 	private TreeMap<Double, List<Double>> _pillarTimeToYieldScalingListMap = null;
 	private TreeMap<Double, List<SegmentElastic>> _pillarTimeToSegmentElasticListMap = null;
@@ -181,6 +193,40 @@ public class KalotayWilliamsFabozzi
 		}
 
 		return true;
+	}
+
+	private List<SegmentElastic> extrapolatedBespokeSegmentElasticList (
+		final double bespokeTime,
+		final double lastPillarTime)
+	{
+		List<SegmentElastic> segmentElasticList = new ArrayList<SegmentElastic>();
+
+		if (bespokeTime == lastPillarTime) {
+			return _pillarTimeToSegmentElasticListMap.get (lastPillarTime);
+		}
+
+		for (SegmentElastic segmentElastic : _pillarTimeToSegmentElasticListMap.get (lastPillarTime)) {
+			double segmentYield = segmentElastic.forwardYield();
+
+			double segmentDiscountFactor = 1. / (1. + segmentYield * (bespokeTime - lastPillarTime));
+
+			try {
+				segmentElasticList.add (
+					new SegmentElastic (
+						new SegmentInelastic (lastPillarTime, bespokeTime),
+						segmentYield,
+						segmentDiscountFactor,
+						segmentElastic.beginDiscountFactor() * segmentDiscountFactor
+					)
+				);
+			} catch (Exception e) {
+				e.printStackTrace();
+
+				return null;
+			}
+		}
+
+		return segmentElasticList;
 	}
 
 	/**
@@ -284,14 +330,14 @@ public class KalotayWilliamsFabozzi
 		double startTime = 0.;
 
 		if (!_pillarTimeToCalibrationSegmentElasticMap.isEmpty()) {
-			CalibrationSegmentElastic calibrationSegmentElastic =
+			CalibrationSegmentElastic lastCalibrationSegmentElastic =
 				_pillarTimeToCalibrationSegmentElasticMap.lastEntry().getValue();
 
 			segmentDiscountFactor = (
 				pillarDiscountFactor = Math.pow (1. + marketYield, -1. * pillarTime)
-			) / calibrationSegmentElastic.endDiscountFactor();
+			) / lastCalibrationSegmentElastic.endDiscountFactor();
 
-			startTime = calibrationSegmentElastic.inelastic().endTime();
+			startTime = lastCalibrationSegmentElastic.inelastic().endTime();
 		}
 
 		try {
@@ -413,15 +459,17 @@ public class KalotayWilliamsFabozzi
 		}
 
 		int segmentIndex = 0;
+		double startTime = 0.;
 
 		_pillarTimeToYieldScalingListMap = new TreeMap<Double, List<Double>>();
-
-		double pillarYieldScalingFactor = Math.exp (2. * segmentYieldVolatility);
 
 		for (double pillarTime : _pillarTimeToCalibrationSegmentElasticMap.keySet()) {
 			double pillarYieldScaling = 1.;
 
 			List<Double> pillarYieldScalingList = new ArrayList<Double>();
+
+			double pillarYieldScalingFactor =
+				Math.exp (2. * segmentYieldVolatility * (pillarTime - startTime));
 
 			for (int projectionIndex = 0; projectionIndex <= segmentIndex; ++projectionIndex) {
 				pillarYieldScalingList.add (pillarYieldScaling);
@@ -431,6 +479,7 @@ public class KalotayWilliamsFabozzi
 
 			_pillarTimeToYieldScalingListMap.put (pillarTime, pillarYieldScalingList);
 
+			startTime = pillarTime;
 			++segmentIndex;
 		}
 
@@ -473,7 +522,7 @@ public class KalotayWilliamsFabozzi
 			for (double pillarYieldScaling : _pillarTimeToYieldScalingListMap.get (pillarTime)) {
 				double segmentYield = segmentBaseYield * pillarYieldScaling;
 
-				double segmentDiscountFactor = Math.pow (1. + segmentYield, -1. * segmentTime);
+				double segmentDiscountFactor = 1. / (1. + segmentYield * segmentTime);
 
 				double segmentEndDiscountFactor = segmentDiscountFactor;
 
@@ -517,14 +566,14 @@ public class KalotayWilliamsFabozzi
 	 * Apply the Map of Pillar Time to Segment Base Yield #2
 	 * 
 	 * @param segmentYieldVolatility Segment Yield Volatility
-	 * @param yieldScalingScheme Yield Scaling Scheme
+	 * @param meanAdjustmentYieldScalingScheme Mean Adjustment Yield Scaling Scheme
 	 * 
 	 * @return TRUE - The Map of Pillar Time to Segment Base Yield successfully applied
 	 */
 
 	public boolean applySegmentBaseYield (
 		final double segmentYieldVolatility,
-		final int yieldScalingScheme)
+		final int meanAdjustmentYieldScalingScheme)
 	{
 		if (!applySegmentYieldVolatility (segmentYieldVolatility)) {
 			return false;
@@ -535,7 +584,7 @@ public class KalotayWilliamsFabozzi
 		for (Double pillarTime : _pillarTimeToCalibrationSegmentElasticMap.keySet()) {
 			double scaleDownFactor = 1.;
 
-			if (EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD == yieldScalingScheme) {
+			if (EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD == meanAdjustmentYieldScalingScheme) {
 				scaleDownFactor = 0.;
 
 				List<Double> segmentYieldScalingList = _pillarTimeToYieldScalingListMap.get (pillarTime);
@@ -573,54 +622,26 @@ public class KalotayWilliamsFabozzi
 			applySegmentBaseYield (pillarTimeToSegmentBaseYieldMap);
 	}
 
-	/**
-	 * Retrieve the List of <i>SegmentElastic</i> Instances at the Bespoke Time
-	 * 
-	 * @param bespokeTime Bespoke Time
-	 * 
-	 * @return List of <i>SegmentElastic</i> Instances
-	 */
-
-	public List<SegmentElastic> bespokeSegmentElasticList (
+	private List<SegmentElastic> inducedBespokeSegmentElasticList (
 		final double bespokeTime)
 	{
-		if (!NumberUtil.IsValid (bespokeTime) || 0. >= bespokeTime ||
+		/* if (!NumberUtil.IsValid (bespokeTime) || 0. >= bespokeTime ||
 			_pillarTimeToSegmentElasticListMap.isEmpty())
 		{
 			return null;
 		}
 
-		double segmentStartTime = 0.;
-		double segmentEndTime = Double.NaN;
-
 		double lastPillarTime = _pillarTimeToSegmentElasticListMap.lastKey();
 
 		if (bespokeTime > lastPillarTime) {
-			List<SegmentElastic> segmentElasticList = new ArrayList<SegmentElastic>();
-
-			for (SegmentElastic segmentElastic : _pillarTimeToSegmentElasticListMap.get (lastPillarTime)) {
-				double segmentYield = segmentElastic.forwardYield();
-
-				double segmentDiscountFactor = 1. / (1. + segmentYield * (bespokeTime - lastPillarTime));
-
-				try {
-					segmentElasticList.add (
-						new SegmentElastic (
-							new SegmentInelastic (lastPillarTime, bespokeTime),
-							segmentYield,
-							segmentDiscountFactor,
-							segmentElastic.endDiscountFactor() * segmentDiscountFactor
-						)
-					);
-				} catch (Exception e) {
-					e.printStackTrace();
-
-					return null;
-				}
-			}
-
-			return segmentElasticList;
+			return extrapolatedBespokeSegmentElasticList (bespokeTime, lastPillarTime);
 		}
+
+		if (_pillarTimeToSegmentElasticListMap.containsKey (bespokeTime)) {
+			return _pillarTimeToSegmentElasticListMap.get (bespokeTime);
+		} */
+
+		double segmentEndTime = Double.NaN;
 
 		for (double pillarTime : _pillarTimeToSegmentElasticListMap.keySet()) {
 			if (pillarTime > bespokeTime) {
@@ -631,37 +652,28 @@ public class KalotayWilliamsFabozzi
 			if (pillarTime == bespokeTime) {
 				return _pillarTimeToSegmentElasticListMap.get (pillarTime);
 			}
-
-			segmentStartTime = pillarTime;
 		}
 
 		if (Double.isNaN (segmentEndTime)) {
 			return null;
 		}
 
-		double timeShift = segmentEndTime - bespokeTime;
-
-		double frontalDiscountFactorAdjustment =
-			1. + _pillarTimeToCalibrationSegmentElasticMap.firstEntry().getValue().marketYield() *
-				(bespokeTime - segmentStartTime);
-
 		List<SegmentElastic> segmentElasticList = new ArrayList<SegmentElastic>();
 
 		for (SegmentElastic segmentElastic : _pillarTimeToSegmentElasticListMap.get (segmentEndTime)) {
-			SegmentInelastic inelastic = segmentElastic.inelastic();
+			double segmentYield = segmentElastic.forwardYield();
 
-			double startTime = inelastic.startTime() - timeShift;
+			double startTime = segmentElastic.inelastic().startTime();
+
+			double segmentDiscountFactor = 1. / (1. + segmentYield * (bespokeTime - startTime));
 
 			try {
 				segmentElasticList.add (
 					new SegmentElastic (
-						new SegmentInelastic (
-							0. > startTime ? 0. : startTime,
-							inelastic.endTime() - timeShift
-						),
-						segmentElastic.forwardYield(),
-						segmentElastic.forwardDiscountFactor(),
-						segmentElastic.endDiscountFactor() * frontalDiscountFactorAdjustment
+						new SegmentInelastic (startTime, bespokeTime),
+						segmentYield,
+						segmentDiscountFactor,
+						segmentElastic.beginDiscountFactor() * segmentDiscountFactor
 					)
 				);
 			} catch (Exception e) {
@@ -672,6 +684,103 @@ public class KalotayWilliamsFabozzi
 		}
 
 		return segmentElasticList;
+	}
+
+	private List<SegmentElastic> estimatedBespokeSegmentElasticList (
+		final double bespokeTime)
+	{
+		/* if (!NumberUtil.IsValid (bespokeTime) || 0. >= bespokeTime ||
+			_pillarTimeToSegmentElasticListMap.isEmpty())
+		{
+			return null;
+		}
+
+		double lastPillarTime = _pillarTimeToSegmentElasticListMap.lastKey();
+
+		if (bespokeTime >= lastPillarTime) {
+			return extrapolatedBespokeSegmentElasticList (bespokeTime, lastPillarTime);
+		}
+
+		if (_pillarTimeToSegmentElasticListMap.containsKey (bespokeTime)) {
+			return _pillarTimeToSegmentElasticListMap.get (bespokeTime);
+		} */
+
+		double segmentEndTime = Double.NaN;
+
+		for (double pillarTime : _pillarTimeToSegmentElasticListMap.keySet()) {
+			if (pillarTime > bespokeTime) {
+				segmentEndTime = pillarTime;
+				break;
+			}
+
+			if (pillarTime == bespokeTime) {
+				return _pillarTimeToSegmentElasticListMap.get (pillarTime);
+			}
+		}
+
+		if (Double.isNaN (segmentEndTime)) {
+			return null;
+		}
+
+		List<SegmentElastic> segmentElasticList = new ArrayList<SegmentElastic>();
+
+		for (SegmentElastic segmentElastic : _pillarTimeToSegmentElasticListMap.get (segmentEndTime)) {
+			double segmentYield = segmentElastic.forwardYield();
+
+			double segmentStartTime = segmentElastic.inelastic().startTime();
+
+			double segmentDiscountFactor = 1. / (1. + segmentYield * (bespokeTime - segmentStartTime));
+
+			try {
+				segmentElasticList.add (
+					new SegmentElastic (
+						new SegmentInelastic (segmentStartTime, bespokeTime),
+						segmentYield,
+						segmentDiscountFactor,
+						segmentElastic.beginDiscountFactor() * segmentDiscountFactor
+					)
+				);
+			} catch (Exception e) {
+				e.printStackTrace();
+
+				return null;
+			}
+		}
+
+		return segmentElasticList;
+	}
+
+	/**
+	 * Retrieve the List of <i>SegmentElastic</i> Instances at the Bespoke Time using the Specified Scheme
+	 * 
+	 * @param bespokeTime Bespoke Time
+	 * 
+	 * @return List of <i>SegmentElastic</i> Instances
+	 */
+
+	public List<SegmentElastic> bespokeSegmentElasticList (
+		final double bespokeTime,
+		final int generationScheme)
+	{
+		if (!NumberUtil.IsValid (bespokeTime) || 0. >= bespokeTime ||
+			_pillarTimeToSegmentElasticListMap.isEmpty())
+		{
+			return null;
+		}
+
+		double lastPillarTime = _pillarTimeToSegmentElasticListMap.lastKey();
+
+		if (bespokeTime >= lastPillarTime) {
+			return extrapolatedBespokeSegmentElasticList (bespokeTime, lastPillarTime);
+		}
+
+		if (_pillarTimeToSegmentElasticListMap.containsKey (bespokeTime)) {
+			return _pillarTimeToSegmentElasticListMap.get (bespokeTime);
+		}
+
+		return STATE_ESTIMATION_BESPOKE_SEGMENT_ELASTICS == generationScheme ?
+			estimatedBespokeSegmentElasticList (bespokeTime) :
+			inducedBespokeSegmentElasticList (bespokeTime);
 	}
 
 	/**

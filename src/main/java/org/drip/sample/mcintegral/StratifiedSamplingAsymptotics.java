@@ -147,13 +147,15 @@ public class StratifiedSamplingAsymptotics
 		int inDimensionEstimationPointCount = 5;
 		int outOfDimensionEstimationPointCount = 5;
 
-		double[] leftBoundArray = new double[] {
+		double[] leftBoundArray =
+		{
 			0.,
 			0.,
 			0.
 		};
 
-		double[] rightBoundArray = new double[] {
+		double[] rightBoundArray =
+		{
 			1.,
 			9.,
 			4.
@@ -176,7 +178,8 @@ public class StratifiedSamplingAsymptotics
 			}
 		};
 
-		int[] samplingPointCountArray = {
+		int[] samplingPointCountArray =
+		{
 			100,
 			1000,
 			10000,

@@ -136,7 +136,9 @@ public class SliceElastic
 
 	private boolean _isPut = false;
 	private double[] _flatYieldArray = null;
+	private int _leftVertexRealizationCount = -1;
 	private VertexElastic _rightVertexElastic = null;
+	private double[] _transitionProbabilityArray = null;
 	private VertexInelastic _leftVertexInelastic = null;
 	private TreeMap<Double, Double> _exerciseTimeToPriceMap = null;
 
@@ -144,6 +146,7 @@ public class SliceElastic
 	 * Construct the Standard Instance of <i>SliceElastic</i>
 	 * 
 	 * @param leftVertexInelastic Left <i>VertexInelastic</i> Instance
+	 * @param leftVertexRealizationCount Left Vertex Realizations Count
 	 * @param rightVertexElastic Right <i>VertexElastic</i> Instance
 	 * @param segmentElasticList List of <i>SegmentElastic</i> Instances
 	 * @param isPut Put Indicator
@@ -154,6 +157,7 @@ public class SliceElastic
 
 	public static final SliceElastic Standard (
 		final VertexInelastic leftVertexInelastic,
+		final int leftVertexRealizationCount,
 		final VertexElastic rightVertexElastic,
 		final List<SegmentElastic> segmentElasticList,
 		final boolean isPut,
@@ -170,17 +174,23 @@ public class SliceElastic
 		}
 
 		double[] flatYieldArray = new double[segmentElasticCount];
+		double[] transitionProbabilityArray = new double[segmentElasticCount];
+		double uniformTransitionProbability = 1. / ((double) segmentElasticCount);
 
 		for (int segmentElasticIndex = 0; segmentElasticIndex < segmentElasticCount; ++segmentElasticIndex) {
 			flatYieldArray[segmentElasticIndex] =
 				segmentElasticList.get (segmentElasticIndex).forwardYield();
+
+			transitionProbabilityArray[segmentElasticIndex] = uniformTransitionProbability;
 		}
 
 		try {
 			return new SliceElastic (
 				leftVertexInelastic,
+				leftVertexRealizationCount,
 				rightVertexElastic,
 				flatYieldArray,
+				transitionProbabilityArray,
 				isPut,
 				exerciseTimeToPriceMap
 			);
@@ -193,6 +203,8 @@ public class SliceElastic
 
 	private LeftPVArray leftPVArray()
 	{
+		int exerciseCount = 0;
+
 		LeftPVArray leftPVArray = new LeftPVArray();
 
 		double leftTime = _leftVertexInelastic.time();
@@ -201,72 +213,74 @@ public class SliceElastic
 
 		double leftPayAmount = _leftVertexInelastic.payAmount();
 
-		int exerciseCount = 0;
-		leftPVArray._preExerciseDirtyPrice = new double[_flatYieldArray.length];
-		leftPVArray._postExerciseDirtyPrice = new double[_flatYieldArray.length];
+		leftPVArray._preExerciseDirtyPrice = new double[_leftVertexRealizationCount];
+		leftPVArray._postExerciseDirtyPrice = new double[_leftVertexRealizationCount];
 
 		double[] rightPostExerciseDirtyPVArray = _rightVertexElastic.postExerciseDirtyPVArray();
 
 		double leftDirtyExercisePrice = _exerciseTimeToPriceMap.containsKey (leftTime) ? 
 			_exerciseTimeToPriceMap.get (leftTime) + _leftVertexInelastic.accrual().amount() : Double.NaN;
 
-		if (_flatYieldArray.length == rightPostExerciseDirtyPVArray.length) {
-			for (int rightDiscountFactorIndex = 0;
-				rightDiscountFactorIndex < leftPVArray._postExerciseDirtyPrice.length;
-				++rightDiscountFactorIndex)
+		if (_leftVertexRealizationCount == rightPostExerciseDirtyPVArray.length) {
+			for (int leftDiscountFactorIndex = 0;
+				leftDiscountFactorIndex < leftPVArray._postExerciseDirtyPrice.length;
+				++leftDiscountFactorIndex)
 			{
-				leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex] = leftPayAmount + (
-					rightPostExerciseDirtyPVArray[rightDiscountFactorIndex] *
-						discountFactorArray[rightDiscountFactorIndex]
+				leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex] = leftPayAmount + (
+					rightPostExerciseDirtyPVArray[leftDiscountFactorIndex] *
+						discountFactorArray[leftDiscountFactorIndex]
 					);
 
 				if (Double.isNaN (leftDirtyExercisePrice)) {
-					leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] =
-						leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex];
+					leftPVArray._postExerciseDirtyPrice[leftDiscountFactorIndex] =
+						leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex];
 				} else {
-					leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] = _isPut ? Math.max (
-						leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex],
+					leftPVArray._postExerciseDirtyPrice[leftDiscountFactorIndex] = _isPut ? Math.max (
+						leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex],
 						leftDirtyExercisePrice
 					) : Math.min (
-						leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex],
+						leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex],
 						leftDirtyExercisePrice
 					);
 				}
 
-				if (leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] ==
-					leftDirtyExercisePrice)
-				{
+				if (leftPVArray._postExerciseDirtyPrice[leftDiscountFactorIndex] == leftDirtyExercisePrice) {
 					++exerciseCount;
 				}
 			}
 		} else {
-			for (int rightDiscountFactorIndex = 0;
-				rightDiscountFactorIndex < leftPVArray._postExerciseDirtyPrice.length;
-				++rightDiscountFactorIndex)
+			for (int leftDiscountFactorIndex = 0;
+				leftDiscountFactorIndex < leftPVArray._postExerciseDirtyPrice.length;
+				++leftDiscountFactorIndex)
 			{
-				leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex] = leftPayAmount + (
-					0.5 * (
-						rightPostExerciseDirtyPVArray[rightDiscountFactorIndex] +
-							rightPostExerciseDirtyPVArray[rightDiscountFactorIndex + 1]
-					) * discountFactorArray[rightDiscountFactorIndex]
+				leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex] = leftPayAmount + (
+					(
+						_transitionProbabilityArray[leftDiscountFactorIndex] *
+							rightPostExerciseDirtyPVArray[leftDiscountFactorIndex] *
+							discountFactorArray[leftDiscountFactorIndex] +
+						_transitionProbabilityArray[leftDiscountFactorIndex + 1] * 
+							rightPostExerciseDirtyPVArray[leftDiscountFactorIndex + 1] *
+							discountFactorArray[leftDiscountFactorIndex + 1]
+					) / (
+						_transitionProbabilityArray[leftDiscountFactorIndex] +
+						_transitionProbabilityArray[leftDiscountFactorIndex + 1]
+					)
 				);
 
 				if (Double.isNaN (leftDirtyExercisePrice)) {
-					leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] =
-						leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex];
+					leftPVArray._postExerciseDirtyPrice[leftDiscountFactorIndex] =
+						leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex];
 				} else {
-					leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] = _isPut ? Math.max (
-						leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex],
+					leftPVArray._postExerciseDirtyPrice[leftDiscountFactorIndex] = _isPut ? Math.max (
+						leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex],
 						leftDirtyExercisePrice
 					) : Math.min (
-						leftPVArray._preExerciseDirtyPrice[rightDiscountFactorIndex],
+						leftPVArray._preExerciseDirtyPrice[leftDiscountFactorIndex],
 						leftDirtyExercisePrice
 					);
 				}
 
-				if (leftPVArray._postExerciseDirtyPrice[rightDiscountFactorIndex] ==
-					leftDirtyExercisePrice)
-				{
+				if (leftPVArray._postExerciseDirtyPrice[leftDiscountFactorIndex] == leftDirtyExercisePrice) {
 					++exerciseCount;
 				}
 			}
@@ -280,8 +294,10 @@ public class SliceElastic
 	 * <i>SliceElastic</i> Constructor
 	 * 
 	 * @param leftVertexInelastic Left <i>VertexInelastic</i> Instance
+	 * @param leftVertexRealizationCount Left Vertex Realizations Count
 	 * @param rightVertexElastic Right <i>VertexElastic</i> Instance
 	 * @param flatYieldArray Segment's Flat Yield Array
+	 * @param transitionProbabilityArray Transition Probability Array
 	 * @param isPut Put Indicator
 	 * @param exerciseTimeToPriceMap Map of Time to Exercise Price
 	 * 
@@ -290,15 +306,20 @@ public class SliceElastic
 
 	public SliceElastic (
 		final VertexInelastic leftVertexInelastic,
+		final int leftVertexRealizationCount,
 		final VertexElastic rightVertexElastic,
 		final double[] flatYieldArray,
+		final double[] transitionProbabilityArray,
 		final boolean isPut,
 		final TreeMap<Double, Double> exerciseTimeToPriceMap)
 		throws Exception
 	{
 		if (null == (_leftVertexInelastic = leftVertexInelastic) ||
+			0 >= (_leftVertexRealizationCount = leftVertexRealizationCount) ||
 			null == (_rightVertexElastic = rightVertexElastic) ||
-			null == (_flatYieldArray = flatYieldArray) || 0 == _flatYieldArray.length)
+			null == (_flatYieldArray = flatYieldArray) || 0 == _flatYieldArray.length ||
+			null == (_transitionProbabilityArray = transitionProbabilityArray) ||
+				_transitionProbabilityArray.length != _flatYieldArray.length)
 		{
 			throw new Exception ("SliceElastic Constructor => Invlid Inputs");
 		}
@@ -316,6 +337,17 @@ public class SliceElastic
 	public VertexInelastic leftVertexInelastic()
 	{
 		return _leftVertexInelastic;
+	}
+
+	/**
+	 * Retrieve the Left Vertex Realizations Count
+	 * 
+	 * @return Left Vertex Realizations Count
+	 */
+
+	public int leftVertexRealizationCount()
+	{
+		return _leftVertexRealizationCount;
 	}
 
 	/**
@@ -341,14 +373,25 @@ public class SliceElastic
 	}
 
 	/**
-	 * Retrieve the Segment's Flat Yield Array
+	 * Retrieve the Slice Flat Yield Array
 	 * 
-	 * @return Segment's Flat Yield Array
+	 * @return Slice Flat Yield Array
 	 */
 
 	public double[] flatYieldArray()
 	{
 		return _flatYieldArray;
+	}
+
+	/**
+	 * Retrieve the Slice Transition Probability Array
+	 * 
+	 * @return Slice Transition Probability Array
+	 */
+
+	public double[] transitionProbabilityArray()
+	{
+		return _transitionProbabilityArray;
 	}
 
 	/**

@@ -7,6 +7,7 @@ import java.util.TreeMap;
 import org.drip.service.common.FormatUtil;
 import org.drip.service.env.EnvManager;
 import org.drip.state.municipal.KalotayWilliamsFabozzi;
+import org.drip.state.municipal.SegmentInelastic;
 import org.drip.state.municipal.CalibrationSegmentElastic;
 
 /*
@@ -150,21 +151,24 @@ public class Table2
 
 		timeToCalibrationYieldMap.put (3., 0.04531);
 
-		TreeMap<Double, Double> forwardRateMapReconciliation = new TreeMap<Double, Double>();
+		TreeMap<Double, Double> forwardRateReconciliationMap = new TreeMap<Double, Double>();
 
-		forwardRateMapReconciliation.put (1., 0.03500);
+		forwardRateReconciliationMap.put (1., 0.03500);
 
-		forwardRateMapReconciliation.put (2., 0.04523);
+		forwardRateReconciliationMap.put (2., 0.04523);
 
-		forwardRateMapReconciliation.put (3., 0.05580);
+		forwardRateReconciliationMap.put (3., 0.05580);
 
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
 
 		for (double time : timeToCalibrationYieldMap.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (time, timeToCalibrationYieldMap.get (time));
+			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (
+				time,
+				timeToCalibrationYieldMap.get (time)
+			);
 		}
 
-		Map<Double, CalibrationSegmentElastic> timeToZeroVolatilityPeriodStateMap =
+		Map<Double, CalibrationSegmentElastic> pillarTimeToCalibrationSegmentElasticMap =
 			kalotayWilliamsFabozzi.pillarTimeToCalibrationSegmentElasticMap();
 
 		System.out.println ("\t|-----------------------------------------------||");
@@ -185,28 +189,29 @@ public class Table2
 
 		System.out.println ("\t|-----------------------------------------------||");
 
-		for (double time : timeToZeroVolatilityPeriodStateMap.keySet()) {
-			CalibrationSegmentElastic zeroVolatilityPeriodState =
-				timeToZeroVolatilityPeriodStateMap.get (time);
+		for (double pillarTime : pillarTimeToCalibrationSegmentElasticMap.keySet()) {
+			CalibrationSegmentElastic calibrationSegmentElastic =
+				pillarTimeToCalibrationSegmentElasticMap.get (pillarTime);
+
+			SegmentInelastic segmentInelastic = calibrationSegmentElastic.inelastic();
 
 			System.out.println (
-				"\t|" + zeroVolatilityPeriodState.inelastic() + " =>" +
-					FormatUtil.FormatDouble (
-						zeroVolatilityPeriodState.endDiscountFactor(),
-						1,
-						6,
-						1.
-					) + " |" + FormatUtil.FormatDouble (
-						zeroVolatilityPeriodState.forwardYield(),
-						1,
-						3,
-						100.
-					) + "% |" + FormatUtil.FormatDouble (
-						forwardRateMapReconciliation.get (zeroVolatilityPeriodState.inelastic().endTime()),
-						1,
-						3,
-						100.
-					) + "% |"
+				"\t|" + segmentInelastic + " =>" + FormatUtil.FormatDouble (
+					calibrationSegmentElastic.endDiscountFactor(),
+					1,
+					6,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					calibrationSegmentElastic.forwardYield(),
+					1,
+					3,
+					100.
+				) + "% |" + FormatUtil.FormatDouble (
+					forwardRateReconciliationMap.get (segmentInelastic.endTime()),
+					1,
+					3,
+					100.
+				) + "% |"
 			);
 		}
 

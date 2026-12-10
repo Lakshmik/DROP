@@ -891,7 +891,7 @@ public class BermudanCallable
 
 		String currency = "USD";
 		String code = "TRADEWEB AAA";
-		double annualizedForwardYieldVolatility = 0.3;
+		double annualizedForwardYieldVolatility = 0.1;
 
 		JulianDate spotDate = DateUtil.CreateFromYMD (2017, DateUtil.MARCH, 24);
 

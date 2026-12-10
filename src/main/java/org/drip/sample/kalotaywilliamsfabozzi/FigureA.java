@@ -206,7 +206,10 @@ public class FigureA
 		TreeMap<Double, Double> timeToCalibrationYieldMap = TimeToCalibrationYieldMap();
 
 		for (double time : timeToCalibrationYieldMap.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (time, timeToCalibrationYieldMap.get (time));
+			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (
+				time,
+				timeToCalibrationYieldMap.get (time)
+			);
 		}
 
 		kalotayWilliamsFabozzi.applyBaseForwardYield (

@@ -12,6 +12,14 @@ import org.drip.service.env.EnvManager;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -109,15 +117,15 @@ import org.drip.service.env.EnvManager;
  *  		Wikipedia (2020): Minimum Spanning Tree https://en.wikipedia.org/wiki/Minimum_spanning_tree
  *  	</li>
  *  </ul>
- *
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/GraphAlgorithmLibrary.md">Graph Algorithm Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/mst/README.md">Minimum Spanning Tree and Forest Algorithms</a></li>
- *  </ul>
- * <br><br>
+ *  
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/GraphAlgorithmLibrary.md">Graph Algorithm Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/mst/README.md">Minimum Spanning Tree and Forest Algorithms</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -132,15 +140,9 @@ public class CompleteUniformRandomBoruvka
 	{
 		double[] mstLengthEnsemble = new double[pathCount];
 
-		for (int pathIndex = 0;
-			pathIndex < pathCount;
-			++pathIndex)
-		{
-			mstLengthEnsemble[pathIndex] = CompleteRandomGraphEnsemble.Boruvka (
-				CompleteRandomGraph.Uniform (
-					vertexCount
-				)
-			).length();
+		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex) {
+			mstLengthEnsemble[pathIndex] =
+				CompleteRandomGraphEnsemble.Boruvka (CompleteRandomGraph.Uniform (vertexCount)).length();
 		}
 
 		return mstLengthEnsemble;
@@ -158,9 +160,7 @@ public class CompleteUniformRandomBoruvka
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
 		int pathCount = 1000000;
 		int[] vertexCountArray =
@@ -193,23 +193,16 @@ public class CompleteUniformRandomBoruvka
 
 		System.out.println ("\t|------------------------------------------------------||");
 
-		for (int vertexCount : vertexCountArray)
-		{
-			double[] mstLengthArray = MSTLengthEnsemble (
-				vertexCount,
-				pathCount
-			);
-
-			UnivariateCentralMeasures univariateDiscreteThin = new UnivariateCentralMeasures (
-				mstLengthArray
-			);
+		for (int vertexCount : vertexCountArray) {
+			UnivariateCentralMeasures univariateCentralMeasures =
+				new UnivariateCentralMeasures (MSTLengthEnsemble (vertexCount, pathCount));
 
 			System.out.println (
 				"\t| [" + vertexCount + "] => " +
-				FormatUtil.FormatDouble (univariateDiscreteThin.minimum(), 1, 6, 1.) + " | " +
-				FormatUtil.FormatDouble (univariateDiscreteThin.maximum(), 1, 6, 1.) + " | " +
-				FormatUtil.FormatDouble (univariateDiscreteThin.average(), 1, 6, 1.) + " +-" +
-				FormatUtil.FormatDouble (univariateDiscreteThin.error(), 1, 6, 1.) + " ||"
+				FormatUtil.FormatDouble (univariateCentralMeasures.minimum(), 1, 6, 1.) + " | " +
+				FormatUtil.FormatDouble (univariateCentralMeasures.maximum(), 1, 6, 1.) + " | " +
+				FormatUtil.FormatDouble (univariateCentralMeasures.average(), 1, 6, 1.) + " +-" +
+				FormatUtil.FormatDouble (univariateCentralMeasures.error(), 1, 6, 1.) + " ||"
 			);
 		}
 

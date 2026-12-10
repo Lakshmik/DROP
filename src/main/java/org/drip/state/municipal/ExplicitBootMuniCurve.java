@@ -185,6 +185,8 @@ public class ExplicitBootMuniCurve
 
 	public WengertJacobian jackDForwardDManifestMeasure()
 	{
+		int wengertIndex = 0;
+		double previousPillarTime = 0.;
 		WengertJacobian wengertJacobian = null;
 
 		int segmentCount = _kalotayWilliamsFabozzi.segmentCount();
@@ -201,21 +203,22 @@ public class ExplicitBootMuniCurve
 			_kalotayWilliamsFabozzi.pillarTimeToCalibrationSegmentElasticMap();
 
 		for (double pillarTime : _kalotayWilliamsFabozzi.timeKeySet()) {
-			if (1. == pillarTime) {
+			double segmentTimeGapReciprocal = 1. / (pillarTime - previousPillarTime);
+
+			if (0. != pillarTime) {
 				wengertJacobian.accumulatePartialFirstDerivative (0, 0, 1.);
 			} else {
-				int wengertIndex = (int) pillarTime - 1;
+				double currentAnnuity =
+					1. + pillarTimeToCalibrationSegmentElasticMap.get (pillarTime).marketYield();
 
-				double currentToPreviousDirtyParFloaterRatio = (
-					1. + pillarTimeToCalibrationSegmentElasticMap.get (pillarTime).marketYield()
-				) / (
-					1. + pillarTimeToCalibrationSegmentElasticMap.get (pillarTime - 1.).marketYield()
-				);
+				double previousAnnuity =
+					1. + pillarTimeToCalibrationSegmentElasticMap.get (previousPillarTime).marketYield();
 
 				if (!wengertJacobian.accumulatePartialFirstDerivative (
 					wengertIndex,
 					wengertIndex,
-					pillarTime * Math.pow (currentToPreviousDirtyParFloaterRatio, pillarTime - 1.)
+					pillarTime / segmentTimeGapReciprocal * Math.pow (currentAnnuity, pillarTime - 1.) /
+						Math.pow (previousAnnuity, previousPillarTime)
 				))
 				{
 					return null;
@@ -224,12 +227,17 @@ public class ExplicitBootMuniCurve
 				if (0 != wengertIndex && !wengertJacobian.accumulatePartialFirstDerivative (
 					wengertIndex,
 					wengertIndex - 1,
-					-1. * (pillarTime - 1.) * Math.pow (currentToPreviousDirtyParFloaterRatio, pillarTime)
+					-1. * previousPillarTime / segmentTimeGapReciprocal *
+						Math.pow (currentAnnuity, pillarTime) /
+						Math.pow (previousAnnuity, previousPillarTime + 1)
 				))
 				{
 					return null;
 				}
 			}
+
+			++wengertIndex;
+			previousPillarTime = pillarTime;
 		}
 
 		return wengertJacobian;
@@ -272,6 +280,10 @@ public class ExplicitBootMuniCurve
 			return leftCalibrationSegmentElastic.forwardYield();
 		}
 
+		if (pillarTimeToCalibrationSegmentElasticMap.containsKey (time)) {
+			return pillarTimeToCalibrationSegmentElasticMap.get (time).marketYield();
+		}
+
 		CalibrationSegmentElastic rightCalibrationSegmentElastic =
 			pillarTimeToCalibrationSegmentElasticMap.lastEntry().getValue();
 
@@ -287,7 +299,7 @@ public class ExplicitBootMuniCurve
 			if (segmentInelastic.in11 (time)) {
 				return Math.pow (
 					calibrationSegmentElastic.beginDiscountFactor() / (
-						1. + calibrationSegmentElastic.forwardYield() * (segmentInelastic.startTime() - time)
+						1. + calibrationSegmentElastic.forwardYield() * (time - segmentInelastic.startTime())
 					),
 					-1. / time
 				) - 1.;
@@ -361,7 +373,10 @@ public class ExplicitBootMuniCurve
 		final String manifestMeasure,
 		final int date)
 	{
-		double t = ((double) (date - epoch().julian())) / 365.25;
+		int epochDate = epoch().julian();
+
+		int wengertIndex = 0;
+		double t = ((double) (date - epochDate)) / 365.25;
 
 		WengertJacobian jackDForwardDManifestMeasure = jackDForwardDManifestMeasure();
 
@@ -372,21 +387,53 @@ public class ExplicitBootMuniCurve
 			try {
 				int segmentCount = _kalotayWilliamsFabozzi.segmentCount();
 
-				if (pillarTimeToCalibrationSegmentElasticMap.get (pillarTime).inelastic().in11 (t)) {
+				CalibrationSegmentElastic calibrationSegmentElastic =
+					pillarTimeToCalibrationSegmentElasticMap.get (pillarTime);
+
+				SegmentInelastic segmentInelastic = calibrationSegmentElastic.inelastic();
+
+				if (segmentInelastic.in11 (t)) {
 					WengertJacobian datedJackDForwardDManifestMeasure = new WengertJacobian (
 						1,
 						segmentCount
 					);
 
+					double segmentStartTime = segmentInelastic.startTime();
+
+					double segmentTime = t - segmentStartTime;
+
+					double startingDiscountFactor = df ((int) (segmentStartTime * 365.25 + epochDate + 0.5));
+
+					double segmentDiscountFactor =
+						1. / (1. + calibrationSegmentElastic.forwardYield() * (t - segmentStartTime));
+
 					for (int parameterIndex = 0; parameterIndex < segmentCount; ++parameterIndex) {
 						if (!datedJackDForwardDManifestMeasure.accumulatePartialFirstDerivative (
 							0,
 							parameterIndex,
-							jackDForwardDManifestMeasure.firstDerivative (
-								(int) pillarTime - 1,
-								parameterIndex
-							)
+							-1. * segmentStartTime * segmentDiscountFactor *
+								Math.pow (startingDiscountFactor, 1. + (1. / segmentStartTime)) -
+								segmentTime * startingDiscountFactor * segmentDiscountFactor *
+									segmentDiscountFactor * jackDForwardDManifestMeasure.firstDerivative (
+										wengertIndex - 1,
+										parameterIndex
+									)
 						))
+						{
+							return null;
+						}
+
+						if (parameterIndex < segmentCount - 1 &&
+							!datedJackDForwardDManifestMeasure.accumulatePartialFirstDerivative (
+								0,
+								parameterIndex + 1,
+								-1. * segmentTime * startingDiscountFactor * segmentDiscountFactor *
+									segmentDiscountFactor * jackDForwardDManifestMeasure.firstDerivative (
+										wengertIndex,
+										parameterIndex
+									)
+							)
+						)
 						{
 							return null;
 						}
@@ -397,6 +444,8 @@ public class ExplicitBootMuniCurve
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
+
+			++wengertIndex;
 		}
 
 		return null;
