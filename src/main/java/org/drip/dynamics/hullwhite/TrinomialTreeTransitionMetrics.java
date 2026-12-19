@@ -182,9 +182,11 @@ public class TrinomialTreeTransitionMetrics
 		_terminalDate = terminalDate;
 		_treeStochasticBaseIndex = treeStochasticBaseIndex;
 		double eta = _expectedTerminalX - _treeStochasticDisplacementIndex * _xStochasticShift;
-		_probabilityDown = (1. / 6.) + (eta * eta / (6. * _xVariance)) - (0.5 * eta / _xStochasticShift);
-		_probabilityUp = (1. / 6.) + (eta * eta / (6. * _xVariance)) + (0.5 * eta / _xStochasticShift);
-		_probabilityStay = (2. / 3.) - (eta * eta / (3. * _xVariance));
+		double halfEtaOverXStochasticShift = 0.5 * eta / _xStochasticShift;
+		double etaSquaredOver_6XVariance_ = eta * eta / (6. * _xVariance);
+		_probabilityStay = (2. / 3.) - 2. * etaSquaredOver_6XVariance_;
+		_probabilityUp = (1. / 6.) + etaSquaredOver_6XVariance_ + halfEtaOverXStochasticShift;
+		_probabilityDown = (1. / 6.) + etaSquaredOver_6XVariance_ - halfEtaOverXStochasticShift;
 	}
 
 	/**

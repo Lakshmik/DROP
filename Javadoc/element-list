@@ -26,7 +26,6 @@ org.drip.dynamics.hullwhite
 org.drip.dynamics.ito
 org.drip.dynamics.kolmogorov
 org.drip.dynamics.lmm
-org.drip.dynamics.meanreverting
 org.drip.dynamics.physical
 org.drip.dynamics.process
 org.drip.dynamics.sabr

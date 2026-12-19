@@ -11,7 +11,7 @@ Numerical Analysis Library contains the supporting Functionality for Numerical M
 
  |        Document         | Link |
  |-------------------------|------|
- | Technical Specification | [*Latest*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/NumericalAnalysis/NumericalAnalysis_v7.64.pdf) [*Previous*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/NumericalAnalysis) |
+ | Technical Specification | [*Latest*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/NumericalAnalysis/NumericalAnalysis_v8.11.pdf) [*Previous*](https://github.com/lakshmik/DROP/blob/master/Docs/Internal/NumericalAnalysis) |
  | User Guide              |  |
  | API                     | [*Javadoc*](https://lakshmik.github.io/DROP/Javadoc/index.html)|
 
@@ -349,6 +349,28 @@ Numerical Analysis Library contains the supporting Functionality for Numerical M
 	* Solution
 	* Particular Cases with known Solution and Inversion
 	* Fokker–Planck Equation and Path Integral
+	* References
+ * Chan-Karolyi-Longstaff-Sanders Process
+	* Definition
+	* Properties
+	* Special Cases
+	* Financial Applications
+	* References
+ * Ornstein–Uhlenbeck Process
+	* Introduction
+	* Fokker–Planck Equation Representation
+	* Mathematical Properties
+		* Properties of Sample Paths
+		* Formal Solution
+		* Kolmogorov Equations
+	* Numerical Simulation
+	* Scaling Limit Interpretation
+	* Applications
+		* In Physics: Noisy Relaxation
+		* In Financial Mathematics
+		* In Evolutionary Biology
+	* Generalizations
+		* Higher Dimensions
 	* References
  * Householder Transformation
 	* Overview

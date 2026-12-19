@@ -1,8 +1,7 @@
 
-package org.drip.dynamics.process;
+package org.drip.dynamics.kolmogorov;
 
-import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.function.definition.R2ToR1;
+import org.drip.dynamics.ito.TimeRdVertex;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -88,7 +87,7 @@ import org.drip.function.definition.R2ToR1;
  */
 
 /**
- * <i>R1ProbabilityDensityFunction</i> exposes the R<sup>1</sup> Probability Density Function Evaluation
+ * <i>RdProbabilityDensityFunction</i> exposes the R<sup>d</sup> Probability Density Function Evaluation
  * 	Equation. The References are:
  *  
  * 	<br><br>
@@ -118,29 +117,27 @@ import org.drip.function.definition.R2ToR1;
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li>Calculates the PDF Density Value</li>
- * 		<li>Evaluate for the given variate Pair</li>
+ * 		<li><i>R1StochasticEvolver</i> Constructor</li>
  *	</ul>
  *
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
  *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
  *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
- *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/kolmogorov/README.md">Fokker Planck Kolmogorov Forward/Backward</a></td></tr>
  *  </table>
  *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public abstract class R1ProbabilityDensityFunction
-	implements R2ToR1
+public interface RdProbabilityDensityFunction
 {
 
 	/**
 	 * Calculates the PDF Density Value
 	 * 
-	 * @param timeR1Vertex The R<sup>1</sup> Property Variate/Time Coordinate Vertex
+	 * @param timeRdVertex The R<sup>d</sup> Property Variate/Time Coordinate Vertex
 	 * 
 	 * @return The PDF Density Value
 	 * 
@@ -148,25 +145,6 @@ public abstract class R1ProbabilityDensityFunction
 	 */
 
 	public abstract double density (
-		final TimeR1Vertex timeR1Vertex)
+		final TimeRdVertex timeRdVertex)
 		throws Exception;
-
-	/**
-	 * Evaluate for the given variate Pair
-	 * 
-	 * @param t T
-	 * @param x X
-	 *  
-	 * @return Returns the calculated value
-	 * 
-	 * @throws Exception Thrown if evaluation cannot be done
-	 */
-
-	@Override public double evaluate (
-		final double t,
-		final double x)
-		throws Exception
-	{
-		return density (new TimeR1Vertex (t, x));
-	}
 }

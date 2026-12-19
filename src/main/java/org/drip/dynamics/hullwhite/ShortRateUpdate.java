@@ -223,12 +223,6 @@ public class ShortRateUpdate
 			!NumberUtil.IsValid (_expectedFinalShortRate = expectedFinalShortRate) ||
 			!NumberUtil.IsValid (_finalShortRateVariance = finalShortRateVariance))
 		{
-			System.out.println (_fundingLabel.fullyQualifiedName());
-
-			System.out.println ("Final Short Rate: " + _expectedFinalShortRate);
-
-			System.out.println ("Final Short Rate Variance: " + _finalShortRateVariance);
-
 			throw new Exception ("ShortRateUpdate Constructor: Invalid Inputs!");
 		}
 	}

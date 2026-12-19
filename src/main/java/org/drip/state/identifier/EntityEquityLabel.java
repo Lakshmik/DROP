@@ -168,7 +168,7 @@ public class EntityEquityLabel extends EntityDesignateLabel
 	{
 		super (referenceEntity, currency);
 
-		if (null == (_ticker = ticker) || !_ticker.isEmpty() ||
+		if (null == (_ticker = ticker) || _ticker.isEmpty() ||
 			!NumberUtil.IsValid (
 				_tickSize = tickSize
 			) || 0. >= _tickSize

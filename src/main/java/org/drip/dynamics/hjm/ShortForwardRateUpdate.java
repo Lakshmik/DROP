@@ -135,110 +135,168 @@ public class ShortForwardRateUpdate
 	/**
 	 * Construct an Instance of <i>ShortForwardRateUpdate</i>
 	 * 
-	 * @param lslFunding The Funding Latent State Label
-	 * @param lslForward The Forward Latent State Label
-	 * @param iInitialDate The Initial Date
-	 * @param iFinalDate The Final Date
-	 * @param iTargetPointDate The Target Point Date
-	 * @param dblInstantaneousForwardRate The Instantaneous Forward Rate
-	 * @param dblInstantaneousForwardRateIncrement The Instantaneous Forward Rate Increment
-	 * @param dblLIBORForwardRate The LIBOR Forward Rate
-	 * @param dblLIBORForwardRateIncrement The LIBOR Forward Rate Increment
-	 * @param dblShiftedLIBORForwardRate The Shifted LIBOR Forward Rate
-	 * @param dblShiftedLIBORForwardRateIncrement The Shifted LIBOR Forward Rate Increment
-	 * @param dblShortRate The Short Rate
-	 * @param dblShortRateIncrement The Short Rate Increment
-	 * @param dblCompoundedShortRate The Compounded Short Rate
-	 * @param dblCompoundedShortRateIncrement The Compounded Short Rate Increment
-	 * @param dblPrice The Price
-	 * @param dblPriceIncrement The Price Increment
+	 * @param fundingLabel The Funding Latent State Label
+	 * @param forwardLabel The Forward Latent State Label
+	 * @param initialDate The Initial Date
+	 * @param finalDate The Final Date
+	 * @param targetPointDate The Target Point Date
+	 * @param instantaneousForwardRate The Instantaneous Forward Rate
+	 * @param instantaneousForwardRateIncrement The Instantaneous Forward Rate Increment
+	 * @param liborForwardRate The LIBOR Forward Rate
+	 * @param liborForwardRateIncrement The LIBOR Forward Rate Increment
+	 * @param shiftedLIBORForwardRate The Shifted LIBOR Forward Rate
+	 * @param shiftedLIBORForwardRateIncrement The Shifted LIBOR Forward Rate Increment
+	 * @param shortRate The Short Rate
+	 * @param shortRateIncrement The Short Rate Increment
+	 * @param compoundedShortRate The Compounded Short Rate
+	 * @param compoundedShortRateIncrement The Compounded Short Rate Increment
+	 * @param price The Price
+	 * @param priceIncrement The Price Increment
 	 * 
-	 * @return Instance of ShortForwardRateUpdate
+	 * @return Instance of <i>ShortForwardRateUpdate</i>
 	 */
 
 	public static final ShortForwardRateUpdate Create (
-		final FundingLabel lslFunding,
-		final ForwardLabel lslForward,
-		final int iInitialDate,
-		final int iFinalDate,
-		final int iTargetPointDate,
-		final double dblInstantaneousForwardRate,
-		final double dblInstantaneousForwardRateIncrement,
-		final double dblLIBORForwardRate,
-		final double dblLIBORForwardRateIncrement,
-		final double dblShiftedLIBORForwardRate,
-		final double dblShiftedLIBORForwardRateIncrement,
-		final double dblShortRate,
-		final double dblShortRateIncrement,
-		final double dblCompoundedShortRate,
-		final double dblCompoundedShortRateIncrement,
-		final double dblPrice,
-		final double dblPriceIncrement)
+		final FundingLabel fundingLabel,
+		final ForwardLabel forwardLabel,
+		final int initialDate,
+		final int finalDate,
+		final int targetPointDate,
+		final double instantaneousForwardRate,
+		final double instantaneousForwardRateIncrement,
+		final double liborForwardRate,
+		final double liborForwardRateIncrement,
+		final double shiftedLIBORForwardRate,
+		final double shiftedLIBORForwardRateIncrement,
+		final double shortRate,
+		final double shortRateIncrement,
+		final double compoundedShortRate,
+		final double compoundedShortRateIncrement,
+		final double price,
+		final double priceIncrement)
 	{
-		LSQMPointRecord lrSnapshot = new
-			LSQMPointRecord();
+		LSQMPointRecord snapshotLSQMPointRecord = new LSQMPointRecord();
 
-		if (!lrSnapshot.setStateQuantificationMetric (lslFunding,
-			org.drip.analytics.definition.LatentStateStatic.DISCOUNT_QM_ZERO_RATE, dblShortRate))
+		if (!snapshotLSQMPointRecord.setStateQuantificationMetric (
+			fundingLabel,
+			LatentStateStatic.DISCOUNT_QM_ZERO_RATE,
+			shortRate
+		))
+		{
 			return null;
+		}
 
-		if (!lrSnapshot.setStateQuantificationMetric (lslFunding,
-			org.drip.analytics.definition.LatentStateStatic.DISCOUNT_QM_COMPOUNDED_SHORT_RATE,
-				dblCompoundedShortRate))
+		if (!snapshotLSQMPointRecord.setStateQuantificationMetric (
+			fundingLabel,
+			LatentStateStatic.DISCOUNT_QM_COMPOUNDED_SHORT_RATE,
+			compoundedShortRate
+		))
+		{
 			return null;
+		}
 
-		if (!lrSnapshot.setStateQuantificationMetric (lslFunding,
-			org.drip.analytics.definition.LatentStateStatic.DISCOUNT_QM_DISCOUNT_FACTOR, dblPrice))
+		if (!snapshotLSQMPointRecord.setStateQuantificationMetric (
+			fundingLabel,
+			LatentStateStatic.DISCOUNT_QM_DISCOUNT_FACTOR,
+			price
+		))
+		{
 			return null;
+		}
 
-		if (!lrSnapshot.setStateQuantificationMetric (lslForward,
-			org.drip.analytics.definition.LatentStateStatic.FORWARD_QM_FORWARD_RATE, dblLIBORForwardRate))
+		if (!snapshotLSQMPointRecord.setStateQuantificationMetric (
+			forwardLabel,
+			LatentStateStatic.FORWARD_QM_FORWARD_RATE,
+			liborForwardRate
+		))
+		{
 			return null;
+		}
 
-		if (!lrSnapshot.setStateQuantificationMetric (lslForward,
-			org.drip.analytics.definition.LatentStateStatic.FORWARD_QM_SHIFTED_FORWARD_RATE,
-				dblShiftedLIBORForwardRate))
+		if (!snapshotLSQMPointRecord.setStateQuantificationMetric (
+			forwardLabel,
+			LatentStateStatic.FORWARD_QM_SHIFTED_FORWARD_RATE,
+			shiftedLIBORForwardRate
+		))
+		{
 			return null;
+		}
 
-		if (!lrSnapshot.setStateQuantificationMetric (lslForward,
-			org.drip.analytics.definition.LatentStateStatic.FORWARD_QM_INSTANTANEOUS_FORWARD_RATE,
-				dblInstantaneousForwardRate))
+		if (!snapshotLSQMPointRecord.setStateQuantificationMetric (
+			forwardLabel,
+			LatentStateStatic.FORWARD_QM_INSTANTANEOUS_FORWARD_RATE,
+			instantaneousForwardRate
+		))
+		{
 			return null;
+		}
 
-		LSQMPointRecord lrIncrement = new
-			LSQMPointRecord();
+		LSQMPointRecord incrementLSQMPointRecord = new LSQMPointRecord();
 
-		if (!lrIncrement.setStateQuantificationMetric (lslFunding,
-			org.drip.analytics.definition.LatentStateStatic.DISCOUNT_QM_ZERO_RATE, dblShortRateIncrement))
+		if (!incrementLSQMPointRecord.setStateQuantificationMetric (
+			fundingLabel,
+			LatentStateStatic.DISCOUNT_QM_ZERO_RATE,
+			shortRateIncrement
+		))
+		{
 			return null;
+		}
 
-		if (!lrIncrement.setStateQuantificationMetric (lslFunding,
-			org.drip.analytics.definition.LatentStateStatic.DISCOUNT_QM_COMPOUNDED_SHORT_RATE,
-				dblCompoundedShortRateIncrement))
+		if (!incrementLSQMPointRecord.setStateQuantificationMetric (
+			fundingLabel,
+			LatentStateStatic.DISCOUNT_QM_COMPOUNDED_SHORT_RATE,
+			compoundedShortRateIncrement
+		))
+		{
 			return null;
+		}
 
-		if (!lrIncrement.setStateQuantificationMetric (lslFunding,
-			org.drip.analytics.definition.LatentStateStatic.DISCOUNT_QM_DISCOUNT_FACTOR, dblPriceIncrement))
+		if (!incrementLSQMPointRecord.setStateQuantificationMetric (
+			fundingLabel,
+			LatentStateStatic.DISCOUNT_QM_DISCOUNT_FACTOR,
+			priceIncrement
+		))
+		{
 			return null;
+		}
 
-		if (!lrIncrement.setStateQuantificationMetric (lslForward,
-			org.drip.analytics.definition.LatentStateStatic.FORWARD_QM_FORWARD_RATE,
-				dblLIBORForwardRateIncrement))
+		if (!incrementLSQMPointRecord.setStateQuantificationMetric (
+			forwardLabel,
+			LatentStateStatic.FORWARD_QM_FORWARD_RATE,
+			liborForwardRateIncrement
+		))
+		{
 			return null;
+		}
 
-		if (!lrIncrement.setStateQuantificationMetric (lslForward,
-			org.drip.analytics.definition.LatentStateStatic.FORWARD_QM_SHIFTED_FORWARD_RATE,
-				dblShiftedLIBORForwardRateIncrement))
+		if (!incrementLSQMPointRecord.setStateQuantificationMetric (
+			forwardLabel,
+			LatentStateStatic.FORWARD_QM_SHIFTED_FORWARD_RATE,
+			shiftedLIBORForwardRateIncrement
+		))
+		{
 			return null;
+		}
 
-		if (!lrIncrement.setStateQuantificationMetric (lslForward,
-			org.drip.analytics.definition.LatentStateStatic.FORWARD_QM_INSTANTANEOUS_FORWARD_RATE,
-				dblInstantaneousForwardRateIncrement))
+		if (!incrementLSQMPointRecord.setStateQuantificationMetric (
+			forwardLabel,
+			LatentStateStatic.FORWARD_QM_INSTANTANEOUS_FORWARD_RATE,
+			instantaneousForwardRateIncrement
+		))
+		{
 			return null;
+		}
 
 		try {
-			return new ShortForwardRateUpdate (lslFunding, lslForward, iInitialDate, iFinalDate,
-				iTargetPointDate, lrSnapshot, lrIncrement);
+			return new ShortForwardRateUpdate (
+				fundingLabel,
+				forwardLabel,
+				initialDate,
+				finalDate,
+				targetPointDate,
+				snapshotLSQMPointRecord,
+				incrementLSQMPointRecord
+			);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

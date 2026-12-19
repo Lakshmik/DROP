@@ -112,16 +112,16 @@ import org.drip.state.identifier.FundingLabel;
  *	<br><br>
  *  <ul>
  *  	<li>
+ * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
+ * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
+ *  	</li>
+ *  	<li>
  *  		Goldys, B., M. Musiela, and D. Sondermann (1994): <i>Log-normality of Rates and Term Structure
  *  			Models</i> <b>The University of New South Wales</b>
  *  	</li>
  *  	<li>
  *  		Musiela, M. (1994): <i>Nominal Annual Rates and Log-normal Volatility Structure</i> <b>The
  *  			University of New South Wales</b>
- *  	</li>
- *  	<li>
- * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
- * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
  *  	</li>
  *  </ul>
  *
@@ -217,14 +217,18 @@ public class LognormalLIBORCurveEvolver
 		final int targetPointDate)
 		throws Exception
 	{
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double date)
 				throws Exception
 			{
 				return forwardCurve.forward ((int) date);
 			}
-		}.derivative (targetPointDate, 1);
+		}.derivative (
+			targetPointDate,
+			1
+		);
 	}
 
 	private double continuousForwardRateIncrement (
@@ -236,7 +240,8 @@ public class LognormalLIBORCurveEvolver
 		final LognormalLIBORVolatility lognormalLIBORVolatility)
 		throws Exception
 	{
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double date)
 				throws Exception
@@ -245,10 +250,7 @@ public class LognormalLIBORCurveEvolver
 				double pointVolatilityMultifactorRandom = 0.;
 
 				double[] continuousForwardVolatilityArray =
-					lognormalLIBORVolatility.continuousForwardVolatility (
-						(int) date,
-						forwardCurve
-					);
+					lognormalLIBORVolatility.continuousForwardVolatility ((int) date, forwardCurve);
 
 				if (null != continuousForwardVolatilityArray) {
 					for (int multivariateRandomIndex = 0;
@@ -267,7 +269,10 @@ public class LognormalLIBORCurveEvolver
 				return (forwardCurve.forward ((int) date) + 0.5 * forwardPointVolatilityModulus) *
 					annualizedIncrement + pointVolatilityMultifactorRandom * annualizedIncrementSQRT;
 			}
-		}.derivative (viewDate, 1);
+		}.derivative (
+			viewDate,
+			1
+		);
 	}
 
 	private double spotRateIncrement (
@@ -279,7 +284,8 @@ public class LognormalLIBORCurveEvolver
 		final LognormalLIBORVolatility lognormalLIBORVolatility)
 		throws Exception
 	{
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double date)
 				throws Exception
@@ -304,7 +310,10 @@ public class LognormalLIBORCurveEvolver
 				return discountCurve.forward (dateInteger, dateInteger + 1) * annualizedIncrement +
 					pointVolatilityMultifactorRandom * annualizedIncrementSQRT;
 			}
-		}.derivative (viewDate, 1);
+		}.derivative (
+			viewDate,
+			1
+		);
 	}
 
 	private BGMForwardTenorSnap timeSnap (
@@ -317,6 +326,12 @@ public class LognormalLIBORCurveEvolver
 		final MergedDiscountForwardCurve discountCurve,
 		final LognormalLIBORVolatility lognormalLIBORVolatility)
 	{
+		double crossVolatilityDotProduct = 0.;
+		double lognormalPointVolatilityModulus = 0.;
+		double liborVolatilityMultiFactorRandom = 0.;
+		double continuousForwardVolatilityModulus = 0.;
+		double forwardVolatilityMultiFactorRandom = 0.;
+
 		double[] lognormalFactorPointVolatilityArray =
 			lognormalLIBORVolatility.factorPointVolatility (spotDate, targetPointDate);
 
@@ -325,12 +340,6 @@ public class LognormalLIBORCurveEvolver
 
 		double[] multivariateRandomArray =
 			lognormalLIBORVolatility.principalFactorSequenceGenerator().random();
-
-		double crossVolatilityDotProduct = 0.;
-		double lognormalPointVolatilityModulus = 0.;
-		double liborVolatilityMultiFactorRandom = 0.;
-		double continuousForwardVolatilityModulus = 0.;
-		double forwardVolatilityMultiFactorRandom = 0.;
 
 		for (int lognormalFactorPointVolatilityIndex = 0;
 			lognormalFactorPointVolatilityIndex < lognormalFactorPointVolatilityArray.length;
@@ -366,10 +375,11 @@ public class LognormalLIBORCurveEvolver
 
 			double liborDCF = dcf * libor;
 
-			double liborIncrement = annualizedIncrement * (forwardDerivative (forwardCurve, targetPointDate) +
+			double liborIncrement = annualizedIncrement * (
+				forwardDerivative (forwardCurve, targetPointDate) +
 				libor * crossVolatilityDotProduct +
-				(lognormalPointVolatilityModulus * libor * liborDCF / (1. + liborDCF))) +
-				libor * liborVolatilityMultiFactorRandom;
+				(lognormalPointVolatilityModulus * libor * liborDCF / (1. + liborDCF))
+			) + libor * liborVolatilityMultiFactorRandom;
 
 			double discountFactorIncrement =
 				discountFactor * (spotRate - continuousForwardRate) * annualizedIncrement -
@@ -492,21 +502,23 @@ public class LognormalLIBORCurveEvolver
 	 * @param forwardLabel The Forward Latent State Label
 	 * @param forwardTenorCount Number of Forward Tenors to Build the Span
 	 * @param liborSegmentCustomBuilderControl LIBOR Span Segment Custom Builder Control Instance
-	 * @param discountFactorSegmentCustomBuilderControl
-	 * 	Discount Factor Span Segment Custom Builder Control Instance
-	 * @param liborIncrementSegmentCustomBuilderControl
-	 * 	LIBOR Increment Span Segment Custom Builder Control Instance
-	 * @param discountFactorIncrementSegmentCustomBuilderControl
-	 * 	Discount Factor Increment Span Segment Custom Builder Control Instance
-	 * @param continuousForwardIncrementSegmentCustomBuilderControl
-	 * 	Instantaneous Continuously Compounded Forward Rate Increment Span Segment Custom Builder Control
-	 * 	 Instance
-	 * @param spotRateIncrementSegmentCustomBuilderControl
-	 * 	Spot Rate Increment Span Segment Custom Builder Control Instance
-	 * @param instantaneousEffectiveForwardSegmentCustomBuilderControl
-	 * 	Instantaneous Effective Annual Forward Rate Span Segment Custom Builder Control Instance
-	 * @param instantaneousNominalForwardSegmentCustomBuilderControl
-	 * 	Instantaneous Nominal Annual Forward Rate Span Segment Custom Builder Control Instance
+	 * @param discountFactorSegmentCustomBuilderControl Discount Factor Span Segment Custom Builder Control
+	 * 													Instance
+	 * @param liborIncrementSegmentCustomBuilderControl LIBOR Increment Span Segment Custom Builder Control
+	 * 													Instance
+	 * @param discountFactorIncrementSegmentCustomBuilderControl Discount Factor Increment Span Segment
+	 * 															 Custom Builder Control Instance
+	 * @param continuousForwardIncrementSegmentCustomBuilderControl Instantaneous Continuously Compounded
+	 * 																Forward Rate Increment Span Segment
+	 * 																Custom Builder Control Instance
+	 * @param spotRateIncrementSegmentCustomBuilderControl Spot Rate Increment Span Segment Custom Builder
+	 * 													   Control Instance
+	 * @param instantaneousEffectiveForwardSegmentCustomBuilderControl Instantaneous Effective Annual Forward
+	 * 																   Rate Span Segment Custom Builder
+	 * 																   Control Instance
+	 * @param instantaneousNominalForwardSegmentCustomBuilderControl Instantaneous Nominal Annual Forward
+	 * 																 Rate Span Segment Custom Builder Control
+	 * 																 Instance
 	 * 
 	 * @throws Exception Thrown if Inputs are Invalid
 	 */

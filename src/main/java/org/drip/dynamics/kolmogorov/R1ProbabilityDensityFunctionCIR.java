@@ -1,7 +1,10 @@
 
-package org.drip.dynamics.process;
+package org.drip.dynamics.kolmogorov;
 
-import org.drip.dynamics.ito.TimeRdVertex;
+import org.drip.dynamics.ito.TimeR1Vertex;
+import org.drip.dynamics.process.CKLSParameters;
+import org.drip.numerical.common.NumberUtil;
+import org.drip.specialfunction.definition.ModifiedBesselFirstKindEstimator;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -87,8 +90,8 @@ import org.drip.dynamics.ito.TimeRdVertex;
  */
 
 /**
- * <i>RdProbabilityDensityFunction</i> exposes the R<sup>d</sup> Probability Density Function Evaluation
- * 	Equation. The References are:
+ * <i>R1ProbabilityDensityFunctionCIR</i> exposes the R<sup>1</sup> Probability Density Function Evaluation
+ * 	Equation for an Underlying CIR Process. The References are:
  *  
  * 	<br><br>
  *  <ul>
@@ -117,34 +120,135 @@ import org.drip.dynamics.ito.TimeRdVertex;
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li><i>R1StochasticEvolver</i> Constructor</li>
+ * 		<li><i>R1ProbabilityDensityFunctionCIR</i> Constructor</li>
+ * 		<li>Retrieve "q"</li>
+ * 		<li>Retrieve the Starting Value for r</li>
+ * 		<li>Retrieve the CKLS Parameters</li>
+ * 		<li>Retrieve the Modified Bessel Estimator of the First Kind</li>
+ * 		<li>Calculates the PDF Density Value</li>
  *	</ul>
  *
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
  *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
  *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
- *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/kolmogorov/README.md">Fokker Planck Kolmogorov Forward/Backward</a></td></tr>
  *  </table>
  *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public interface RdProbabilityDensityFunction
+public class R1ProbabilityDensityFunctionCIR
+	extends R1ProbabilityDensityFunction
 {
+	private double _q = Double.NaN;
+	private double _r0 = Double.NaN;
+	private CKLSParameters _cklsParameters = null;
+	private double _twoAOverSigmaSquared = Double.NaN;
+	private ModifiedBesselFirstKindEstimator _modifiedBesselFirstKindEstimator = null;
+
+	/**
+	 * <i>R1ProbabilityDensityFunctionCIR</i> Constructor
+	 * 
+	 * @param r0 Starting Value for r
+	 * @param cklsParameters The CKLS Parameters
+	 * @param modifiedBesselFirstKindEstimator Modified Bessel Estimator of the First Kind
+	 * 
+	 * @throws Exception Thrown if the Inputs are Invalid
+	 */
+
+	public R1ProbabilityDensityFunctionCIR (
+		final double r0,
+		final CKLSParameters cklsParameters,
+		final ModifiedBesselFirstKindEstimator modifiedBesselFirstKindEstimator)
+		throws Exception
+	{
+		if (!NumberUtil.IsValid (_r0 = r0) ||
+			null == (_cklsParameters = cklsParameters) ||
+			null == (_modifiedBesselFirstKindEstimator = modifiedBesselFirstKindEstimator))
+		{
+			throw new Exception ("R1ProbabilityDensityFunctionCIR Constructor => Invalid Inputs");
+		}
+
+		double volatilityCoefficient = _cklsParameters.volatilityCoefficient();
+
+		_q = _cklsParameters.meanReversionLevel() * (
+			_twoAOverSigmaSquared =
+				2. * _cklsParameters.meanReversionSpeed() / volatilityCoefficient / volatilityCoefficient
+		) - 1.;
+	}
+
+	/**
+	 * Retrieve "q"
+	 * 
+	 * @return "q"
+	 */
+
+	public double q()
+	{
+		return _q;
+	}
+
+	/**
+	 * Retrieve the Starting Value for r
+	 * 
+	 * @return Starting Value for r
+	 */
+
+	public double r0()
+	{
+		return _r0;
+	}
+
+	/**
+	 * Retrieve the CKLS Parameters
+	 * 
+	 * @return The CKLS Parameters
+	 */
+
+	public CKLSParameters cklsParameters()
+	{
+		return _cklsParameters;
+	}
+
+	/**
+	 * Retrieve the Modified Bessel Estimator of the First Kind
+	 * 
+	 * @return The Modified Bessel Estimator of the First Kind
+	 */
+
+	public ModifiedBesselFirstKindEstimator modifiedBesselFirstKindEstimator()
+	{
+		return _modifiedBesselFirstKindEstimator;
+	}
 
 	/**
 	 * Calculates the PDF Density Value
 	 * 
-	 * @param timeRdVertex The R<sup>d</sup> Property Variate/Time Coordinate Vertex
+	 * @param timeR1Vertex The R<sup>1</sup> Property Variate/Time Coordinate Vertex
 	 * 
 	 * @return The PDF Density Value
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public abstract double density (
-		final TimeRdVertex timeRdVertex)
-		throws Exception;
+	@Override public double density (
+		final TimeR1Vertex timeR1Vertex)
+		throws Exception
+	{
+		if (null == timeR1Vertex) {
+			throw new Exception ("R1ProbabilityDensityFunctionCIR::density => Invalid Inputs");
+		}
+
+		double ePowerMinusAT = Math.exp (-1. * _cklsParameters.meanReversionSpeed() * timeR1Vertex.t());
+
+		double c = _twoAOverSigmaSquared / (1. - ePowerMinusAT);
+		double u = c * _r0 * ePowerMinusAT;
+
+		double v = c * timeR1Vertex.x();
+
+		return c * Math.exp (-1. * (u + v)) * Math.pow (u / v, 0.5 * _q) *
+			_modifiedBesselFirstKindEstimator.bigI (_q, 2. * Math.sqrt (u * v));
+	}
 }

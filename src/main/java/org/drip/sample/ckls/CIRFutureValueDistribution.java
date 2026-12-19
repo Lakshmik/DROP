@@ -1,7 +1,7 @@
 
 package org.drip.sample.ckls;
 
-import org.drip.dynamics.meanreverting.R1CIRStochasticEvolver;
+import org.drip.dynamics.process.R1CIRStochasticEvolver;
 import org.drip.measure.chisquare.R1NonCentral;
 import org.drip.service.common.FormatUtil;
 import org.drip.service.env.EnvManager;

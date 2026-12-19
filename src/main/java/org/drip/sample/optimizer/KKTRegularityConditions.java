@@ -393,12 +393,12 @@ public class KKTRegularityConditions
 
 		System.out.println (
 			"\t|| QUASI NORMAL CONSTRAINT QUALIFICATION                        : " +
-			optimizationFramework.isQNCQ (karushKuhnTuckerMultipliers, variateArray) + "  ||"
+				optimizationFramework.isQNCQ (karushKuhnTuckerMultipliers, variateArray) + "  ||"
 		);
 
 		System.out.println (
 			"\t|| SLATER'S CONDITION CONSTRAINT QUALIFICATION                  : " +
-			optimizationFramework.isSCCQ (variateArray) + " ||"
+				optimizationFramework.isSCCQ (variateArray) + " ||"
 		);
 
 		System.out.println ("\t||----------------------------------------------------------------------||");

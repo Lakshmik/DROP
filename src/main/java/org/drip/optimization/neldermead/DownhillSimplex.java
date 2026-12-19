@@ -80,7 +80,7 @@ import org.drip.numerical.common.NumberUtil;
  */
 
 /**
- * <i>DownhillSimplex</i> implements the the Canonical Nelder-Mead Scheme for Optimizing a R<sup>d</sup>
+ * <i>DownhillSimplex</i> implements the Canonical Nelder-Mead Scheme for Optimizing a R<sup>d</sup>
  *  Function. The References are:
  *  
  * <br>

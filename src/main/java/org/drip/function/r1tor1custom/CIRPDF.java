@@ -1,7 +1,7 @@
 
 package org.drip.function.r1tor1custom;
 
-import org.drip.dynamics.meanreverting.CKLSParameters;
+import org.drip.dynamics.process.CKLSParameters;
 import org.drip.function.definition.R1ToR1;
 import org.drip.numerical.common.NumberUtil;
 import org.drip.specialfunction.gamma.NemesAnalytic;

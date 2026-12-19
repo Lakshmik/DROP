@@ -114,10 +114,10 @@ package org.drip.dynamics.evolution;
 
 public class LSQMCurveUpdate
 {
-	private LSQMCurveSnapshot _snapshot = null;
 	private int _finalDate = Integer.MIN_VALUE;
-	private LSQMCurveIncrement _increment = null;
+	private LSQMCurveSnapshot _snapshot = null;
 	private int _initialDate = Integer.MIN_VALUE;
+	private LSQMCurveIncrement _increment = null;
 
 	/**
 	 * <i>LSQMCurveUpdate</i> Constructor

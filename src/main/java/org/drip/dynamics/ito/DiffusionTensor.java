@@ -229,17 +229,13 @@ public class DiffusionTensor
 		final int variateIndexJ)
 		throws Exception
 	{
-		if (null == timeRdVertex) {
-			throw new Exception ("DiffusionTensor::diffusionCoefficient => Invalid Inputs");
-		}
-
-		double diffusionCoefficient = 0.;
-
 		if (_volatilityFunctionGrid.length <= variateIndexI ||
 			_volatilityFunctionGrid.length <= variateIndexJ)
 		{
 			throw new Exception ("DiffusionTensor::diffusionCoefficient => Invalid Inputs");
 		}
+
+		double diffusionCoefficient = 0.;
 
 		for (int factorIndex = 0; factorIndex < _volatilityFunctionGrid[0].length; ++factorIndex) {
 			diffusionCoefficient = diffusionCoefficient +

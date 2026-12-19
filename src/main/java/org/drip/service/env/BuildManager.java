@@ -120,6 +120,7 @@ public class BuildManager
 
 		try {
 			_buildRecordArray = new BuildRecord[] {
+				new BuildRecord ("8.11.0", "15.0.1+9-18", "Fri Dec 18 18:43:07 EST 2026"),
 				new BuildRecord ("8.10.0", "15.0.1+9-18", "Wed Dec 09 22:15:59 EST 2026"),
 				new BuildRecord ("8.09.0", "15.0.1+9-18", "Sun Dec 06 19:27:38 EST 2026"),
 				new BuildRecord ("8.08.0", "15.0.1+9-18", "Sat Dec 05 15:03:36 EST 2026"),

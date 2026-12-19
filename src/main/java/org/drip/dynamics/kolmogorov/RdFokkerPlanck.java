@@ -4,7 +4,6 @@ package org.drip.dynamics.kolmogorov;
 import org.drip.dynamics.ito.DiffusionTensor;
 import org.drip.dynamics.ito.RdToR1Drift;
 import org.drip.dynamics.ito.TimeRdVertex;
-import org.drip.dynamics.process.RdProbabilityDensityFunction;
 import org.drip.function.definition.R1ToR1;
 import org.drip.function.definition.RdToR1;
 import org.drip.function.matrix.Square;
@@ -239,6 +238,8 @@ public class RdFokkerPlanck
 
 		final int dimension = _diffusionTensor.dimension();
 
+		final double[] xArray = timeRdVertex.xArray();
+
 		final double time = timeRdVertex.t();
 
 		double pdfDot = 0.;
@@ -246,22 +247,27 @@ public class RdFokkerPlanck
 		for (int dimensionIndex = 0; dimensionIndex < dimension; ++dimensionIndex) {
 			final int index = dimensionIndex;
 
-			pdfDot = pdfDot - new RdToR1 (null) {
+			pdfDot = pdfDot - new RdToR1 (null)
+			{
 				@Override public int dimension()
 				{
 					return dimension;
 				}
 
 				@Override public double evaluate (
-					final double[] xArray)
+					final double[] xArrayPrime)
 					throws Exception
 				{
-					TimeRdVertex localTimeRdVertex = new TimeRdVertex (time, xArray);
+					TimeRdVertex localTimeRdVertex = new TimeRdVertex (time, xArrayPrime);
 
 					return _driftFunctionArray[index].drift (localTimeRdVertex) *
 						probabilityDensityFunction.density (localTimeRdVertex);
 				}
-			}.derivative (timeRdVertex.xArray(), dimensionIndex, 1);
+			}.derivative (
+				xArray,
+				dimensionIndex,
+				1
+			);
 		}
 
 		for (int dimensionIndexI = 0; dimensionIndexI < dimension; ++dimensionIndexI) {
@@ -270,22 +276,25 @@ public class RdFokkerPlanck
 			for (int dimensionIndexJ = 0; dimensionIndexJ < dimension; ++dimensionIndexJ) {
 				final int indexJ = dimensionIndexJ;
 
-				pdfDot = pdfDot + new RdToR1 (null) {
+				pdfDot = pdfDot + new RdToR1 (null)
+				{
 					@Override public int dimension()
 					{
 						return dimension;
 					}
 
 					@Override public double evaluate (
-						final double[] xArray)
+						final double[] xArrayPrime)
 						throws Exception
 					{
-						TimeRdVertex localTimeRdVertex = new TimeRdVertex (time, xArray);
+						TimeRdVertex localTimeRdVertex = new TimeRdVertex (time, xArrayPrime);
 
 						return _diffusionTensor.diffusionCoefficient (localTimeRdVertex, indexI, indexJ) *
 							probabilityDensityFunction.density (localTimeRdVertex);
 					}
-				}.hessian (timeRdVertex.xArray())[indexI][indexJ];
+				}.hessian (
+					xArray
+				)[indexI][indexJ];
 			};
 		}
 
@@ -324,7 +333,7 @@ public class RdFokkerPlanck
 
 		final int dimension = _diffusionTensor.dimension();
 
-		double rdNormalizer = Double.NaN;
+		final double rdNormalizer;
 
 		try {
 			rdNormalizer = Math.sqrt (
@@ -332,11 +341,12 @@ public class RdFokkerPlanck
 			);
 		} catch (Exception e) {
 			e.printStackTrace();
+
+			return null;
 		}
 
-		final double rdNormalizerFinal = rdNormalizer;
-
-		final R1ToR1 r1ToR1Exponential = new R1ToR1 (null) {
+		final R1ToR1 r1ToR1Exponential = new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double x)
 				throws Exception
@@ -345,7 +355,8 @@ public class RdFokkerPlanck
 			}
 		};
 
-		return new RdToR1 (null) {
+		return new RdToR1 (null)
+		{
 			@Override public int dimension()
 			{
 				return dimension;
@@ -355,7 +366,7 @@ public class RdFokkerPlanck
 				final double[] xArray)
 				throws Exception
 			{
-				return rdNormalizerFinal * r1ToR1Exponential.evaluate (
+				return rdNormalizer * r1ToR1Exponential.evaluate (
 					R1MatrixUtil.DotProduct (xArray, R1MatrixUtil.Product (omegaInverse, xArray))
 				);
 			}

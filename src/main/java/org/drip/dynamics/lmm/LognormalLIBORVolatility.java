@@ -104,16 +104,16 @@ import org.drip.state.identifier.ForwardLabel;
  *	<br><br>
  *  <ul>
  *  	<li>
+ * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
+ * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
+ *  	</li>
+ *  	<li>
  *  		Goldys, B., M. Musiela, and D. Sondermann (1994): <i>Log-normality of Rates and Term Structure
  *  			Models</i> <b>The University of New South Wales</b>
  *  	</li>
  *  	<li>
  *  		Musiela, M. (1994): <i>Nominal Annual Rates and Log-normal Volatility Structure</i> <b>The
  *  			University of New South Wales</b>
- *  	</li>
- *  	<li>
- * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
- * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
  *  	</li>
  *  </ul>
  *
@@ -218,12 +218,11 @@ public class LognormalLIBORVolatility
 		MarketSurface[] marketSurfaceArray = volatilityMarketSurfaceArray();
 
 		try {
-			double liborDCF = forwardCurve.forward (
-				new JulianDate (targetDate).addTenor (tenor)
-			) * Helper.TenorToYearFraction (tenor);
+			double liborDCF = forwardCurve.forward (new JulianDate (targetDate).addTenor (tenor)) *
+				Helper.TenorToYearFraction (tenor);
 
-			double constraintWeight = liborDCF / (1. + liborDCF);
 			double[] continuousForwardVolatilityConstraintArray = new double[marketSurfaceArray.length];
+			double constraintWeight = liborDCF / (1. + liborDCF);
 
 			for (int marketSurfaceIndex = 0;
 				marketSurfaceIndex < marketSurfaceArray.length;
@@ -393,7 +392,8 @@ public class LognormalLIBORVolatility
 			);
 		}
 
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double dblDate)
 				throws Exception
@@ -410,6 +410,9 @@ public class LognormalLIBORVolatility
 
 				return crossVolProduct;
 			}
-		}.integrate (_spotDate, terminalDate);
+		}.integrate (
+			_spotDate,
+			terminalDate
+		);
 	}
 }

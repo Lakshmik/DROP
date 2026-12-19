@@ -108,7 +108,7 @@ import org.drip.state.identifier.FundingLabel;
  * 	</li>
  * </ul>
  *
- * 	In particular it looks to evolve the Multi-factor Instantaneous Forward Rates. It provides the following
+ * In particular it looks to evolve the Multi-factor Instantaneous Forward Rates. It provides the following
  * 	Functions:
  *
  *  <ul>
@@ -317,7 +317,7 @@ public class MultiFactorStateEvolver
 		{
 			proportionalPriceIncrement -=
 				_multiFactorVolatility.volatilityIntegral (factorIndex, viewDate, targetDate) *
-				annualizedTimeIncrementSQRT * multivariateRandomArray[factorIndex];
+					annualizedTimeIncrementSQRT * multivariateRandomArray[factorIndex];
 		}
 
 		return proportionalPriceIncrement;

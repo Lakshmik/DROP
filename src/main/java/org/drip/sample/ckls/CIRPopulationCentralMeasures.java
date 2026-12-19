@@ -1,7 +1,7 @@
 
 package org.drip.sample.ckls;
 
-import org.drip.dynamics.meanreverting.R1CIRStochasticEvolver;
+import org.drip.dynamics.process.R1CIRStochasticEvolver;
 import org.drip.dynamics.process.R1StochasticEvolver;
 import org.drip.measure.statistics.PopulationCentralMeasures;
 import org.drip.service.common.FormatUtil;
@@ -174,9 +174,9 @@ public class CIRPopulationCentralMeasures
 			meanReversionLevel,
 			volatility,
 			0.01
-		).steadyStatePopulationCentralMeasures (
-			meanReversionSpeed
-		);
+		).steadyStateDistribution (
+			meanReversionLevel
+		).centralMeasures();
 
 		System.out.println (
 			"\t| [" + FormatUtil.FormatDouble (meanReversionSpeed, 1, 1, 1.) + "," +

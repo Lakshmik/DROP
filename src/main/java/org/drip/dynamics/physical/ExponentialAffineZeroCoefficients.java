@@ -1,11 +1,23 @@
 
 package org.drip.dynamics.physical;
 
+import org.drip.dynamics.process.CKLSParameters;
+import org.drip.dynamics.process.R1CIRStochasticEvolver;
+import org.drip.numerical.common.NumberUtil;
+
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -104,87 +116,77 @@ package org.drip.dynamics.physical;
  * 		</li>
  *  </ul>
  *
- *	<br><br>
+ * 	It provides the following Functions:
+ *
  *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/physical/README.md">Implementation of Physical Process Dynamics</a></li>
- *  </ul>
+ * 		<li>Construct an Instance of <i>ExponentialAffineZeroCoefficients</i> using the CIR Stochastic Evolver</li>
+ * 		<li><i>ExponentialAffineZeroCoefficients</i> Constructor</li>
+ * 		<li>Retrieve Exponential Affine "A"</li>
+ * 		<li>Retrieve Exponential Affine "B"</li>
+ * 		<li>Compute the Price given the Initial Rate</li>
+ * </ul>
+ *
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/physical/README.md">Implementation of Physical Process Dynamics</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
 public class ExponentialAffineZeroCoefficients
 {
-	private double _A = java.lang.Double.NaN;
-	private double _B = java.lang.Double.NaN;
+	private double _a = Double.NaN;
+	private double _b = Double.NaN;
 
 	/**
-	 * Construct an Instance of ExponentialAffineZeroCoefficients using the CIR Stochastic Evolver
+	 * Construct an Instance of <i>ExponentialAffineZeroCoefficients</i> using the CIR Stochastic Evolver
 	 * 
 	 * @param r1CIRStochasticEvolver The CIR Stochastic Evolver
 	 * @param ttm The Time to Maturity
 	 * 
-	 * @return The ExponentialAffineZeroCoefficients Instance
+	 * @return The <i>ExponentialAffineZeroCoefficients</i> Instance
 	 */
 
 	public static final ExponentialAffineZeroCoefficients FromCIR (
-		final org.drip.dynamics.meanreverting.R1CIRStochasticEvolver r1CIRStochasticEvolver,
+		final R1CIRStochasticEvolver r1CIRStochasticEvolver,
 		final double ttm)
 	{
-		if (null == r1CIRStochasticEvolver ||
-			!org.drip.numerical.common.NumberUtil.IsValid (
-				ttm
-			) || 0. > ttm
-		)
-		{
+		if (null == r1CIRStochasticEvolver ||!NumberUtil.IsValid (ttm) || 0. > ttm) {
 			return null;
 		}
 
-		org.drip.dynamics.meanreverting.CKLSParameters cklsParameters =
-			r1CIRStochasticEvolver.cklsParameters();
-
-		double meanReversionSpeed = cklsParameters.meanReversionSpeed();
+		CKLSParameters cklsParameters = r1CIRStochasticEvolver.cklsParameters();
 
 		double volatilityCoefficient = cklsParameters.volatilityCoefficient();
 
 		double sigmaSquared = volatilityCoefficient * volatilityCoefficient;
 
-		double h = java.lang.Math.sqrt (
-			meanReversionSpeed * meanReversionSpeed + 2. * sigmaSquared
-		);
+		double meanReversionSpeed = cklsParameters.meanReversionSpeed();
+
+		double h = Math.sqrt (meanReversionSpeed * meanReversionSpeed + 2. * sigmaSquared);
 
 		double hT = h * ttm;
 		double twoH = 2 * h;
 		double aPlusH = meanReversionSpeed + h;
 
-		double exp_hT_MinusOne = java.lang.Math.exp (
-			hT
-		) - 1.;
+		double exp_hT_MinusOne = Math.exp (hT) - 1.;
 
-		double inverseOfTwoHPlus_APlusHTimes__exp_hT_MinusOne__ = 1. / (
-			twoH + aPlusH * (
-				java.lang.Math.exp (
-					hT
-				) - 1.
-			)
-		);
+		double inverseOfTwoHPlus_APlusHTimes__exp_hT_MinusOne__ =
+			1. / (twoH + aPlusH * (Math.exp (hT) - 1.));
 
-		try
-		{
+		try {
 			return new ExponentialAffineZeroCoefficients (
-				java.lang.Math.pow (
-					twoH * java.lang.Math.exp (
-						0.5 * aPlusH * ttm
-					) * inverseOfTwoHPlus_APlusHTimes__exp_hT_MinusOne__,
+				Math.pow (
+					twoH * Math.exp (0.5 * aPlusH * ttm) * inverseOfTwoHPlus_APlusHTimes__exp_hT_MinusOne__,
 					2. * meanReversionSpeed * cklsParameters.meanReversionLevel() / sigmaSquared
 				),
 				2. * exp_hT_MinusOne * inverseOfTwoHPlus_APlusHTimes__exp_hT_MinusOne__
 			);
-		}
-		catch (java.lang.Exception e)
-		{
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 
@@ -192,29 +194,21 @@ public class ExponentialAffineZeroCoefficients
 	}
 
 	/**
-	 * ExponentialAffineZeroCoefficients Constructor
+	 * <i>ExponentialAffineZeroCoefficients</i> Constructor
 	 * 
 	 * @param a Exponential Affine "A"
 	 * @param b Exponential Affine "B"
 	 * 
-	 * @throws java.lang.Exception Thrown if the Inputs are Invalid
+	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public ExponentialAffineZeroCoefficients (
 		final double a,
 		final double b)
-		throws java.lang.Exception
+		throws Exception
 	{
-		if (!org.drip.numerical.common.NumberUtil.IsValid (
-				_A = a
-			) || !org.drip.numerical.common.NumberUtil.IsValid (
-				_B = b
-			)
-		)
-		{
-			throw new java.lang.Exception (
-				"ExponentialAffineZeroCoefficients Constructor => Invalid Inputs"
-			);
+		if (!NumberUtil.IsValid (_a = a) || !NumberUtil.IsValid (_b = b)) {
+			throw new Exception ("ExponentialAffineZeroCoefficients Constructor => Invalid Inputs");
 		}
 	}
 
@@ -226,7 +220,7 @@ public class ExponentialAffineZeroCoefficients
 
 	public double a()
 	{
-		return _A;
+		return _a;
 	}
 
 	/**
@@ -237,7 +231,7 @@ public class ExponentialAffineZeroCoefficients
 
 	public double b()
 	{
-		return _B;
+		return _b;
 	}
 
 	/**
@@ -247,24 +241,17 @@ public class ExponentialAffineZeroCoefficients
 	 * 
 	 * @return Price given the Initial Rate
 	 * 
-	 * @throws java.lang.Exception Thrown if the Inputs are Invalid
+	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public double price (
 		final double r0)
-		throws java.lang.Exception
+		throws Exception
 	{
-		if (!org.drip.numerical.common.NumberUtil.IsValid (
-			r0
-		))
-		{
-			throw new java.lang.Exception (
-				"ExponentialAffineZeroCoefficients::price => Invalid Inputs"
-			);
+		if (!NumberUtil.IsValid (r0)) {
+			throw new Exception ("ExponentialAffineZeroCoefficients::price => Invalid Inputs");
 		}
 
-		return _A * java.lang.Math.exp (
-			-1. * _B * r0
-		);
+		return _a * Math.exp (-1. * _b * r0);
 	}
 }

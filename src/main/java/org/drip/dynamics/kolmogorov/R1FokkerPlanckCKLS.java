@@ -4,7 +4,7 @@ package org.drip.dynamics.kolmogorov;
 import org.drip.dynamics.ito.R1ToR1Drift;
 import org.drip.dynamics.ito.R1ToR1Volatility;
 import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.dynamics.meanreverting.CKLSParameters;
+import org.drip.dynamics.process.CKLSParameters;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -153,7 +153,8 @@ public class R1FokkerPlanckCKLS
 		throws Exception
 	{
 		super (
-			new R1ToR1Drift() {
+			new R1ToR1Drift()
+			{
 				@Override public double drift (
 					final TimeR1Vertex r1TimeVertex)
 					throws Exception
@@ -167,7 +168,8 @@ public class R1FokkerPlanckCKLS
 					);
 				}
 			},
-			new R1ToR1Volatility() {
+			new R1ToR1Volatility()
+			{
 				@Override public double volatility (
 					final TimeR1Vertex r1TimeVertex)
 					throws Exception

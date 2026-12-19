@@ -1,11 +1,23 @@
 
 package org.drip.dynamics.physical;
 
+import org.drip.dynamics.ito.R1StochasticDriver;
+import org.drip.dynamics.process.R1VasicekStochasticEvolver;
+import org.drip.numerical.common.NumberUtil;
+
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -104,27 +116,43 @@ package org.drip.dynamics.physical;
  * 		</li>
  *  </ul>
  *
- *	<br><br>
+ * 	It provides the following Functions:
+ *
  *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/physical/README.md">Implementation of Physical Process Dynamics</a></li>
- *  </ul>
+ * 		<li><i>LangevinEvolver</i> Constructor</li>
+ * 		<li>Retrieve the Elasticity Coefficient</li>
+ * 		<li>Retrieve the Damping Coefficient</li>
+ * 		<li>Retrieve the Rest Length</li>
+ * 		<li>Retrieve the Temperature</li>
+ * 		<li>Retrieve the Equi-Partition Energy</li>
+ * 		<li>Retrieve the Correlation Time</li>
+ * 		<li>Retrieve the Stokes-Einstein Effective Diffusion Coefficient</li>
+ * 		<li>Retrieve the Stokes-Einstein White Noise Variance</li>
+ * 		<li>Retrieve the Fluctuation Co-variance</li>
+ * 		<li>Retrieve the Fluctuation Correlation</li>
+ * </ul>
+ *
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/physical/README.md">Implementation of Physical Process Dynamics</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
 public class LangevinEvolver
-	extends org.drip.dynamics.meanreverting.R1VasicekStochasticEvolver
+	extends R1VasicekStochasticEvolver
 {
-	private double _restLength = java.lang.Double.NaN;
-	private double _temperature = java.lang.Double.NaN;
-	private double _dampingCoefficient = java.lang.Double.NaN;
-	private double _elasticityCoefficient = java.lang.Double.NaN;
+	private double _restLength = Double.NaN;
+	private double _temperature = Double.NaN;
+	private double _dampingCoefficient = Double.NaN;
+	private double _elasticityCoefficient = Double.NaN;
 
 	/**
-	 * R1NoisyRelaxationDrift Constructor
+	 * <i>LangevinEvolver</i> Constructor
 	 * 
 	 * @param elasticityCoefficient Elastic Coefficient
 	 * @param dampingCoefficient Damping Coefficient
@@ -132,7 +160,7 @@ public class LangevinEvolver
 	 * @param temperature The Temperature
 	 * @param r1StochasticDriver The Stochastic Driver
 	 * 
-	 * @throws java.lang.Exception Thrown if the Inputs are Invalid
+	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public LangevinEvolver (
@@ -140,33 +168,23 @@ public class LangevinEvolver
 		final double dampingCoefficient,
 		final double restLength,
 		final double temperature,
-		final org.drip.dynamics.ito.R1StochasticDriver r1StochasticDriver)
-		throws java.lang.Exception
+		final R1StochasticDriver r1StochasticDriver)
+		throws Exception
 	{
 		super (
 			elasticityCoefficient / dampingCoefficient,
 			restLength,
-			java.lang.Math.sqrt (
-				2. * org.drip.dynamics.physical.FundamentalConstants.BOLTZMANN * temperature /
-					dampingCoefficient
-			),
+			Math.sqrt (2. * FundamentalConstants.BOLTZMANN * temperature / dampingCoefficient),
 			r1StochasticDriver
 		);
 
-		if (!org.drip.numerical.common.NumberUtil.IsValid (
-				_elasticityCoefficient = elasticityCoefficient
-			) || 0. >= _elasticityCoefficient || !org.drip.numerical.common.NumberUtil.IsValid (
-				_dampingCoefficient = dampingCoefficient
-			) || 0. >= _dampingCoefficient || !org.drip.numerical.common.NumberUtil.IsValid (
-				_restLength = restLength
-			) || 0. >= _restLength || !org.drip.numerical.common.NumberUtil.IsValid (
-				_temperature = temperature
-			) || 0. >= _temperature
-		)
+		if (!NumberUtil.IsValid (_elasticityCoefficient = elasticityCoefficient) ||
+				0. >= _elasticityCoefficient ||
+			!NumberUtil.IsValid (_dampingCoefficient = dampingCoefficient) || 0. >= _dampingCoefficient ||
+			!NumberUtil.IsValid (_restLength = restLength) || 0. >= _restLength ||
+			!NumberUtil.IsValid (_temperature = temperature) || 0. >= _temperature)
 		{
-			throw new java.lang.Exception (
-				"R1NoisyRelaxationDrift Constructor => Invalid Inputs"
-			);
+			throw new Exception ("LangevinEvolver Constructor => Invalid Inputs");
 		}
 	}
 
@@ -222,7 +240,7 @@ public class LangevinEvolver
 
 	public double equiPartitionEnergy()
 	{
-		return 0.5 * org.drip.dynamics.physical.FundamentalConstants.BOLTZMANN * _temperature;
+		return 0.5 * FundamentalConstants.BOLTZMANN * _temperature;
 	}
 
 	/**
@@ -244,8 +262,18 @@ public class LangevinEvolver
 
 	public double stokesEinsteinEffectiveDiffusionCoefficient()
 	{
-		return org.drip.dynamics.physical.FundamentalConstants.BOLTZMANN * _temperature /
-			_dampingCoefficient;
+		return FundamentalConstants.BOLTZMANN * _temperature / _dampingCoefficient;
+	}
+
+	/**
+	 * Retrieve the Stokes-Einstein White Noise Variance
+	 * 
+	 * @return The Stokes-Einstein White Noise Variance
+	 */
+
+	public double whiteNoiseVariance()
+	{
+		return 2. * FundamentalConstants.BOLTZMANN * _temperature / _dampingCoefficient;
 	}
 
 	/**
@@ -255,28 +283,19 @@ public class LangevinEvolver
 	 * 
 	 * @return The Fluctuation Co-variance
 	 * 
-	 * @throws java.lang.Exception Thrown if the Inputs are Invalid
+	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public double fluctuationCovariance (
 		final double t)
-		throws java.lang.Exception
+		throws Exception
 	{
-		if (!org.drip.numerical.common.NumberUtil.IsValid (
-			t
-		))
-		{
-			throw new java.lang.Exception (
-				"LangevinEvolver::fluctuationCovariance => Invalid Inputs"
-			);
+		if (!NumberUtil.IsValid (t)) {
+			throw new Exception ("LangevinEvolver::fluctuationCovariance => Invalid Inputs");
 		}
 
-		return org.drip.dynamics.physical.FundamentalConstants.BOLTZMANN * _temperature /
-			_elasticityCoefficient * java.lang.Math.exp (
-				-1. * java.lang.Math.abs (
-					t
-				) / correlationTime()
-			);
+		return FundamentalConstants.BOLTZMANN * _temperature *
+			Math.exp (-1. * Math.abs (t) / correlationTime()) / _elasticityCoefficient;
 	}
 
 	/**
@@ -286,15 +305,13 @@ public class LangevinEvolver
 	 * 
 	 * @return The Fluctuation Correlation
 	 * 
-	 * @throws java.lang.Exception Thrown if the Inputs are Invalid
+	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public double fluctuationCorrelation (
 		final double t)
-		throws java.lang.Exception
+		throws Exception
 	{
-		return fluctuationCovariance (
-			t
-		) / _restLength / _restLength;
+		return fluctuationCovariance (t) / _restLength / _restLength;
 	}
 }

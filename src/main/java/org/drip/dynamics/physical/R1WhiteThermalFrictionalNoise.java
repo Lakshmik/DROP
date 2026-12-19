@@ -1,11 +1,23 @@
 
 package org.drip.dynamics.physical;
 
+import org.drip.dynamics.ito.R1ToR1Volatility;
+import org.drip.dynamics.ito.TimeR1Vertex;
+import org.drip.numerical.common.NumberUtil;
+
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -104,54 +116,55 @@ package org.drip.dynamics.physical;
  * 		</li>
  *  </ul>
  *
- *	<br><br>
+ * 	It provides the following Functions:
+ *
  *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/physical/README.md">Implementation of Physical Process Dynamics</a></li>
- *  </ul>
+ * 		<li><i>R1WhiteThermalFrictionalNoise</i> Constructor</li>
+ * 		<li>Retrieve the Temperature</li>
+ * 		<li>Retrieve the Damping Coefficient</li>
+ * 		<li>Retrieve the Volatility</li>
+ * 		<li>Calculate the Volatility Value</li>
+ * </ul>
+ *
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/physical/README.md">Implementation of Physical Process Dynamics</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
 public class R1WhiteThermalFrictionalNoise
-	extends org.drip.dynamics.ito.R1ToR1Volatility
+	extends R1ToR1Volatility
 {
-	private double _volatility = java.lang.Double.NaN;
-	private double _temperature = java.lang.Double.NaN;
-	private double _dampingCoefficient = java.lang.Double.NaN;
+	private double _volatility = Double.NaN;
+	private double _temperature = Double.NaN;
+	private double _dampingCoefficient = Double.NaN;
 
 	/**
-	 * R1WhiteThermalFrictionalNoise Constructor
+	 * <i>R1WhiteThermalFrictionalNoise</i> Constructor
 	 * 
 	 * @param temperature The Temperature
 	 * @param dampingCoefficient The Damping Coefficient
 	 * 
-	 * @throws java.lang.Exception Thrown if the Inputs are Invalid
+	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
 	public R1WhiteThermalFrictionalNoise (
 		final double temperature,
 		final double dampingCoefficient)
-		throws java.lang.Exception
+		throws Exception
 	{
-		if (!org.drip.numerical.common.NumberUtil.IsValid (
-				_temperature = temperature
-			) || 0. >= _temperature || !org.drip.numerical.common.NumberUtil.IsValid (
-				_dampingCoefficient = dampingCoefficient
-			) || 0. >= _dampingCoefficient
-		)
+		if (!NumberUtil.IsValid (_temperature = temperature) || 0. >= _temperature ||
+			!NumberUtil.IsValid (_dampingCoefficient = dampingCoefficient) || 0. >= _dampingCoefficient)
 		{
-			throw new java.lang.Exception (
-				"R1WhiteThermalFrictionalNoise Constructor => Invalid Inputs"
-			);
+			throw new Exception ("R1WhiteThermalFrictionalNoise Constructor => Invalid Inputs");
 		}
 
-		_volatility = java.lang.Math.sqrt (
-			2. * org.drip.dynamics.physical.FundamentalConstants.BOLTZMANN * _temperature /
-				_dampingCoefficient
-		);
+		_volatility = Math.sqrt (2. * FundamentalConstants.BOLTZMANN * _temperature / _dampingCoefficient);
 	}
 
 	/**
@@ -187,15 +200,22 @@ public class R1WhiteThermalFrictionalNoise
 		return _volatility;
 	}
 
+	/**
+	 * Calculate the Volatility Value
+	 * 
+	 * @param timeR1Vertex The R<sup>1</sup> Property Variate/Time Coordinate Vertex
+	 * 
+	 * @return The Volatility Value
+	 * 
+	 * @throws Exception Thrown if the Inputs are Invalid
+	 */
+
 	@Override public double volatility (
-		final org.drip.dynamics.ito.TimeR1Vertex r1TimeVertex)
-		throws java.lang.Exception
+		final TimeR1Vertex timeR1Vertex)
+		throws Exception
 	{
-		if (null == r1TimeVertex)
-		{
-			throw new java.lang.Exception (
-				"R1WhiteThermalFrictionalNoise::volatility => Invalid Inputs"
-			);
+		if (null == timeR1Vertex) {
+			throw new Exception ("R1WhiteThermalFrictionalNoise::volatility => Invalid Inputs");
 		}
 
 		return _volatility;

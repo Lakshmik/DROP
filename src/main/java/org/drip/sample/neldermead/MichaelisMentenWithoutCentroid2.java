@@ -127,7 +127,7 @@ import org.drip.service.env.EnvManager;
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
  *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
  *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
- *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/gaussnewton/README.md">Gauss-Newton Least-Squares Calibration</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/neldermead/README.md">Nelder Mead and its Customizations</a></td></tr>
  *  </table>
  *	<br>
  *
@@ -181,7 +181,8 @@ public class MichaelisMentenWithoutCentroid2
 			2.500,
 			3.740
 		};
-		double[] rateArray = {
+		double[] rateArray =
+		{
 			0.0500,
 			0.1270,
 			0.0940,
@@ -254,7 +255,7 @@ public class MichaelisMentenWithoutCentroid2
 					System.out.println (
 						"\t\t\t Centroid Objective Function Coordinate => (" +
 							centroidObjectiveFunctionCoordinate + ");"
-						);
+					);
 				}
 
 				ObjectiveFunctionCoordinate highestObjectiveFunctionCoordinate =

@@ -74,8 +74,7 @@ package org.drip.optimization.neldermead;
  */
 
 /**
- * <i>DownhillSimplexVertexes</i> holds the Evolving the Ordered Vertexes employed in the Nelder-Mead Scheme.
- * 	The References are:
+ * <i>DownhillSimplexRun</i> holds the Results of a Nelder-Mead Optimization Run. The References are:
  *  
  * <br>
  * 	<ul>

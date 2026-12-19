@@ -230,9 +230,7 @@ public class LSQMCurveIncrement
 			return null;
 		}
 
-		String label = latentStateLabel.fullyQualifiedName();
-
-		Map<String, Span> incrementalSpanMap = _labelSpanMap.get (label);
+		Map<String, Span> incrementalSpanMap = _labelSpanMap.get (latentStateLabel.fullyQualifiedName());
 
 		return incrementalSpanMap.containsKey (quantificationMetric) ?
 			incrementalSpanMap.get (quantificationMetric) : null;

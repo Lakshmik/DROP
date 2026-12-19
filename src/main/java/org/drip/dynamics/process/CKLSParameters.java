@@ -1,7 +1,8 @@
 
-package org.drip.dynamics.meanreverting;
+package org.drip.dynamics.process;
 
 import org.drip.numerical.common.NumberUtil;
+import org.drip.service.common.FormatUtil;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -93,45 +94,56 @@ import org.drip.numerical.common.NumberUtil;
  * 	<br><br>
  *  <ul>
  * 		<li>
- * 			Doob, J. L. (1942): The Brownian Movement and Stochastic Equations <i>Annals of Mathematics</i>
- * 				<b>43 (2)</b> 351-369
+ * 			Cai, Y., S. Wang (2015): Central Limit Theorem and Moderate Deviation Principle for the CKL
+ * 				Model with small Random Perturbation <i>Statistics and Probability Letters</i> <b>98</b> 6-11
  * 		</li>
  * 		<li>
- * 			Gardiner, C. W. (2009): <i>Stochastic Methods: A Handbook for the Natural and Social Sciences
- * 				4<sup>th</sup> Edition</i> <b>Springer-Verlag</b>
+ * 			Chan, K. C., A. G. Karolyi, F. A. Longstaff, and A. B. Sanders (1992): An Empirical Comparison of
+ * 				Alternative Models of the Short-Term Interest Rate <i>Journal of Finance</i> <b>47 (3)</b>
+ * 				1209-1227
  * 		</li>
  * 		<li>
- * 			Kadanoff, L. P. (2000): <i>Statistical Physics: Statics, Dynamics, and Re-normalization</i>
- * 				<b>World Scientific</b>
+ * 			Dell’Aquila, R., E. Ronchetti, and F. Trojani (2003): Robust GMM Analysis of Models of the
+ * 				Short-rate Process <i>Journal of Empirical Finance</i> <b>10 (3)</b> 373-397
  * 		</li>
  * 		<li>
- * 			Karatzas, I., and S. E. Shreve (1991): <i>Brownian Motion and Stochastic Calculus 2<sup>nd</sup>
- * 				Edition</i> <b>Springer-Verlag</b>
+ * 			Fan, J., J, Jiang, C. Zhang, and Z. Zhou (2003): Time-dependent Diffusion Models for Term
+ * 				Structure Dynamics <i>Statistica Sinica</i> <b>13 (4)</b> 965-992
  * 		</li>
  * 		<li>
- * 			Risken, H., and F. Till (1996): <i>The Fokker-Planck Equation – Methods of Solution and
- * 				Applications</i> <b>Springer</b>
+ * 			Kokabisaghi, S., E. J. Pauwels, K. van Muelder, and A. B. Dorsman (2018): Are these Shocks for
+ * 				Real? Sensitivity Analysis of the Significance of the Wavelet Response to some CKLS Processes
+ * 				<i>International Journal of Financial Studies</i> <b>6 (3)</b> 76-87
  * 		</li>
  *  </ul>
  *
  * 	It provides the following Functions:
  *
  *  <ul>
+ * 		<li>Construct the Chan-Karolyi-Longstaff-Sanders (1992) Instance of the CKLS Parameters</li>
  * 		<li>Construct the Vasicek Instance of the CKLS Parameters</li>
- * 		<li>Construct the Ornstein-Uhlenbeck Instance of the CKLS Parameters</li>
  * 		<li>Construct the Cox-Ingersoll-Ross Instance of the CKLS Parameters</li>
+ * 		<li>Construct the Dothian Instance of the CKLS Parameters</li>
+ * 		<li>Construct the GBM Instance of the CKLS Parameters</li>
+ * 		<li>Construct the Black-Scholes-Merton Instance of the CKLS Parameters</li>
+ * 		<li>Construct the Brennan-Schwartz Instance of the CKLS Parameters</li>
+ * 		<li>Construct the CIR-VR Instance of the CKLS Parameters</li>
+ * 		<li>Construct the CEV Instance of the CKLS Parameters</li>
+ * 		<li>Construct the Ornstein-Uhlenbeck Instance of the CKLS Parameters</li>
  * 		<li><i>CKLSParameters</i> Constructor</li>
  * 		<li>Retrieve the Mean Reversion Speed</li>
  * 		<li>Retrieve the Mean Reversion Level</li>
  * 		<li>Retrieve the Volatility Coefficient</li>
  * 		<li>Retrieve the CKLS Volatility Exponent</li>
+ * 		<li>'JSON-ize' the Prefixed State</li>
+ * 		<li>'JSON-ize' the State</li>
  *	</ul>
  *
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
  *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
  *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
- *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/meanreverting/README.md">Mean Reverting Stochastic Process Dynamics</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
  *  </table>
  *	<br>
  *
@@ -146,22 +158,24 @@ public class CKLSParameters
 	private double _volatilityCoefficient = Double.NaN;
 
 	/**
-	 * Construct the Vasicek Instance of the CKLS Parameters
+	 * Construct the Chan-Karolyi-Longstaff-Sanders (1992) Instance of the CKLS Parameters
 	 * 
-	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param meanReversionLevel The Mean Reversion Level
-	 * @param volatility The Volatility
+	 * @param alpha Alpha
+	 * @param beta Beta
+	 * @param sigma Sigma
+	 * @param gamma Gamma
 	 * 
-	 * @return The Vasicek Instance of the CKLS Parameters
+	 * @return The Chan-Karolyi-Longstaff-Sanders (1992) Instance of the CKLS Parameters
 	 */
 
-	public static final CKLSParameters Vasicek (
-		final double meanReversionSpeed,
-		final double meanReversionLevel,
-		final double volatility)
+	public static final CKLSParameters ChanKarolyiLongstaffSanders (
+		final double alpha,
+		final double beta,
+		final double sigma,
+		final double gamma)
 	{
 		try {
-			return new CKLSParameters (meanReversionSpeed, meanReversionLevel, volatility, 0.);
+			return new CKLSParameters (-beta, -alpha / beta, sigma, 0.);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -170,20 +184,22 @@ public class CKLSParameters
 	}
 
 	/**
-	 * Construct the Ornstein-Uhlenbeck Instance of the CKLS Parameters
+	 * Construct the Vasicek Instance of the CKLS Parameters
 	 * 
 	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param volatility The Volatility
+	 * @param meanReversionLevel The Mean Reversion Level
+	 * @param volatilityCoefficient The Volatility Coefficient
 	 * 
-	 * @return The Ornstein-Uhlenbeck Instance of the CKLS Parameters
+	 * @return The Vasicek Instance of the CKLS Parameters
 	 */
 
-	public static final CKLSParameters OrnsteinUhlenbeck (
+	public static final CKLSParameters Vasicek (
 		final double meanReversionSpeed,
-		final double volatility)
+		final double meanReversionLevel,
+		final double volatilityCoefficient)
 	{
 		try {
-			return new CKLSParameters (meanReversionSpeed, 0., volatility, 0.);
+			return new CKLSParameters (meanReversionSpeed, meanReversionLevel, volatilityCoefficient, 0.);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -216,6 +232,160 @@ public class CKLSParameters
 	}
 
 	/**
+	 * Construct the Dothian Instance of the CKLS Parameters
+	 * 
+	 * @param volatility The Volatility
+	 * 
+	 * @return The Dothian Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters Dothian (
+		final double volatility)
+	{
+		try {
+			return new CKLSParameters (0., 0., volatility, 1.);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Construct the GBM Instance of the CKLS Parameters
+	 * 
+	 * @param meanReversionLevel The Mean Reversion Level
+	 * @param volatility The Volatility
+	 * 
+	 * @return The GBM Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters GBM (
+		final double meanReversionLevel,
+		final double volatility)
+	{
+		try {
+			return new CKLSParameters (0., meanReversionLevel, volatility, 1.);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Construct the Black-Scholes-Merton Instance of the CKLS Parameters
+	 * 
+	 * @param beta Beta
+	 * @param volatility The Volatility
+	 * 
+	 * @return The Black-Scholes-Merton Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters BlackScholesMerton (
+		final double beta,
+		final double volatility)
+	{
+		try {
+			return new CKLSParameters (0., -beta, volatility, 1.);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Construct the Brennan-Schwartz Instance of the CKLS Parameters
+	 * 
+	 * @param meanReversionSpeed The Mean Reversion Speed
+	 * @param meanReversionLevel The Mean Reversion Level
+	 * @param volatility The Volatility
+	 * 
+	 * @return The Brennan-Schwartz Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters BrennanSchwartz (
+		final double meanReversionSpeed,
+		final double meanReversionLevel,
+		final double volatility)
+	{
+		try {
+			return new CKLSParameters (meanReversionSpeed, meanReversionLevel, volatility, 1.);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Construct the CIR-VR Instance of the CKLS Parameters
+	 * 
+	 * @param volatilityCoefficient The Volatility Coefficient
+	 * 
+	 * @return The CIR-VR Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters CIRVR (
+		final double volatilityCoefficient)
+	{
+		try {
+			return new CKLSParameters (0., 0., volatilityCoefficient, 1.5);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Construct the CEV Instance of the CKLS Parameters
+	 * 
+	 * @param meanReversionSpeed The Mean Reversion Speed
+	 * @param volatilityCoefficient The Volatility Coefficient
+	 * @param volatilityExponent The Volatility Exponent
+	 * 
+	 * @return The CEV Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters CEV (
+		final double meanReversionSpeed,
+		final double volatilityCoefficient,
+		final double volatilityExponent)
+	{
+		try {
+			return new CKLSParameters (0., meanReversionSpeed, volatilityCoefficient, volatilityExponent);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
+	 * Construct the Ornstein-Uhlenbeck Instance of the CKLS Parameters
+	 * 
+	 * @param meanReversionSpeed The Mean Reversion Speed
+	 * @param volatility The Volatility
+	 * 
+	 * @return The Ornstein-Uhlenbeck Instance of the CKLS Parameters
+	 */
+
+	public static final CKLSParameters OrnsteinUhlenbeck (
+		final double meanReversionSpeed,
+		final double volatility)
+	{
+		try {
+			return new CKLSParameters (meanReversionSpeed, 0., volatility, 0.);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
 	 * <i>CKLSParameters</i> Constructor
 	 * 
 	 * @param meanReversionSpeed The Mean Reversion Speed
@@ -237,8 +407,7 @@ public class CKLSParameters
 			!NumberUtil.IsValid (_meanReversionLevel = meanReversionLevel) || 0. > _meanReversionLevel ||
 			!NumberUtil.IsValid (_volatilityCoefficient = volatilityCoefficient) ||
 				0. > _volatilityCoefficient ||
-			!NumberUtil.IsValid (_volatilityExponent = volatilityExponent) ||
-				0. > _volatilityExponent)
+			!NumberUtil.IsValid (_volatilityExponent = volatilityExponent) || 0. > _volatilityExponent)
 		{
 			throw new Exception ("CKLSParameters Constructor => Invalid Inputs");
 		}
@@ -286,5 +455,35 @@ public class CKLSParameters
 	public double volatilityExponent()
 	{
 		return _volatilityExponent;
+	}
+
+	/**
+	 * 'JSON-ize' the Prefixed State
+	 * 
+	 * @param prefix The JSON Prefix
+	 * 
+	 * @return The 'JSON-ize'd State
+	 */
+
+	public String toString (
+		final String prefix)
+	{
+		return prefix + "[" +
+			"Mean Reversion Speed: " + FormatUtil.FormatDouble (_meanReversionSpeed, 1, 4, 1.) + "; " +
+			"Mean Reversion Level: " + FormatUtil.FormatDouble (_meanReversionLevel, 1, 4, 1.) + "; " +
+			"Volatility Coefficient: " + FormatUtil.FormatDouble (_volatilityCoefficient, 1, 4, 1.) + "; " +
+			"Volatility Exponent: " + FormatUtil.FormatDouble (_volatilityExponent, 1, 4, 1.) +
+		"]";
+	}
+
+	/**
+	 * 'JSON-ize' the State
+	 * 
+	 * @return The 'JSON-ize'd State
+	 */
+
+	public @Override String toString()
+	{
+		return toString ("");
 	}
 }

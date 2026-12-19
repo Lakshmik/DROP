@@ -2,8 +2,7 @@
 package org.drip.dynamics.kolmogorov;
 
 import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.dynamics.meanreverting.CKLSParameters;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
+import org.drip.dynamics.process.CKLSParameters;
 import org.drip.function.definition.R1ToR1;
 import org.drip.numerical.common.NumberUtil;
 
@@ -164,7 +163,8 @@ public class R1FokkerPlanckOrnsteinUhlenbeck
 
 	@Override public R1ToR1 steadyStatePDF()
 	{
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			double volatility = cklsParameters().volatilityCoefficient();
 
 			final double sigmaSquared = volatility * volatility;
@@ -188,42 +188,47 @@ public class R1FokkerPlanckOrnsteinUhlenbeck
 	/**
 	 * Compute the Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 * 
-	 * @param xDeltaAnchor The X Anchor for the Delta Function
+	 * @param anchorR1TimeVertex The Anchor Time Vertex
 	 * 
 	 * @return The Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 */
 
 	@Override public R1ProbabilityDensityFunction deltaStartTemporalPDF (
-		final double xDeltaAnchor)
+		final TimeR1Vertex anchorR1TimeVertex)
 	{
-		return NumberUtil.IsValid (xDeltaAnchor) ? new R1ProbabilityDensityFunction() {
+		return null != anchorR1TimeVertex ? new R1ProbabilityDensityFunction()
+		{
 			@Override public double density (
 				final TimeR1Vertex r1TimeVertex)
 				throws Exception
 			{
 				if (null == r1TimeVertex) {
 					throw new Exception (
-						"R1FokkerPlanckOrnsteinUhlenbeck::pointZeroStartTemporalPDF::density"
+						"R1FokkerPlanckOrnsteinUhlenbeck::pointZeroStartTemporalPDF::density => Invalid Inputs"
 					);
 				}
 
-				double volatility = cklsParameters().volatilityCoefficient();
+				CKLSParameters cklsParameters = cklsParameters();
 
-				double meanReversionSpeed = cklsParameters().meanReversionSpeed();
+				double volatility = cklsParameters.volatilityCoefficient();
+
+				double meanReversionSpeed = cklsParameters.meanReversionSpeed();
 
 				double ePowerMinusThetaT = Math.exp (-1. * meanReversionSpeed * r1TimeVertex.t());
 
-				double xMinus_DeltaAnchorEPowerMinusThetaT_ =
-					r1TimeVertex.x() - xDeltaAnchor * ePowerMinusThetaT;
+				double thetaOver_TwoD_OneMinusEPowerMinusThetaTSquared__ = meanReversionSpeed /
+					(volatility * volatility * (1. - ePowerMinusThetaT * ePowerMinusThetaT));
 
-				double twoDTimesoneMinusEPowerMinus2ThetaT =
-					0.5 * volatility * volatility * (1. - ePowerMinusThetaT * ePowerMinusThetaT);
+				double meanAndVarianceAdjustedX =
+					r1TimeVertex.x() - anchorR1TimeVertex.x() * ePowerMinusThetaT -
+						cklsParameters.meanReversionLevel() * (1. - ePowerMinusThetaT);
 
-				return Math.sqrt (meanReversionSpeed / (Math.PI * twoDTimesoneMinusEPowerMinus2ThetaT)) *
-					Math.exp (
-						-1. * meanReversionSpeed * xMinus_DeltaAnchorEPowerMinusThetaT_ *
-							xMinus_DeltaAnchorEPowerMinusThetaT_  / twoDTimesoneMinusEPowerMinus2ThetaT
-					);
+				return Math.sqrt (
+					thetaOver_TwoD_OneMinusEPowerMinusThetaTSquared__ / Math.PI
+				) * Math.exp (
+					-1. * meanAndVarianceAdjustedX * meanAndVarianceAdjustedX *
+						thetaOver_TwoD_OneMinusEPowerMinusThetaTSquared__
+				);
 			}
 		} : null;
 	}

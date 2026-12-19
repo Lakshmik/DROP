@@ -1,7 +1,7 @@
 
 package org.drip.sample.ckls;
 
-import org.drip.dynamics.meanreverting.R1BrownianStochasticEvolver;
+import org.drip.dynamics.process.R1BrownianStochasticEvolver;
 import org.drip.dynamics.process.R1StochasticEvolver;
 import org.drip.measure.statistics.PopulationCentralMeasures;
 import org.drip.service.common.FormatUtil;
@@ -227,7 +227,7 @@ public class BrownianPopulationCentralMeasures
 		);
 
 		PopulationCentralMeasures populationCentralMeasures =
-			r1StochasticEvolver.steadyStatePopulationCentralMeasures (0.);
+			r1StochasticEvolver.steadyStateDistribution (0.).centralMeasures();
 
 		System.out.println (
 			"\t| {" + FormatUtil.FormatDouble (populationCentralMeasures.mean(), 1, 4, 1.) + " |" +

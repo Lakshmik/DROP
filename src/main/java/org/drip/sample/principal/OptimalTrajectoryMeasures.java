@@ -188,12 +188,13 @@ public class OptimalTrajectoryMeasures
 				)
 			);
 
-		PowerImpactContinuous powerImpactContinuous = (PowerImpactContinuous) ContinuousPowerImpact.Standard (
-			x,
-			t,
-			linearPermanentExpectationParameters,
-			lambda
-		).generate();
+		PowerImpactContinuous powerImpactContinuous =
+			(PowerImpactContinuous) ContinuousPowerImpact.Standard (
+				x,
+				t,
+				linearPermanentExpectationParameters,
+				lambda
+			).generate();
 
 		R1ToR1 holdingsFunction = powerImpactContinuous.holdings();
 
@@ -236,15 +237,27 @@ public class OptimalTrajectoryMeasures
 			++executionTimeIndex)
 		{
 			System.out.println (
-				"\t| " + FormatUtil.FormatDouble (executionTimeArray[executionTimeIndex], 1, 2, 1.) + " | " +
-				FormatUtil.FormatDouble (holdingsArray[executionTimeIndex], 5, 0, 1.) + " | " + 
-				FormatUtil.FormatDouble (
+				"\t| " + FormatUtil.FormatDouble (
+					executionTimeArray[executionTimeIndex],
+					1,
+					2,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
+					holdingsArray[executionTimeIndex],
+					5,
+					0,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
 					holdingsArray[executionTimeIndex] - holdingsArray[executionTimeIndex - 1],
 					5,
 					0,
 					1.
-				) + " | " +
-				FormatUtil.FormatDouble (holdingsArray[executionTimeIndex] / x, 2, 1, 100.) + "% ||"
+				) + " | " + FormatUtil.FormatDouble (
+					holdingsArray[executionTimeIndex] / x,
+					2,
+					1,
+					100.
+				) + "% ||"
 			);
 		}
 
@@ -260,28 +273,31 @@ public class OptimalTrajectoryMeasures
 
 		System.out.println (
 			"\t| Transaction Cost Expectation ( X 10^-03)                  : " +
-			FormatUtil.FormatDouble (powerImpactContinuous.transactionCostExpectation(), 5, 2, 1.e-03) +
-			" ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.transactionCostExpectation(), 5, 2, 1.e-03) +
+				" ||"
 		);
 
 		System.out.println (
 			"\t| Transaction Cost Variance ( X 10^-06)                     : " +
-			FormatUtil.FormatDouble (powerImpactContinuous.transactionCostVariance(), 5, 2, 1.e-06) + " ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.transactionCostVariance(), 5, 2, 1.e-06) +
+				" ||"
 		);
 
 		System.out.println (
 			"\t| Characteristic Time                                       : " +
-			FormatUtil.FormatDouble (powerImpactContinuous.characteristicTime(), 5, 2, 1.) + " ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.characteristicTime(), 5, 2, 1.) + " ||"
 		);
 
 		System.out.println (
 			"\t| Efficient Frontier Hyperboloid Boundary Value ( X 10^-12) : " +
-			FormatUtil.FormatDouble (powerImpactContinuous.hyperboloidBoundaryValue(), 5, 2, 1.e-12) + " ||"
+				FormatUtil.FormatDouble (powerImpactContinuous.hyperboloidBoundaryValue(), 5, 2, 1.e-12) +
+				" ||"
 		);
 
 		System.out.println (
 			"\t| Break-even Principal Discount (cents per unit)            : " +
-			FormatUtil.FormatDouble (almgren2003Estimator.breakevenPrincipalDiscount(), 5, 2, 100.) + " ||"
+				FormatUtil.FormatDouble (almgren2003Estimator.breakevenPrincipalDiscount(), 5, 2, 100.) +
+				" ||"
 		);
 
 		System.out.println (

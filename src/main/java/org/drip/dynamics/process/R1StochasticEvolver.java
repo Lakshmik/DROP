@@ -6,6 +6,7 @@ import org.drip.dynamics.ito.R1ToR1Drift;
 import org.drip.dynamics.ito.R1ToR1Volatility;
 import org.drip.dynamics.ito.TimeR1Vertex;
 import org.drip.dynamics.kolmogorov.R1FokkerPlanck;
+import org.drip.dynamics.kolmogorov.SteadyStateDistribution;
 import org.drip.measure.distribution.R1Continuous;
 import org.drip.measure.statistics.PopulationCentralMeasures;
 import org.drip.numerical.common.NumberUtil;
@@ -129,7 +130,7 @@ import org.drip.numerical.common.NumberUtil;
  * 		<li>Retrieve the Stochastic Driver</li>
  * 		<li>Generate the Next Vertex in the Iteration</li>
  * 		<li>Estimate the Temporal Central Measures for the Underlier given the Delta 0 Starting PDF</li>
- * 		<li>Generate the Steady State Population Central Measures</li>
+ * 		<li>Generate the Steady State Measures</li>
  * 		<li>Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver</li>
  * 		<li>Generate the Future Value Distribution at Time t</li>
  *	</ul>
@@ -255,14 +256,14 @@ public class R1StochasticEvolver
 	}
 
 	/**
-	 * Generate the Steady State Population Central Measures
+	 * Generate the Steady State Measures
 	 * 
 	 * @param x0 Starting Variate
 	 * 
-	 * @return The Steady State Population Central Measures
+	 * @return The Steady State Measures
 	 */
 
-	public PopulationCentralMeasures steadyStatePopulationCentralMeasures (
+	public SteadyStateDistribution steadyStateDistribution (
 		final double x0)
 	{
 		return null;
@@ -297,6 +298,20 @@ public class R1StochasticEvolver
 	public R1Continuous futureValueDistribution (
 		final double x0,
 		final double t)
+	{
+		return null;
+	}
+
+	/**
+	 * Construct the Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
+	 * 
+	 * @param samplingWidth Sampling Interval Width
+	 * 
+	 * @return The Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
+	 */
+
+	public double[][] aitSahaliaMLEAsymptote (
+		final double samplingWidth)
 	{
 		return null;
 	}

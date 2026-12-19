@@ -127,100 +127,51 @@ public class MultiFactorDynamics
 		final double flatVolatility)
 		throws Exception
 	{
-		JulianDate startDatePlus2Y = startDate.addYears (2);
+		double[] dateArray =
+		{
+			startDate.julian(),
+			startDate.addYears (2).julian(),
+			startDate.addYears (4).julian(),
+			startDate.addYears (6).julian(),
+			startDate.addYears (8).julian(),
+			startDate.addYears (10).julian()
+		};
 
-		JulianDate startDatePlus4Y = startDate.addYears (4);
+		double[] flatVolatilityArray =
+		{
+			flatVolatility,
+			flatVolatility,
+			flatVolatility,
+			flatVolatility,
+			flatVolatility,
+			flatVolatility
+		};
 
-		JulianDate startDatePlus6Y = startDate.addYears (6);
-
-		JulianDate startDatePlus8Y = startDate.addYears (8);
-
-		JulianDate startDatePlus10Y = startDate.addYears (10);
+		SegmentCustomBuilderControl segmentCustomBuilderControl = new SegmentCustomBuilderControl (
+			MultiSegmentSequenceBuilder.BASIS_SPLINE_POLYNOMIAL,
+			new PolynomialFunctionSetParams (4),
+			SegmentInelasticDesignControl.Create (2, 2),
+			null,
+			null
+		);
 
 		return ScenarioMarketSurfaceBuilder.CustomSplineWireSurface (
 			"VIEW_TARGET_VOLATILITY_SURFACE",
 			startDate,
 			currency,
-			new double[] {
-				startDate.julian(),
-				startDatePlus2Y.julian(),
-				startDatePlus4Y.julian(),
-				startDatePlus6Y.julian(),
-				startDatePlus8Y.julian(),
-				startDatePlus10Y.julian()
+			dateArray,
+			dateArray,
+			new double[][]
+			{
+				flatVolatilityArray,
+				flatVolatilityArray,
+				flatVolatilityArray,
+				flatVolatilityArray,
+				flatVolatilityArray,
+				flatVolatilityArray,
 			},
-			new double[] {
-				startDate.julian(),
-				startDatePlus2Y.julian(),
-				startDatePlus4Y.julian(),
-				startDatePlus6Y.julian(),
-				startDatePlus8Y.julian(),
-				startDatePlus10Y.julian()
-			},
-			new double[][] {
-				{
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility
-				},
-				{
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility
-				},
-				{
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility
-				},
-				{
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility
-				},
-				{
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility
-				},
-				{
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility,
-					flatVolatility
-				},
-			},
-			new SegmentCustomBuilderControl (
-				MultiSegmentSequenceBuilder.BASIS_SPLINE_POLYNOMIAL,
-				new PolynomialFunctionSetParams (4),
-				SegmentInelasticDesignControl.Create (2, 2),
-				null,
-				null
-			),
-			new SegmentCustomBuilderControl (
-				MultiSegmentSequenceBuilder.BASIS_SPLINE_POLYNOMIAL,
-				new PolynomialFunctionSetParams (4),
-				SegmentInelasticDesignControl.Create (2, 2),
-				null,
-				null
-			)
+			segmentCustomBuilderControl,
+			segmentCustomBuilderControl
 		);
 	}
 
@@ -233,22 +184,27 @@ public class MultiFactorDynamics
 		final R1ToR1 forwardRateFunction)
 		throws Exception
 	{
+		UnivariateSequenceGenerator univariateSequenceGenerator = new BoxMullerGaussian (0., 1.);
+
 		return new MultiFactorStateEvolver (
 			FundingLabel.Standard (currency),
 			ForwardLabel.Create (currency, "6M"),
 			new MultiFactorVolatility (
-				new MarketSurface[] {
+				new MarketSurface[]
+				{
 					flatVolatilityMarketSurface1,
 					flatVolatilityMarketSurface2,
 					flatVolatilityMarketSurface3
 				},
 				new PrincipalFactorSequenceGenerator (
-					new UnivariateSequenceGenerator[] {
-						new BoxMullerGaussian (0., 1.),
-						new BoxMullerGaussian (0., 1.),
-						new BoxMullerGaussian (0., 1.)
+					new UnivariateSequenceGenerator[]
+					{
+						univariateSequenceGenerator,
+						univariateSequenceGenerator,
+						univariateSequenceGenerator
 					},
-					new double[][] {
+					new double[][]
+					{
 						{1.0, 0.1, 0.2},
 						{0.1, 1.0, 0.2},
 						{0.2, 0.1, 1.0}
@@ -424,7 +380,8 @@ public class MultiFactorDynamics
 
 			continuouslyCompoundedShortRate += continuouslyCompoundedShortRateIncrement;
 
-			System.out.println ("\t| [" + spotDate + "] = " +
+			System.out.println (
+				"\t| [" + spotDate + "] = " +
 				FormatUtil.FormatDouble (instantaneousForwardRate, 1, 2, 100.) + "% | " +
 				FormatUtil.FormatDouble (instantaneousForwardRateIncrement, 1, 2, 100.) + "% || " +
 				FormatUtil.FormatDouble (liborForwardRate, 1, 2, 100.) + "% | " +

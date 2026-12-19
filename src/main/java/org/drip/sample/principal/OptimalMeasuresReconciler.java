@@ -174,13 +174,15 @@ public class OptimalMeasuresReconciler
 			2.0
 		};
 
-		double[][] optimalHorizonDependenceReconcilerGrid = new double[][] {
+		double[][] optimalHorizonDependenceReconcilerGrid =
+		{
 			{0.810, 2.0, 1.0, 0.0, -2.0},
 			{1.000, 1.0, 1.0, 0.0, -1.0},
 			{1.134, 0.5, 1.0, 0.0, -0.5}
 		};
 
-		double[][] optimalInformationRatioDependenceReconcilerGrid = new double[][] {
+		double[][] optimalInformationRatioDependenceReconcilerGrid =
+		{
 			{1.063, -2.0, -1.0, -1.0, 3.0},
 			{0.707, -1.0, -1.0, -1.0, 2.0},
 			{0.449, -0.5, -1.0, -1.0, 1.5}
@@ -310,7 +312,12 @@ public class OptimalMeasuresReconciler
 			).optimalMeasures().omdInformationRatio();
 
 			System.out.println (
-				"\t| " + FormatUtil.FormatDouble (k, 1, 3, 1.) + " | " + FormatUtil.FormatDouble (
+				"\t| " + FormatUtil.FormatDouble (
+					k,
+					1,
+					3,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
 					optimalMeasureDependence.constant(),
 					1,
 					3,
@@ -345,7 +352,12 @@ public class OptimalMeasuresReconciler
 
 		for (int i = 0; i < kArray.length; ++i) {
 			System.out.println (
-				"\t| " + FormatUtil.FormatDouble (kArray[i], 1, 3, 1.) + " | " + FormatUtil.FormatDouble (
+				"\t| " + FormatUtil.FormatDouble (
+					kArray[i],
+					1,
+					3,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
 					optimalInformationRatioDependenceReconcilerGrid[i][0],
 					1,
 					3,

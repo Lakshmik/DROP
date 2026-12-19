@@ -1,7 +1,7 @@
 
 package org.drip.sample.ckls;
 
-import org.drip.dynamics.meanreverting.R1OrnsteinUhlenbeckStochasticEvolver;
+import org.drip.dynamics.process.R1OrnsteinUhlenbeckStochasticEvolver;
 import org.drip.dynamics.process.R1StochasticEvolver;
 import org.drip.measure.statistics.PopulationCentralMeasures;
 import org.drip.service.common.FormatUtil;
@@ -169,9 +169,9 @@ public class OrnsteinUhlenbeckPopulationCentralMeasures
 			meanReversionSpeed,
 			volatility,
 			0.01
-		).steadyStatePopulationCentralMeasures (
-			meanReversionSpeed
-		);
+		).steadyStateDistribution (
+			0.
+		).centralMeasures();
 
 		System.out.println (
 			"\t| [" + FormatUtil.FormatDouble (meanReversionSpeed, 1, 1, 1.) + "," +

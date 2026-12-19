@@ -128,7 +128,8 @@ public class G2PlusPlusDynamics
 			a,
 			eta,
 			b,
-			new UnivariateSequenceGenerator[] {
+			new UnivariateSequenceGenerator[]
+			{
 				new BoxMullerGaussian (0., 1.),
 				new BoxMullerGaussian (0., 1.)
 			},
@@ -155,33 +156,33 @@ public class G2PlusPlusDynamics
 
 		int endDateJulian = startDate.addTenor (viewTenor).julian();
 
-		System.out.println ("\t|-----------------------------------------------------------------------||");
+		System.out.println ("\t|----------------------------------------------------------------------- ||");
 
-		System.out.println ("\t|                                                                       ||");
+		System.out.println ("\t|                                                                        ||");
 
-		System.out.println ("\t|         G2++ - 2-factor HJM Model - Short Rate Evolution Run          ||");
+		System.out.println ("\t|          G2++ - 2-factor HJM Model - Short Rate Evolution Run          ||");
 
-		System.out.println ("\t|-----------------------------------------------------------------------||");
+		System.out.println ("\t|----------------------------------------------------------------------- ||");
 
-		System.out.println ("\t|                                                                       ||");
+		System.out.println ("\t|                                                                        ||");
 
-		System.out.println ("\t|    L->R:                                                              ||");
+		System.out.println ("\t|    L->R:                                                               ||");
 
-		System.out.println ("\t|        Date                                                           ||");
+		System.out.println ("\t|        Date                                                            ||");
 
-		System.out.println ("\t|        X (%)                                                          ||");
+		System.out.println ("\t|        X (%)                                                           ||");
 
-		System.out.println ("\t|        X - Increment (%)                                              ||");
+		System.out.println ("\t|        X - Increment (%)                                               ||");
 
-		System.out.println ("\t|        Y (%)                                                          ||");
+		System.out.println ("\t|        Y (%)                                                           ||");
 
-		System.out.println ("\t|        Y - Increment (%)                                              ||");
+		System.out.println ("\t|        Y - Increment (%)                                               ||");
 
-		System.out.println ("\t|        Phi (%)                                                        ||");
+		System.out.println ("\t|        Phi (%)                                                         ||");
 
-		System.out.println ("\t|        Short Rate (%)                                                 ||");
+		System.out.println ("\t|        Short Rate (%)                                                  ||");
 
-		System.out.println ("\t|-----------------------------------------------------------------------||");
+		System.out.println ("\t|----------------------------------------------------------------------- ||");
 
 		while (spotDate.julian() < endDateJulian) {
 			int spotDateJulian = spotDate.julian();
@@ -198,8 +199,8 @@ public class G2PlusPlusDynamics
 
 			shortRate = x + y + phi;
 
-			System.out.println ("\t| [" + spotDate + "] = " +
-				FormatUtil.FormatDouble (x, 1, 2, 100.) + "% | " +
+			System.out.println (
+				"\t| [" + spotDate + "] = " + FormatUtil.FormatDouble (x, 1, 2, 100.) + "% | " +
 				FormatUtil.FormatDouble (deltaX, 1, 2, 100.) + "% || " +
 				FormatUtil.FormatDouble (y, 1, 2, 100.) + "% | " +
 				FormatUtil.FormatDouble (deltaY, 1, 2, 100.) + "% || " +
@@ -210,7 +211,7 @@ public class G2PlusPlusDynamics
 			spotDate = spotDate.addBusDays (dayStep, currency);
 		}
 
-		System.out.println ("\t|-----------------------------------------------------------------------||");
+		System.out.println ("\t|------------------------------------------------------------------------||");
 	}
 
 	/**

@@ -1,10 +1,8 @@
 
-package org.drip.dynamics.meanreverting;
+package org.drip.dynamics.kolmogorov;
 
-import org.drip.dynamics.ito.R1StochasticDriver;
-import org.drip.dynamics.ito.R1WienerDriver;
-import org.drip.dynamics.kolmogorov.R1FokkerPlanck;
-import org.drip.dynamics.kolmogorov.R1FokkerPlanckOrnsteinUhlenbeck;
+import org.drip.dynamics.ito.TimeR1Vertex;
+import org.drip.function.definition.R2ToR1;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -90,116 +88,85 @@ import org.drip.dynamics.kolmogorov.R1FokkerPlanckOrnsteinUhlenbeck;
  */
 
 /**
- * <i>R1OrnsteinUhlenbeckStochasticEvolver</i> implements the R<sup>1</sup> Ornstein-Uhlenbeck Stochastic
- * 	Evolver. The References are:
+ * <i>R1ProbabilityDensityFunction</i> exposes the R<sup>1</sup> Probability Density Function Evaluation
+ * 	Equation. The References are:
  *  
  * 	<br><br>
  *  <ul>
  * 		<li>
- * 			Doob, J. L. (1942): The Brownian Movement and Stochastic Equations <i>Annals of Mathematics</i>
- * 				<b>43 (2)</b> 351-369
+ * 			Bogoliubov, N. N., and D. P. Sankevich (1994): N. N. Bogoliubov and Statistical Mechanics
+ * 				<i>Russian Mathematical Surveys</i> <b>49 (5)</b> 19-49
  * 		</li>
  * 		<li>
- * 			Gardiner, C. W. (2009): <i>Stochastic Methods: A Handbook for the Natural and Social Sciences
- * 				4<sup>th</sup> Edition</i> <b>Springer-Verlag</b>
+ * 			Holubec, V., K. Kroy, and S. Steffenoni (2019): Physically Consistent Numerical Solver for
+ * 				Time-dependent Fokker-Planck Equations <i>Physical Review E</i> <b>99 (4)</b> 032117
  * 		</li>
  * 		<li>
  * 			Kadanoff, L. P. (2000): <i>Statistical Physics: Statics, Dynamics, and Re-normalization</i>
  * 				<b>World Scientific</b>
  * 		</li>
  * 		<li>
- * 			Karatzas, I., and S. E. Shreve (1991): <i>Brownian Motion and Stochastic Calculus 2<sup>nd</sup>
- * 				Edition</i> <b>Springer-Verlag</b>
+ * 			Ottinger, H. C. (1996): <i>Stochastic Processes in Polymeric Fluids</i> <b>Springer-Verlag</b>
+ * 				Berlin-Heidelberg
  * 		</li>
  * 		<li>
- * 			Risken, H., and F. Till (1996): <i>The Fokker-Planck Equation – Methods of Solution and
- * 				Applications</i> <b>Springer</b>
+ * 			Wikipedia (2019): Fokker-Planck Equation
+ * 				https://en.wikipedia.org/wiki/Fokker%E2%80%93Planck_equation
  * 		</li>
  *  </ul>
  *
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li>Construct a Weiner Instance of <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Process</li>
- * 		<li><i>R1OrnsteinUhlenbeckStochasticEvolver</i> Constructor</li>
- * 		<li>Construct the Fokker-Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver</li>
+ * 		<li>Calculates the PDF Density Value</li>
+ * 		<li>Evaluate for the given variate Pair</li>
  *	</ul>
  *
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/meanreverting/README.md">Mean Reverting Stochastic Process Dynamics</a></li>
- *  </ul>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/kolmogorov/README.md">Fokker Planck Kolmogorov Forward/Backward</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class R1OrnsteinUhlenbeckStochasticEvolver
-	extends R1VasicekStochasticEvolver
+public abstract class R1ProbabilityDensityFunction
+	implements R2ToR1
 {
 
 	/**
-	 * Construct a Weiner Instance of <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Process
+	 * Calculates the PDF Density Value
 	 * 
-	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param volatility The Volatility
-	 * @param timeWidth Wiener Time Width
+	 * @param timeR1Vertex The R<sup>1</sup> Property Variate/Time Coordinate Vertex
 	 * 
-	 * @return Weiner Instance of <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Process
-	 */
-
-	public static R1OrnsteinUhlenbeckStochasticEvolver Wiener (
-		final double meanReversionSpeed,
-		final double volatility,
-		final double timeWidth)
-	{
-		try {
-			return new R1OrnsteinUhlenbeckStochasticEvolver (
-				meanReversionSpeed,
-				volatility,
-				new R1WienerDriver (timeWidth)
-			);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		return null;
-	}
-
-	/**
-	 * <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Constructor
-	 * 
-	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param volatility The Volatility
-	 * @param r1StochasticDriver The Stochastic Driver
+	 * @return The PDF Density Value
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public R1OrnsteinUhlenbeckStochasticEvolver (
-		final double meanReversionSpeed,
-		final double volatility,
-		final R1StochasticDriver r1StochasticDriver)
-		throws Exception
-	{
-		super (meanReversionSpeed, 0., volatility, r1StochasticDriver);
-	}
+	public abstract double density (
+		final TimeR1Vertex timeR1Vertex)
+		throws Exception;
 
 	/**
-	 * Construct the Fokker-Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
+	 * Evaluate for the given variate Pair
 	 * 
-	 * @return The Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
+	 * @param t T
+	 * @param x X
+	 *  
+	 * @return Returns the calculated value
+	 * 
+	 * @throws Exception Thrown if evaluation cannot be done
 	 */
 
-	@Override public R1FokkerPlanck fokkerPlanckGenerator()
+	@Override public double evaluate (
+		final double t,
+		final double x)
+		throws Exception
 	{
-		try {
-			return new R1FokkerPlanckOrnsteinUhlenbeck (cklsParameters());
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		return null;
+		return density (new TimeR1Vertex (t, x));
 	}
 }

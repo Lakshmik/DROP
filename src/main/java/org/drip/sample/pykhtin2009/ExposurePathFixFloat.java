@@ -25,7 +25,6 @@ import org.drip.exposure.universe.MarketPath;
 import org.drip.exposure.universe.MarketVertex;
 import org.drip.exposure.universe.MarketVertexGenerator;
 import org.drip.function.definition.R1ToR1;
-import org.drip.market.otc.FixedFloatSwapConvention;
 import org.drip.market.otc.IBORFixedFloatContainer;
 import org.drip.measure.crng.CorrelatedFactorsPathVertexRealization;
 import org.drip.measure.crng.RandomNumberGenerator;
@@ -53,6 +52,14 @@ import org.drip.state.identifier.OvernightLabel;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -152,15 +159,15 @@ import org.drip.state.identifier.OvernightLabel;
  *  			http://www.risk-europe.com/protected/michael-pykhtin.pdf
  *  	</li>
  *  </ul>
- *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/PortfolioCore.md">Portfolio Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ExposureAnalyticsLibrary.md">Exposure Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/pykhtin2009/README.md">Regression Based Secondary Stochastic Projection</a></li>
- *  </ul>
- * <br><br>
+ * 
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/PortfolioCore.md">Portfolio Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ExposureAnalyticsLibrary.md">Exposure Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/pykhtin2009/README.md">Regression Based Secondary Stochastic Projection</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
@@ -174,14 +181,12 @@ public class ExposurePathFixFloat
 		final String maturityTenor,
 		final double coupon)
 	{
-		FixedFloatSwapConvention ffConv = IBORFixedFloatContainer.ConventionFromJurisdiction (
+		return IBORFixedFloatContainer.ConventionFromJurisdiction (
 			currency,
 			"ALL",
 			maturityTenor,
 			"MAIN"
-		);
-
-		return ffConv.createFixFloatComponent (
+		).createFixFloatComponent (
 			spotDate,
 			maturityTenor,
 			coupon,
@@ -195,9 +200,9 @@ public class ExposurePathFixFloat
 		final List<LatentStateLabel> latentStateLabelList)
 		throws Exception
 	{
+		double overnightReplicatorRepo = 0.;
 		double overnightReplicatorDrift = 0.0025;
 		double overnightReplicatorVolatility = 0.001;
-		double overnightReplicatorRepo = 0.0;
 
 		LatentStateLabel overnightLabel = OvernightLabel.Create (currency);
 
@@ -222,8 +227,8 @@ public class ExposurePathFixFloat
 		throws Exception
 	{
 		double csaReplicatorDrift = 0.01;
-		double csaReplicatorVolatility = 0.002;
 		double csaReplicatorRepo = 0.005;
+		double csaReplicatorVolatility = 0.002;
 
 		LatentStateLabel csaLabel = CSALabel.ISDA (currency);
 
@@ -233,10 +238,7 @@ public class ExposurePathFixFloat
 			currency + "_CSA",
 			csaLabel,
 			new DiffusionEvolver (
-				DiffusionEvaluatorLogarithmic.Standard (
-					csaReplicatorDrift,
-					csaReplicatorVolatility
-				)
+				DiffusionEvaluatorLogarithmic.Standard (csaReplicatorDrift, csaReplicatorVolatility)
 			),
 			csaReplicatorRepo
 		);
@@ -249,13 +251,10 @@ public class ExposurePathFixFloat
 		throws Exception
 	{
 		double dealerSeniorFundingReplicatorDrift = 0.03;
-		double dealerSeniorFundingReplicatorVolatility = 0.002;
 		double dealerSeniorFundingReplicatorRepo = 0.028;
+		double dealerSeniorFundingReplicatorVolatility = 0.002;
 
-		LatentStateLabel dealerSeniorFundingLabel = EntityFundingLabel.Senior (
-			dealer,
-			currency
-		);
+		LatentStateLabel dealerSeniorFundingLabel = EntityFundingLabel.Senior (dealer, currency);
 
 		latentStateLabelList.add (dealerSeniorFundingLabel);
 
@@ -282,14 +281,11 @@ public class ExposurePathFixFloat
 		final List<LatentStateLabel> latentStateLabelList)
 		throws Exception
 	{
+		double dealerSubordinateFundingReplicatorRepo = 0.028;
 		double dealerSubordinateFundingReplicatorDrift = 0.045;
 		double dealerSubordinateFundingReplicatorVolatility = 0.002;
-		double dealerSubordinateFundingReplicatorRepo = 0.028;
 
-		LatentStateLabel dealerSubordinateFundingLabel = EntityFundingLabel.Subordinate (
-			dealer,
-			currency
-		);
+		LatentStateLabel dealerSubordinateFundingLabel = EntityFundingLabel.Subordinate (dealer, currency);
 
 		latentStateLabelList.add (dealerSubordinateFundingLabel);
 
@@ -317,13 +313,10 @@ public class ExposurePathFixFloat
 		throws Exception
 	{
 		double clientFundingReplicatorDrift = 0.03;
-		double clientFundingReplicatorVolatility = 0.003;
 		double clientFundingReplicatorRepo = 0.028;
+		double clientFundingReplicatorVolatility = 0.003;
 
-		LatentStateLabel clientFundingLabel = EntityFundingLabel.Senior (
-			client,
-			currency
-		);
+		LatentStateLabel clientFundingLabel = EntityFundingLabel.Senior (client, currency);
 
 		latentStateLabelList.add (clientFundingLabel);
 
@@ -353,20 +346,14 @@ public class ExposurePathFixFloat
 		double dealerHazardDrift = 0.0002;
 		double dealerHazardVolatility = 0.02;
 
-		LatentStateLabel dealerHazardLabel = EntityHazardLabel.Standard (
-			dealer,
-			currency
-		);
+		LatentStateLabel dealerHazardLabel = EntityHazardLabel.Standard (dealer, currency);
 
 		latentStateLabelList.add (dealerHazardLabel);
 
 		return new TerminalLatentState (
 			dealerHazardLabel,
 			new DiffusionEvolver (
-				DiffusionEvaluatorLogarithmic.Standard (
-					dealerHazardDrift,
-					dealerHazardVolatility
-				)
+				DiffusionEvaluatorLogarithmic.Standard (dealerHazardDrift, dealerHazardVolatility)
 			)
 		);
 	}
@@ -380,20 +367,14 @@ public class ExposurePathFixFloat
 		double dealerRecoveryDrift = 0.0002;
 		double dealerRecoveryVolatility = 0.02;
 
-		LatentStateLabel dealerRecoveryLabel = EntityRecoveryLabel.Senior (
-			dealer,
-			currency
-		);
+		LatentStateLabel dealerRecoveryLabel = EntityRecoveryLabel.Senior (dealer, currency);
 
 		latentStateLabelList.add (dealerRecoveryLabel);
 
 		return new TerminalLatentState (
 			dealerRecoveryLabel,
 			new DiffusionEvolver (
-				DiffusionEvaluatorLogarithmic.Standard (
-					dealerRecoveryDrift,
-					dealerRecoveryVolatility
-				)
+				DiffusionEvaluatorLogarithmic.Standard (dealerRecoveryDrift, dealerRecoveryVolatility)
 			)
 		);
 	}
@@ -407,20 +388,14 @@ public class ExposurePathFixFloat
 		double clientHazardDrift = 0.0002;
 		double clientHazardVolatility = 0.02;
 
-		LatentStateLabel clientHazardLabel = EntityHazardLabel.Standard (
-			client,
-			currency
-		);
+		LatentStateLabel clientHazardLabel = EntityHazardLabel.Standard (client, currency);
 
 		latentStateLabelList.add (clientHazardLabel);
 
 		return new TerminalLatentState (
 			clientHazardLabel,
 			new DiffusionEvolver (
-				DiffusionEvaluatorLogarithmic.Standard (
-					clientHazardDrift,
-					clientHazardVolatility
-				)
+				DiffusionEvaluatorLogarithmic.Standard (clientHazardDrift, clientHazardVolatility)
 			)
 		);
 	}
@@ -434,20 +409,14 @@ public class ExposurePathFixFloat
 		double clientRecoveryDrift = 0.0002;
 		double clientRecoveryVolatility = 0.02;
 
-		LatentStateLabel clientRecoveryLabel = EntityRecoveryLabel.Senior (
-			client,
-			currency
-		);
+		LatentStateLabel clientRecoveryLabel = EntityRecoveryLabel.Senior (client, currency);
 
 		latentStateLabelList.add (clientRecoveryLabel);
 
 		return new TerminalLatentState (
 			clientRecoveryLabel,
 			new DiffusionEvolver (
-				DiffusionEvaluatorLogarithmic.Standard (
-					clientRecoveryDrift,
-					clientRecoveryVolatility
-				)
+				DiffusionEvaluatorLogarithmic.Standard (clientRecoveryDrift, clientRecoveryVolatility)
 			)
 		);
 	}
@@ -460,27 +429,11 @@ public class ExposurePathFixFloat
 		throws Exception
 	{
 		return new EntityDynamicsContainer (
-			DealerHazard (
-				currency,
-				dealer,
-				latentStateLabelList
-			),
-			DealerRecovery (
-				currency,
-				dealer,
-				latentStateLabelList
-			),
+			DealerHazard (currency, dealer, latentStateLabelList),
+			DealerRecovery (currency, dealer, latentStateLabelList),
 			null,
-			ClientHazard (
-				currency,
-				client,
-				latentStateLabelList
-			),
-			ClientRecovery (
-				currency,
-				client,
-				latentStateLabelList
-			)
+			ClientHazard (currency, client, latentStateLabelList),
+			ClientRecovery (currency, client, latentStateLabelList)
 		);
 	}
 
@@ -493,29 +446,11 @@ public class ExposurePathFixFloat
 	{
 		return new PrimarySecurityDynamicsContainer (
 			null,
-			OvernightReplicator (
-				currency,
-				latentStateLabelList
-			),
-			CSAReplicator (
-				currency,
-				latentStateLabelList
-			),
-			DealerSeniorFundingReplicator (
-				currency,
-				dealer,
-				latentStateLabelList
-			),
-			DealerSubordinateFundingReplicator (
-				currency,
-				dealer,
-				latentStateLabelList
-			),
-			ClientFundingReplicator (
-				currency,
-				client,
-				latentStateLabelList
-			)
+			OvernightReplicator (currency, latentStateLabelList),
+			CSAReplicator (currency, latentStateLabelList),
+			DealerSeniorFundingReplicator (currency, dealer, latentStateLabelList),
+			DealerSubordinateFundingReplicator (currency, dealer, latentStateLabelList),
+			ClientFundingReplicator (currency, client, latentStateLabelList)
 		);
 	}
 
@@ -524,8 +459,8 @@ public class ExposurePathFixFloat
 		final List<LatentStateLabel> latentStateLabelList)
 		throws Exception
 	{
-		double otcFixFloatNumeraireDrift = 0.0;
-		double otcFixFloatNumeraireVolatility = 0.10;
+		double otcFixFloatNumeraireDrift = 0.;
+		double otcFixFloatNumeraireVolatility = 0.1;
 
 		latentStateLabelList.add (forwardLabel);
 
@@ -560,32 +495,21 @@ public class ExposurePathFixFloat
 		JulianDate terminationDate = spotDate;
 		int[] eventVertexArray = new int[exposureSamplingNodeCount];
 
-		for (int i = 0; i < exposureSamplingNodeCount; ++i)
+		for (int exposureSamplingIndex = 0;
+			exposureSamplingIndex < exposureSamplingNodeCount;
+			++exposureSamplingIndex)
 		{
 			terminationDate = terminationDate.addTenor (exposureSamplingTenor);
 
-			eventVertexArray[i] = terminationDate.julian();
+			eventVertexArray[exposureSamplingIndex] = terminationDate.julian();
 		}
 
 		return new MarketVertexGenerator (
 			spotDate.julian(),
 			eventVertexArray,
-			EntityEvolver (
-				currency,
-				dealer,
-				client,
-				latentStateLabelList
-			),
-			PrimarySecurityEvolver (
-				currency,
-				dealer,
-				client,
-				latentStateLabelList
-			),
-			LatentStateEvolver (
-				forwardLabel,
-				latentStateLabelList
-			)
+			EntityEvolver (currency, dealer, client, latentStateLabelList),
+			PrimarySecurityEvolver (currency, dealer, client, latentStateLabelList),
+			LatentStateEvolver (forwardLabel, latentStateLabelList)
 		);
 	}
 
@@ -603,20 +527,20 @@ public class ExposurePathFixFloat
 	{
 		EnvManager.InitEnv ("");
 
-		JulianDate spotDate = DateUtil.CreateFromYMD (
-			2018,
-			DateUtil.APRIL,
-			19
-		);
+		JulianDate spotDate = DateUtil.CreateFromYMD (2018, DateUtil.APRIL, 19);
 
-		int pathCount = 5000;
-		String latentStateGenerationTenor = "1D";
-		int latentStateGenerationCount = 490;
-		int latentStateVertexCount = latentStateGenerationCount + 10;
-		String currency = "USD";
 		String dealer = "NOM";
+		int pathCount = 5000;
 		String client = "SSGA";
-		double[][] correlationMatrix = new double[][]
+		String currency = "USD";
+		double fixFloatCoupon = 0.02;
+		double fixFloatNotional = -1.e+06;
+		int sparseFixFloatExposureCount = 4;
+		String fixFloatMaturityTenor = "1Y";
+		int latentStateGenerationCount = 490;
+		String latentStateGenerationTenor = "1D";
+		String sparseFixFloatExposureTenor = "3M";
+		double[][] correlationMatrix =
 		{
 			{1.00, 0.00, 0.20, 0.15, 0.05, 0.00, 0.00, 0.00, 0.00, 0.00}, // #0  DEALER HAZARD
 			{0.00, 1.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00}, // #1  DEALER SENIOR RECOVERY
@@ -629,16 +553,10 @@ public class ExposurePathFixFloat
 			{0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00, 0.00}, // #8  CLIENT FUNDING REPLICATOR
 			{0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 1.00}, // #9  FORWARD NUMERAIRE
 		};
-		String sparseFixFloatExposureTenor = "3M";
-		int sparseFixFloatExposureCount = 4;
-		String fixFloatMaturityTenor = "1Y";
-		double fixFloatCoupon = 0.02;
-		double fixFloatNotional = -1.e+06;
 
-		ForwardLabel forwardLabel = ForwardLabel.Create (
-			currency,
-			"3M"
-		);
+		int latentStateVertexCount = latentStateGenerationCount + 10;
+
+		ForwardLabel forwardLabel = ForwardLabel.Create (currency, "3M");
 
 		List<LatentStateLabel> latentStateLabelList = new ArrayList<LatentStateLabel>();
 
@@ -655,13 +573,7 @@ public class ExposurePathFixFloat
 
 		LatentStateVertexContainer latentStateVertexContainer = new LatentStateVertexContainer();
 
-		latentStateVertexContainer.add (
-			ForwardLabel.Create (
-				currency,
-				"3M"
-			),
-			0.02
-		);
+		latentStateVertexContainer.add (ForwardLabel.Create (currency, "3M"), 0.02);
 
 		MarketVertex initialMarketVertex = MarketVertex.Epochal (
 			spotDate,
@@ -685,58 +597,52 @@ public class ExposurePathFixFloat
 			fixFloatCoupon
 		);
 
-		FixFloatMPoR fixFloatMPoR = new FixFloatMPoR (
-			fixFloatComponent,
-			fixFloatNotional
-		);
+		FixFloatMPoR fixFloatMPoR = new FixFloatMPoR (fixFloatComponent, fixFloatNotional);
 
-		CorrelatedFactorsPathVertexRealization correlatedPathVertexDimension = new CorrelatedFactorsPathVertexRealization (
-			new RandomNumberGenerator(),
-			correlationMatrix,
-			latentStateVertexCount,
-			1,
-			true,
-			null
-		);
+		CorrelatedFactorsPathVertexRealization correlatedPathVertexDimension =
+			new CorrelatedFactorsPathVertexRealization (
+				new RandomNumberGenerator(),
+				correlationMatrix,
+				latentStateVertexCount,
+				1,
+				true,
+				null
+			);
 
 		JulianDate sparseFixFloatExposureDate = spotDate;
 		int[] sparseFixFloatExposureDateArray = new int[sparseFixFloatExposureCount + 1];
 		double[][] pathSparseExposureArray = new double[sparseFixFloatExposureCount + 1][pathCount];
 
-		for (int i = 0; i <= sparseFixFloatExposureCount; ++i)
-		{
-			sparseFixFloatExposureDateArray[i] = sparseFixFloatExposureDate.julian();
+		for (int exposureIndex = 0; exposureIndex <= sparseFixFloatExposureCount; ++exposureIndex) {
+			sparseFixFloatExposureDateArray[exposureIndex] = sparseFixFloatExposureDate.julian();
 
 			sparseFixFloatExposureDate = sparseFixFloatExposureDate.addTenor (sparseFixFloatExposureTenor);
 		}
 
 		List<Map<Integer, Double>> wanderTrajectoryList = new ArrayList<Map<Integer, Double>>();
 
-		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex)
-		{
+		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex) {
 			Map<Integer, Double> wanderTrajectory = new TreeMap<Integer, Double>();
 
 			for (int denseExposureDate = spotDate.julian();
 				denseExposureDate <= sparseFixFloatExposureDateArray[sparseFixFloatExposureCount];
 				++denseExposureDate)
 			{
-				wanderTrajectory.put (
-					denseExposureDate,
-					NormalQuadrature.Random()
-				);
+				wanderTrajectory.put (denseExposureDate, NormalQuadrature.Random());
 			}
 
 			wanderTrajectoryList.add (wanderTrajectory);
 		}
 
-		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex)
-		{
+		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex) {
 			MarketPath marketPath = new MarketPath (
 				marketVertexGenerator.marketVertex (
 					initialMarketVertex,
 					LatentStateWeiner.FromUnitRandom (
 						latentStateLabelList,
-						R1MatrixUtil.Transpose (correlatedPathVertexDimension.trajectoryStraightNodeRd().flatform())
+						R1MatrixUtil.Transpose (
+							correlatedPathVertexDimension.trajectoryStraightNodeRd().flatform()
+						)
 					)
 				)
 			);
@@ -765,7 +671,8 @@ public class ExposurePathFixFloat
 		LocalVolatilityGenerationControl localVolatilityGenerationControl =
 			LocalVolatilityGenerationControl.Standard (pathCount);
 
-		int denseExposureDateCount = sparseFixFloatExposureDateArray[sparseFixFloatExposureCount] - spotDate.julian() + 1;
+		int denseExposureDateCount =
+			sparseFixFloatExposureDateArray[sparseFixFloatExposureCount] - spotDate.julian() + 1;
 
 		double[][] pathDenseExposureDistribution = new double[denseExposureDateCount][pathCount];
 
@@ -773,8 +680,8 @@ public class ExposurePathFixFloat
 			exposureDateIndex <= sparseFixFloatExposureCount;
 			++exposureDateIndex)
 		{
-			PykhtinPillarDynamics vertexRealization = PykhtinPillarDynamics.Standard
-				(pathSparseExposureArray [exposureDateIndex]);
+			PykhtinPillarDynamics vertexRealization =
+				PykhtinPillarDynamics.Standard (pathSparseExposureArray [exposureDateIndex]);
 
 			localVolatilityTrajectory.put (
 				sparseFixFloatExposureDateArray[exposureDateIndex],
@@ -783,8 +690,7 @@ public class ExposurePathFixFloat
 			);
 		}
 
-		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex)
-		{
+		for (int pathIndex = 0; pathIndex < pathCount; ++pathIndex) {
 			Map<Integer, Double> sparseExposureTrajectory = new TreeMap<Integer, Double>();
 
 			for (int sparseExposureDateIndex = 0;
@@ -800,10 +706,11 @@ public class ExposurePathFixFloat
 			Map<Integer, Double> pathDenseExposureTrajectory = new PykhtinBrownianBridgeStretch (
 				sparseExposureTrajectory,
 				localVolatilityTrajectory
-			).denseExposure (wanderTrajectoryList.get (pathIndex));
+			).denseExposure (
+				wanderTrajectoryList.get (pathIndex)
+			);
 
-			if (null != pathDenseExposureTrajectory)
-			{
+			if (null != pathDenseExposureTrajectory) {
 				for (int denseExposureDate = spotDate.julian();
 					denseExposureDate <= sparseFixFloatExposureDateArray[sparseFixFloatExposureCount];
 					++denseExposureDate)
@@ -814,8 +721,8 @@ public class ExposurePathFixFloat
 			}
 		}
 
-		UnivariateCentralMeasures[] univariateDiscreteThinArray = new
-			UnivariateCentralMeasures[denseExposureDateCount];
+		UnivariateCentralMeasures[] univariateCentralMeasuresArray =
+			new UnivariateCentralMeasures[denseExposureDateCount];
 
 		System.out.println ("\t||-----------------------------------------------------||");
 
@@ -845,16 +752,15 @@ public class ExposurePathFixFloat
 		{
 			int dateIndex = denseExposureDate - spotDate.julian();
 
-			univariateDiscreteThinArray[dateIndex] = new UnivariateCentralMeasures
-				(pathDenseExposureDistribution[dateIndex]);
+			univariateCentralMeasuresArray[dateIndex] =
+				new UnivariateCentralMeasures (pathDenseExposureDistribution[dateIndex]);
 
 			System.out.println (
-				"\t|| " +
-				new JulianDate (denseExposureDate) + " => " +
-				FormatUtil.FormatDouble (univariateDiscreteThinArray[dateIndex].average(), 5, 0, 1.) + " | " +
-				FormatUtil.FormatDouble (univariateDiscreteThinArray[dateIndex].minimum(), 6, 0, 1.) + " | " +
-				FormatUtil.FormatDouble (univariateDiscreteThinArray[dateIndex].maximum(), 6, 0, 1.) + " | " +
-				FormatUtil.FormatDouble (univariateDiscreteThinArray[dateIndex].error(), 6, 0, 1.) + " ||"
+				"\t|| " + new JulianDate (denseExposureDate) + " => " +
+				FormatUtil.FormatDouble (univariateCentralMeasuresArray[dateIndex].average(), 5, 0, 1.) + " | " +
+				FormatUtil.FormatDouble (univariateCentralMeasuresArray[dateIndex].minimum(), 6, 0, 1.) + " | " +
+				FormatUtil.FormatDouble (univariateCentralMeasuresArray[dateIndex].maximum(), 6, 0, 1.) + " | " +
+				FormatUtil.FormatDouble (univariateCentralMeasuresArray[dateIndex].error(), 6, 0, 1.) + " ||"
 			);
 		}
 

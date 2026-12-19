@@ -1,9 +1,8 @@
 
 package org.drip.dynamics.kolmogorov;
 
-import org.drip.dynamics.meanreverting.CKLSParameters;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
-import org.drip.dynamics.process.R1ProbabilityDensityFunctionCIR;
+import org.drip.dynamics.ito.TimeR1Vertex;
+import org.drip.dynamics.process.CKLSParameters;
 import org.drip.function.definition.R1ToR1;
 import org.drip.function.r1tor1custom.CIRPDF;
 import org.drip.specialfunction.bessel.ModifiedFirstFrobeniusSeriesEstimator;
@@ -172,17 +171,17 @@ public class R1FokkerPlanckCIR
 	/**
 	 * Compute the Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 * 
-	 * @param r0 Anchor for the Delta Function
+	 * @param anchorR1TimeVertex The Anchor Time Vertex
 	 * 
 	 * @return The Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 */
 
 	@Override public R1ProbabilityDensityFunction deltaStartTemporalPDF (
-		final double r0)
+		final TimeR1Vertex anchorR1TimeVertex)
 	{
 		try {
-			return new R1ProbabilityDensityFunctionCIR (
-				r0,
+			return null == anchorR1TimeVertex ? null : new R1ProbabilityDensityFunctionCIR (
+				anchorR1TimeVertex.x(),
 				cklsParameters(),
 				ModifiedFirstFrobeniusSeriesEstimator.Standard (new EulerIntegralSecondKind (null), 20)
 			);

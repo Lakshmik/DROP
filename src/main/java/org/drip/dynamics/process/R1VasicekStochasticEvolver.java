@@ -1,19 +1,11 @@
 
-package org.drip.dynamics.meanreverting;
+package org.drip.dynamics.process;
 
 import org.drip.dynamics.ito.R1StochasticDriver;
 import org.drip.dynamics.ito.R1WienerDriver;
-import org.drip.dynamics.kolmogorov.R1FokkerPlanckCIR;
-import org.drip.function.definition.R1ToR1;
-import org.drip.function.definition.R2ToR1;
-import org.drip.measure.chisquare.R1NonCentral;
-import org.drip.measure.chisquare.R1NonCentralParameters;
+import org.drip.dynamics.kolmogorov.SteadyStateDistribution;
 import org.drip.measure.statistics.PopulationCentralMeasures;
 import org.drip.numerical.common.NumberUtil;
-import org.drip.specialfunction.bessel.ModifiedFirstFrobeniusSeriesEstimator;
-import org.drip.specialfunction.digamma.CumulativeSeriesEstimator;
-import org.drip.specialfunction.gamma.EulerIntegralSecondKind;
-import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -99,8 +91,8 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  */
 
 /**
- * <i>R1CIRStochasticEvolver</i> implements the R<sup>1</sup> Cos-Ingersoll-Ross Stochastic Evolver. The
- * 	References are:
+ * <i>R1VasicekStochasticEvolver</i> implements the R<sup>1</sup> Vasicek Stochastic Evolver. The References
+ * 	are:
  *  
  * 	<br><br>
  *  <ul>
@@ -129,50 +121,48 @@ import org.drip.specialfunction.incompletegamma.LowerEulerIntegral;
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li>Construct a Weiner Instance of <i>R1CIRStochasticEvolver</i> Process</li>
- * 		<li><i>R1CIRStochasticEvolver</i> Constructor</li>
- * 		<li>Indicate it the Evolution includes Zero, or is strictly Positive</li>
+ * 		<li>Construct a Weiner Instance of <i>R1VasicekStochasticEvolver</i> Process</li>
+ * 		<li><i>R1VasicekStochasticEvolver</i> Constructor</li>
  * 		<li>Compute the Expected Value of x at a time t from a Starting Value x0</li>
- * 		<li>Compute the Time Variance of x across at a Time Value t</li>
+ * 		<li>Compute the Time Co-variance of x across Time Values t and s</li>
  * 		<li>Estimate the Temporal Central Measures for the Underlier given the Delta 0 Starting PDF</li>
- * 		<li>Generate the Steady State Population Central Measures</li>
- * 		<li>Generate the Future Value Distribution at Time t</li>
- * 		<li>Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver</li>
+ * 		<li>Generate the Steady State Measures</li>
+ * 		<li>Construct the Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error</li>
  *	</ul>
  *
  *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/meanreverting/README.md">Mean Reverting Stochastic Process Dynamics</a></li>
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
  *  </ul>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class R1CIRStochasticEvolver
+public class R1VasicekStochasticEvolver
 	extends R1CKLSStochasticEvolver
 {
 
 	/**
-	 * Construct a Weiner Instance of <i>R1CIRStochasticEvolver</i> Process
+	 * Construct a Weiner Instance of <i>R1VasicekStochasticEvolver</i> Process
 	 * 
 	 * @param meanReversionSpeed The Mean Reversion Speed
 	 * @param meanReversionLevel The Mean Reversion Level
 	 * @param volatility The Volatility
 	 * @param timeWidth Wiener Time Width
 	 * 
-	 * @return Weiner Instance of <i>R1CIRStochasticEvolver</i> Process
+	 * @return Weiner Instance of <i>R1VasicekStochasticEvolver</i> Process
 	 */
 
-	public static R1CIRStochasticEvolver Wiener (
+	public static R1VasicekStochasticEvolver Wiener (
 		final double meanReversionSpeed,
 		final double meanReversionLevel,
 		final double volatility,
 		final double timeWidth)
 	{
 		try {
-			return new R1CIRStochasticEvolver (
+			return new R1VasicekStochasticEvolver (
 				meanReversionSpeed,
 				meanReversionLevel,
 				volatility,
@@ -186,43 +176,27 @@ public class R1CIRStochasticEvolver
 	}
 
 	/**
-	 * <i>R1CIRStochasticEvolver</i> Constructor
+	 * <i>R1VasicekStochasticEvolver</i> Constructor
 	 * 
 	 * @param meanReversionSpeed The Mean Reversion Speed
 	 * @param meanReversionLevel The Mean Reversion Level
-	 * @param volatilityCoefficient The Volatility Coefficient
+	 * @param volatility The Volatility
 	 * @param r1StochasticDriver The Stochastic Driver
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public R1CIRStochasticEvolver (
+	public R1VasicekStochasticEvolver (
 		final double meanReversionSpeed,
 		final double meanReversionLevel,
-		final double volatilityCoefficient,
+		final double volatility,
 		final R1StochasticDriver r1StochasticDriver)
 		throws Exception
 	{
 		super (
-			CKLSParameters.CoxIngersollRoss (meanReversionSpeed, meanReversionLevel, volatilityCoefficient),
+			CKLSParameters.Vasicek (meanReversionSpeed, meanReversionLevel, volatility),
 			r1StochasticDriver
 		);
-	}
-
-	/**
-	 * Indicate it the Evolution includes Zero, or is strictly Positive
-	 * 
-	 * @return TRUE - Evoltuion is Strictly Positive
-	 */
-
-	public boolean evolutionStrictlyPositive()
-	{
-		CKLSParameters cklsParameters = cklsParameters();
-
-		double volatilityCoefficient = cklsParameters.volatilityCoefficient();
-
-		return 2. * cklsParameters.meanReversionSpeed() * cklsParameters.meanReversionLevel() >=
-			volatilityCoefficient * volatilityCoefficient;
 	}
 
 	/**
@@ -242,7 +216,7 @@ public class R1CIRStochasticEvolver
 		throws Exception
 	{
 		if (!NumberUtil.IsValid (x0) || !NumberUtil.IsValid (t) || 0. > t) {
-			throw new Exception ("R1CIRStochasticEvolver::mean => Invalid Inputs");
+			throw new Exception ("R1VasicekStochasticEvolver::mean => Invalid Inputs");
 		}
 
 		double timeDecayFactor = Math.exp (-1. * cklsParameters().meanReversionSpeed() * t);
@@ -251,35 +225,37 @@ public class R1CIRStochasticEvolver
 	}
 
 	/**
-	 * Compute the Time Variance of x across at a Time Value t
+	 * Compute the Time Co-variance of x across Time Values t and s
 	 * 
 	 * @param x0 Starting Variate
+	 * @param s Time s
 	 * @param t Time t
 	 * 
-	 * @return Time Variance of x
+	 * @return Time Co-variance of x
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public double timeVariance (
+	public double timeCovariance (
 		final double x0,
+		final double s,
 		final double t)
 		throws Exception
 	{
-		if (!NumberUtil.IsValid (t) || 0. > t) {
-			throw new Exception ("R1CIRStochasticEvolver::timeCovariance => Invalid Inputs");
+		if (!NumberUtil.IsValid (s) || 0. > s || !NumberUtil.IsValid (t) || 0. > t) {
+			throw new Exception ("R1VasicekStochasticEvolver::timeCovariance => Invalid Inputs");
 		}
 
-		double volatilityCoefficient = cklsParameters().volatilityCoefficient();
+		double volatility = cklsParameters().volatilityCoefficient();
 
 		double meanReversionSpeed = cklsParameters().meanReversionSpeed();
 
-		double timeDecayFactor = Math.exp (-1. * meanReversionSpeed * t);
-
-		double oneMinusTimeDecayFactor = 1. - timeDecayFactor;
-
-		return volatilityCoefficient * volatilityCoefficient / meanReversionSpeed * oneMinusTimeDecayFactor *
-			(x0 * timeDecayFactor + 0.5 * cklsParameters().meanReversionLevel() * oneMinusTimeDecayFactor);
+		return 0.5 * volatility * volatility / meanReversionSpeed * (
+			(
+				Math.exp (-1. * meanReversionSpeed * Math.abs (s - t)) -
+					Math.exp (-1. * meanReversionSpeed * (s + t))
+			)
+		);
 	}
 
 	/**
@@ -296,7 +272,7 @@ public class R1CIRStochasticEvolver
 		final double t)
 	{
 		try {
-			return new PopulationCentralMeasures (mean (x0, t), timeVariance (x0, t));
+			return new PopulationCentralMeasures (mean (x0, t), timeCovariance (x0, t, t));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -305,22 +281,25 @@ public class R1CIRStochasticEvolver
 	}
 
 	/**
-	 * Generate the Steady State Population Central Measures
+	 * Generate the Steady State Measures
 	 * 
 	 * @param x0 Starting Variate
 	 * 
-	 * @return The Steady State Population Central Measures
+	 * @return The Steady State Measures
 	 */
 
-	@Override public PopulationCentralMeasures steadyStatePopulationCentralMeasures (
+	@Override public SteadyStateDistribution steadyStateDistribution (
 		final double x0)
 	{
 		double volatility = cklsParameters().volatilityCoefficient();
 
 		try {
-			return new PopulationCentralMeasures (
-				cklsParameters().meanReversionLevel(),
-				0.5 * volatility * volatility / cklsParameters().meanReversionSpeed()
+			return new SteadyStateDistribution (
+				new PopulationCentralMeasures (
+					cklsParameters().meanReversionLevel(),
+					0.5 * volatility * volatility / cklsParameters().meanReversionSpeed()
+				),
+				null
 			);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -330,71 +309,49 @@ public class R1CIRStochasticEvolver
 	}
 
 	/**
-	 * Generate the Future Value Distribution at Time t
+	 * Construct the Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
 	 * 
-	 * @param r0 Starting Variate
-	 * @param t Time
+	 * @param samplingWidth Sampling Interval Width
 	 * 
-	 * @return The Future Value Distribution
+	 * @return The Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
 	 */
 
-	@Override public R1NonCentral futureValueDistribution (
-		final double r0,
-		final double t)
+	@Override public double[][] aitSahaliaMLEAsymptote (
+		final double samplingWidth)
 	{
-		if (!NumberUtil.IsValid (r0) || !NumberUtil.IsValid (t) || 0. > t) {
+		if (!NumberUtil.IsValid (samplingWidth) || 0. >= samplingWidth) {
 			return null;
 		}
 
-		int digammaTermCount = 1000;
-		int besselFirstTermCount = 20;
+		double volatility = cklsParameters().volatilityCoefficient();
 
-		CKLSParameters cklsParameters = cklsParameters();
+		double meanReversionSpeed = cklsParameters().meanReversionSpeed();
 
-		double ePowerMinusAT = Math.exp (-1. * cklsParameters.meanReversionSpeed() * t);
+		double tTheta = samplingWidth * meanReversionSpeed;
+		double tSquaredThetaSquared = tTheta * tTheta;
 
-		R1ToR1 gammaEstimator = new EulerIntegralSecondKind (null);
+		double ePower_TTheta_ = Math.exp (tTheta);
 
-		try {
-			return new R1NonCentral (
-				new R1NonCentralParameters (
-					cklsParameters.meanReversionLevel() * (1. - ePowerMinusAT),
-					r0 * ePowerMinusAT
-				),
-				gammaEstimator,
-				CumulativeSeriesEstimator.AbramowitzStegun2007 (digammaTermCount),
-				new R2ToR1() {
-					@Override public double evaluate (
-						final double s,
-						final double t)
-						throws Exception
-					{
-						return new LowerEulerIntegral (null, t).evaluate (s);
-					}
-				},
-				ModifiedFirstFrobeniusSeriesEstimator.Standard (gammaEstimator, besselFirstTermCount)
-			);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		return null;
-	}
-
-	/**
-	 * Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
-	 * 
-	 * @return The Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
-	 */
-
-	@Override public R1FokkerPlanckCIR fokkerPlanckGenerator()
-	{
-		try {
-			return new R1FokkerPlanckCIR (cklsParameters());
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-
-		return null;
+		double ePower_TwoTTheta_ = ePower_TTheta_ * ePower_TTheta_;
+		double ePower_TwoTTheta_MinusOne = ePower_TwoTTheta_ - 1.;
+		double[][] aitSahaliaMLEAsymptote = new double[3][3];
+		double sigmaSquared = volatility * volatility;
+		double tSquared = samplingWidth * samplingWidth;
+		aitSahaliaMLEAsymptote[0][0] = ePower_TwoTTheta_MinusOne / tSquared;
+		aitSahaliaMLEAsymptote[0][1] = 0.;
+		aitSahaliaMLEAsymptote[0][2] = sigmaSquared * ePower_TwoTTheta_MinusOne *
+			(ePower_TwoTTheta_MinusOne - 2. * samplingWidth) / tSquared / meanReversionSpeed;
+		aitSahaliaMLEAsymptote[1][0] = 0.;
+		aitSahaliaMLEAsymptote[1][1] = 0.5 * sigmaSquared * (ePower_TTheta_ + 1.) / (ePower_TTheta_ - 1.) /
+			meanReversionSpeed;
+		aitSahaliaMLEAsymptote[1][2] = 0.;
+		aitSahaliaMLEAsymptote[2][0] = aitSahaliaMLEAsymptote[0][2];
+		aitSahaliaMLEAsymptote[2][1] = 0.;
+		aitSahaliaMLEAsymptote[2][2] = sigmaSquared * sigmaSquared * (
+			ePower_TwoTTheta_MinusOne * ePower_TwoTTheta_MinusOne +
+			2. * tSquaredThetaSquared * (ePower_TwoTTheta_ + 1.) +
+			4. * tTheta * ePower_TwoTTheta_MinusOne
+		) / (ePower_TwoTTheta_MinusOne * tSquaredThetaSquared);
+		return aitSahaliaMLEAsymptote;
 	}
 }

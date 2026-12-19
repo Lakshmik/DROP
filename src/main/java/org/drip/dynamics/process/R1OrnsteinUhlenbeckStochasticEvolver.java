@@ -1,14 +1,14 @@
 
-package org.drip.dynamics.meanreverting;
+package org.drip.dynamics.process;
 
 import org.drip.dynamics.ito.R1StochasticDriver;
-import org.drip.dynamics.ito.R1ToR1Drift;
-import org.drip.dynamics.ito.R1ToR1Volatility;
 import org.drip.dynamics.ito.R1WienerDriver;
-import org.drip.dynamics.ito.TimeR1Vertex;
 import org.drip.dynamics.kolmogorov.R1FokkerPlanck;
-import org.drip.dynamics.kolmogorov.R1FokkerPlanckCKLS;
-import org.drip.dynamics.process.R1StochasticEvolver;
+import org.drip.dynamics.kolmogorov.R1FokkerPlanckOrnsteinUhlenbeck;
+import org.drip.dynamics.kolmogorov.SteadyStateDistribution;
+import org.drip.function.definition.R1ToR1;
+import org.drip.measure.statistics.PopulationCentralMeasures;
+import org.drip.numerical.common.NumberUtil;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -94,7 +94,7 @@ import org.drip.dynamics.process.R1StochasticEvolver;
  */
 
 /**
- * <i>R1CKLSStochasticEvolver</i> implements the R<sup>1</sup> Chan-Karolyi-Longstaff-Sanders 1992 Stochastic
+ * <i>R1OrnsteinUhlenbeckStochasticEvolver</i> implements the R<sup>1</sup> Ornstein-Uhlenbeck Stochastic
  * 	Evolver. The References are:
  *  
  * 	<br><br>
@@ -124,49 +124,44 @@ import org.drip.dynamics.process.R1StochasticEvolver;
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li>Construct a Weiner Instance of <i>R1CKLSStochasticEvolver</i> Process</li>
- * 		<li><i>R1CKLSStochasticEvolver</i> Constructor</li>
- * 		<li>Retrieve the CKLS Parameters</li>
- * 		<li>Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver</li>
+ * 		<li>Construct a Weiner Instance of <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Process</li>
+ * 		<li><i>R1OrnsteinUhlenbeckStochasticEvolver</i> Constructor</li>
+ * 		<li>Construct the Fokker-Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver</li>
  *	</ul>
  *
  *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/meanreverting/README.md">Mean Reverting Stochastic Process Dynamics</a></li>
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
  *  </ul>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class R1CKLSStochasticEvolver
-	extends R1StochasticEvolver
+public class R1OrnsteinUhlenbeckStochasticEvolver
+	extends R1VasicekStochasticEvolver
 {
-	private CKLSParameters _cklsParameters = null;
 
 	/**
-	 * Construct a Weiner Instance of <i>R1CKLSStochasticEvolver</i> Process
+	 * Construct a Weiner Instance of <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Process
 	 * 
 	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param meanReversionLevel The Mean Reversion Level
 	 * @param volatility The Volatility
-	 * @param cklsExponent The CKLS Exponent
 	 * @param timeWidth Wiener Time Width
 	 * 
-	 * @return Weiner Instance of <i>R1CKLSStochasticEvolver</i> Process
+	 * @return Weiner Instance of <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Process
 	 */
 
-	public static R1CKLSStochasticEvolver Wiener (
+	public static R1OrnsteinUhlenbeckStochasticEvolver Wiener (
 		final double meanReversionSpeed,
-		final double meanReversionLevel,
 		final double volatility,
-		final double cklsExponent,
 		final double timeWidth)
 	{
 		try {
-			return new R1CKLSStochasticEvolver (
-				new CKLSParameters (meanReversionSpeed, meanReversionLevel, volatility, cklsExponent),
+			return new R1OrnsteinUhlenbeckStochasticEvolver (
+				meanReversionSpeed,
+				volatility,
 				new R1WienerDriver (timeWidth)
 			);
 		} catch (Exception e) {
@@ -177,66 +172,72 @@ public class R1CKLSStochasticEvolver
 	}
 
 	/**
-	 * <i>R1CKLSStochasticEvolver</i> Constructor
+	 * <i>R1OrnsteinUhlenbeckStochasticEvolver</i> Constructor
 	 * 
-	 * @param cklsParameters The CKLS Parameters
+	 * @param meanReversionSpeed The Mean Reversion Speed
+	 * @param volatility The Volatility
 	 * @param r1StochasticDriver The Stochastic Driver
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public R1CKLSStochasticEvolver (
-		final CKLSParameters cklsParameters,
+	public R1OrnsteinUhlenbeckStochasticEvolver (
+		final double meanReversionSpeed,
+		final double volatility,
 		final R1StochasticDriver r1StochasticDriver)
 		throws Exception
 	{
-		super (
-			new R1ToR1Drift() {
-				@Override public double drift (
-					final TimeR1Vertex r1TimeVertex)
-					throws Exception
-				{
-					if (null == r1TimeVertex) {
-						throw new Exception ("R1CKLSStochasticEvolver::drift => Invalid Inputs");
-					}
-
-					return cklsParameters.meanReversionSpeed() * (
-						cklsParameters.meanReversionLevel() - r1TimeVertex.x()
-					);
-				}
-			},
-			new R1ToR1Volatility() {
-				@Override public double volatility (
-					final TimeR1Vertex r1TimeVertex)
-					throws Exception
-				{
-					if (null == r1TimeVertex) {
-						throw new Exception ("R1CKLSStochasticEvolver::volatility => Invalid Inputs");
-					}
-
-					return cklsParameters.volatilityCoefficient() *
-						Math.pow (r1TimeVertex.x(), cklsParameters.volatilityExponent());
-				}
-			},
-			r1StochasticDriver
-		);
-
-		_cklsParameters = cklsParameters;
+		super (meanReversionSpeed, 0., volatility, r1StochasticDriver);
 	}
 
 	/**
-	 * Retrieve the CKLS Parameters
+	 * Generate the Steady State Measures
 	 * 
-	 * @return The CKLS Parameters
+	 * @param x0 Starting Variate
+	 * 
+	 * @return The Steady State Measures
 	 */
 
-	public CKLSParameters cklsParameters()
+	@Override public SteadyStateDistribution steadyStateDistribution (
+		final double x0)
 	{
-		return _cklsParameters;
+		double volatility = cklsParameters().volatilityCoefficient();
+
+		double meanReversionSpeed = cklsParameters().meanReversionSpeed();
+
+		double steadyStateVariance = 0.5 * volatility * volatility / meanReversionSpeed;
+
+		try {
+			return new SteadyStateDistribution (
+				new PopulationCentralMeasures (cklsParameters().meanReversionLevel(), steadyStateVariance),
+				new R1ToR1 (null)
+				{
+					@Override public double evaluate (
+						final double timeGap)
+						throws Exception
+					{
+						if (!NumberUtil.IsValid (timeGap)) {
+							throw new Exception (
+								"R1OrnsteinUhlenbeckStochasticEvolver::steadyStateDistribution::evaluate => Invalid Time Gap"
+							);
+						}
+
+						return steadyStateVariance * Math.exp (
+							-1. * meanReversionSpeed * Math.abs (timeGap)
+						);
+					}
+					
+				}
+			);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
 	}
 
 	/**
-	 * Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
+	 * Construct the Fokker-Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
 	 * 
 	 * @return The Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
 	 */
@@ -244,11 +245,60 @@ public class R1CKLSStochasticEvolver
 	@Override public R1FokkerPlanck fokkerPlanckGenerator()
 	{
 		try {
-			return new R1FokkerPlanckCKLS (_cklsParameters);
+			return new R1FokkerPlanckOrnsteinUhlenbeck (cklsParameters());
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 
 		return null;
+	}
+
+	/**
+	 * Construct the Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
+	 * 
+	 * @param samplingWidth Sampling Interval Width
+	 * 
+	 * @return The Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
+	 */
+
+	@Override public double[][] aitSahaliaMLEAsymptote (
+		final double samplingWidth)
+	{
+		if (!NumberUtil.IsValid (samplingWidth) || 0. >= samplingWidth) {
+			return null;
+		}
+
+		double volatility = cklsParameters().volatilityCoefficient();
+
+		double meanReversionSpeed = cklsParameters().meanReversionSpeed();
+
+		double sigmaSquared = volatility * volatility;
+		double tSquared = samplingWidth * samplingWidth;
+		double tTheta = samplingWidth * meanReversionSpeed;
+		double tSquaredThetaSquared = tTheta * tTheta;
+
+		double ePower_TTheta_ = Math.exp (tTheta);
+
+		double ePower_TwoTTheta_ = ePower_TTheta_ * ePower_TTheta_;
+		double ePower_TwoTTheta_MinusOne = ePower_TwoTTheta_ - 1.;
+		double[][] aitSahaliaMLEAsymptote = new double[3][3];
+		aitSahaliaMLEAsymptote[0][0] = ePower_TwoTTheta_MinusOne / tSquared;
+		aitSahaliaMLEAsymptote[0][1] = 0.;
+		aitSahaliaMLEAsymptote[0][2] = sigmaSquared * (ePower_TwoTTheta_MinusOne - 2. * tTheta) / tSquared /
+			meanReversionSpeed;
+		aitSahaliaMLEAsymptote[1][0] = 0.;
+		aitSahaliaMLEAsymptote[1][1] = 0.5 * sigmaSquared * (ePower_TTheta_ + 1.) / (ePower_TTheta_ - 1.) /
+			meanReversionSpeed;
+		aitSahaliaMLEAsymptote[1][2] = 0.;
+		aitSahaliaMLEAsymptote[2][0] = aitSahaliaMLEAsymptote[0][2];
+		aitSahaliaMLEAsymptote[2][1] = 0.;
+		aitSahaliaMLEAsymptote[2][2] = sigmaSquared * sigmaSquared * (
+			ePower_TwoTTheta_MinusOne * ePower_TwoTTheta_MinusOne +
+				2. * tSquaredThetaSquared * (ePower_TwoTTheta_ + 1.) +
+				4. * tTheta * ePower_TwoTTheta_MinusOne
+		) / (
+			ePower_TwoTTheta_MinusOne * tSquaredThetaSquared
+		);
+		return aitSahaliaMLEAsymptote;
 	}
 }

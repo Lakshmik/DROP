@@ -1,10 +1,8 @@
 
-package org.drip.dynamics.process;
+package org.drip.dynamics.kolmogorov;
 
-import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.dynamics.meanreverting.CKLSParameters;
-import org.drip.numerical.common.NumberUtil;
-import org.drip.specialfunction.definition.ModifiedBesselFirstKindEstimator;
+import org.drip.function.definition.R1ToR1;
+import org.drip.measure.statistics.PopulationCentralMeasures;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -90,165 +88,98 @@ import org.drip.specialfunction.definition.ModifiedBesselFirstKindEstimator;
  */
 
 /**
- * <i>R1ProbabilityDensityFunctionCIR</i> exposes the R<sup>1</sup> Probability Density Function Evaluation
- * 	Equation for an Underlying CIR Process. The References are:
+ * <i>SteadyStateDistribution</i> holds the <i>PopulationCentralMeasures</i> and the Temporal Covariance
+ * 	Distribution Instances. The References are:
  *  
  * 	<br><br>
  *  <ul>
  * 		<li>
- * 			Bogoliubov, N. N., and D. P. Sankevich (1994): N. N. Bogoliubov and Statistical Mechanics
- * 				<i>Russian Mathematical Surveys</i> <b>49 (5)</b> 19-49
+ * 			Doob, J. L., (1942): The Brownian Movement and Stochastic Equations <i>Annals of Mathematics</i>
+ * 				<b>43 (2)</b> 351-369
  * 		</li>
  * 		<li>
- * 			Holubec, V., K. Kroy, and S. Steffenoni (2019): Physically Consistent Numerical Solver for
- * 				Time-dependent Fokker-Planck Equations <i>Physical Review E</i> <b>99 (4)</b> 032117
+ * 			Gardiner, C. W. (1985): <i>Handbook of Stochastic Methods 2<sup>nd</sup> Edition</i>
+ * 				<b>Springer-Verlag</b> Berlin Germany
  * 		</li>
  * 		<li>
- * 			Kadanoff, L. P. (2000): <i>Statistical Physics: Statics, Dynamics, and Re-normalization</i>
- * 				<b>World Scientific</b>
+ * 			Goerlich, R., M. Li, S. Albert, G. Manfredi, P. A. Hervieux, and C. Genet (2021): Noise and
+ * 				Ergodic Properties of Brownian Motion in an Optical Tweezer: Looking at Regime Crossovers in
+ * 				an Ornstein-Uhlenbeck <i>Process Physical Review E</i> <b>103 (3)</b> 032132
  * 		</li>
  * 		<li>
- * 			Ottinger, H. C. (1996): <i>Stochastic Processes in Polymeric Fluids</i> <b>Springer-Verlag</b>
- * 				Berlin-Heidelberg
+ * 			Risken, H. (1989): <i>The Fokker-Planck Equation: Methods of Solution and Applications</i>
+ * 				<b>Springer-Verlag</b> New York NY
  * 		</li>
  * 		<li>
- * 			Wikipedia (2019): Fokker-Planck Equation
- * 				https://en.wikipedia.org/wiki/Fokker%E2%80%93Planck_equation
+ * 			Wikipedia (2026): Ornstein–Uhlenbeck Process
+ * 				https://en.wikipedia.org/wiki/Ornstein%E2%80%93Uhlenbeck_process
  * 		</li>
  *  </ul>
  *
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li><i>R1ProbabilityDensityFunctionCIR</i> Constructor</li>
- * 		<li>Retrieve "q"</li>
- * 		<li>Retrieve the Starting Value for r</li>
- * 		<li>Retrieve the CKLS Parameters</li>
- * 		<li>Retrieve the Modified Bessel Estimator of the First Kind</li>
- * 		<li>Calculates the PDF Density Value</li>
- *	</ul>
+ * 		<li><i>SteadyStateDistribution</i> Constructor</li>
+ * 		<li>Retrieve the Steady State <i>PopulationCentralMeasures</i> Instance</li>
+ * 		<li>Retrieve the Steady State Time Auto-Covariance Function</li>
+ * </ul>
  *
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
  *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
  *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
- *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/kolmogorov/README.md">Fokker Planck Kolmogorov Forward/Backward</a></td></tr>
  *  </table>
  *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class R1ProbabilityDensityFunctionCIR
-	extends R1ProbabilityDensityFunction
+public class SteadyStateDistribution
 {
-	private double _q = Double.NaN;
-	private double _r0 = Double.NaN;
-	private CKLSParameters _cklsParameters = null;
-	private double _twoAOverSigmaSquared = Double.NaN;
-	private ModifiedBesselFirstKindEstimator _modifiedBesselFirstKindEstimator = null;
+	private R1ToR1 _timeAutocovariance = null;
+	private PopulationCentralMeasures _centralMeasures = null;
 
 	/**
-	 * <i>R1ProbabilityDensityFunctionCIR</i> Constructor
+	 * <i>SteadyStateDistribution</i> Constructor
 	 * 
-	 * @param r0 Starting Value for r
-	 * @param cklsParameters The CKLS Parameters
-	 * @param modifiedBesselFirstKindEstimator Modified Bessel Estimator of the First Kind
+	 * @param centralMeasures Steady State <i>PopulationCentralMeasures</i> Instance
+	 * @param timeAutocovariance Steady State Time Auto-Covariance Function
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public R1ProbabilityDensityFunctionCIR (
-		final double r0,
-		final CKLSParameters cklsParameters,
-		final ModifiedBesselFirstKindEstimator modifiedBesselFirstKindEstimator)
+	public SteadyStateDistribution (
+		final PopulationCentralMeasures centralMeasures,
+		final R1ToR1 timeAutocovariance)
 		throws Exception
 	{
-		if (!NumberUtil.IsValid (_r0 = r0) ||
-			null == (_cklsParameters = cklsParameters) ||
-			null == (_modifiedBesselFirstKindEstimator = modifiedBesselFirstKindEstimator))
-		{
-			throw new Exception ("R1ProbabilityDensityFunctionCIR Constructor => Invalid Inputs");
+		if (null == (_centralMeasures = centralMeasures)) {
+			throw new Exception ("SteadyStateDistribution Constructor => Invalid Inputs");
 		}
 
-		double volatilityCoefficient = _cklsParameters.volatilityCoefficient();
-
-		_q = _cklsParameters.meanReversionLevel() * (
-			_twoAOverSigmaSquared =
-				2. * _cklsParameters.meanReversionSpeed() / volatilityCoefficient / volatilityCoefficient
-		) - 1.;
+		_timeAutocovariance = timeAutocovariance;
 	}
 
 	/**
-	 * Retrieve "q"
+	 * Retrieve the Steady State <i>PopulationCentralMeasures</i> Instance
 	 * 
-	 * @return "q"
+	 * @return Steady State <i>PopulationCentralMeasures</i> Instance
 	 */
 
-	public double q()
+	public PopulationCentralMeasures centralMeasures()
 	{
-		return _q;
+		return _centralMeasures;
 	}
 
 	/**
-	 * Retrieve the Starting Value for r
+	 * Retrieve the Steady State Time Auto-Covariance Function
 	 * 
-	 * @return Starting Value for r
+	 * @return Steady State Time Auto-Covariance Function
 	 */
 
-	public double r0()
+	public R1ToR1 _timeAutocovariance()
 	{
-		return _r0;
-	}
-
-	/**
-	 * Retrieve the CKLS Parameters
-	 * 
-	 * @return The CKLS Parameters
-	 */
-
-	public CKLSParameters cklsParameters()
-	{
-		return _cklsParameters;
-	}
-
-	/**
-	 * Retrieve the Modified Bessel Estimator of the First Kind
-	 * 
-	 * @return The Modified Bessel Estimator of the First Kind
-	 */
-
-	public ModifiedBesselFirstKindEstimator modifiedBesselFirstKindEstimator()
-	{
-		return _modifiedBesselFirstKindEstimator;
-	}
-
-	/**
-	 * Calculates the PDF Density Value
-	 * 
-	 * @param timeR1Vertex The R<sup>1</sup> Property Variate/Time Coordinate Vertex
-	 * 
-	 * @return The PDF Density Value
-	 * 
-	 * @throws Exception Thrown if the Inputs are Invalid
-	 */
-
-	@Override public double density (
-		final TimeR1Vertex timeR1Vertex)
-		throws Exception
-	{
-		if (null == timeR1Vertex) {
-			throw new Exception ("R1ProbabilityDensityFunctionCIR::density => Invalid Inputs");
-		}
-
-		double ePowerMinusAT = Math.exp (-1. * _cklsParameters.meanReversionSpeed() * timeR1Vertex.t());
-
-		double c = _twoAOverSigmaSquared / (1. - ePowerMinusAT);
-		double u = c * _r0 * ePowerMinusAT;
-
-		double v = c * timeR1Vertex.x();
-
-		return c * Math.exp (-1. * (u + v)) * Math.pow (u / v, 0.5 * _q) *
-			_modifiedBesselFirstKindEstimator.bigI (_q, 2. * Math.sqrt (u * v));
+		return _timeAutocovariance;
 	}
 }

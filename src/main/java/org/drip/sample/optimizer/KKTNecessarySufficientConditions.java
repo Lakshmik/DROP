@@ -141,7 +141,8 @@ public class KKTNecessarySufficientConditions
 		final double x2)
 		throws Exception
 	{
-		return new RdToR1 (null) {
+		return new RdToR1 (null)
+		{
 			@Override public int dimension()
 			{
 				return 3;
@@ -187,7 +188,8 @@ public class KKTNecessarySufficientConditions
 		final boolean signFlip)
 		throws Exception
 	{
-		return new RdToR1 (null) {
+		return new RdToR1 (null)
+		{
 			@Override public int dimension()
 			{
 				return 3;
@@ -231,7 +233,8 @@ public class KKTNecessarySufficientConditions
 		final boolean signFlip)
 		throws Exception
 	{
-		return new RdToR1 (null) {
+		return new RdToR1 (null)
+		{
 			@Override public int dimension()
 			{
 				return 3;
@@ -355,33 +358,35 @@ public class KKTNecessarySufficientConditions
 
 		System.out.println (
 			"\t|| KKT Multiplier Compatibility             : " +
-			optimizationFramework.isCompatible (karushKuhnTuckerMultipliers) + "   ||"
+				optimizationFramework.isCompatible (karushKuhnTuckerMultipliers) + "   ||"
 		);
 
 		System.out.println (
 			"\t|| Dual Feasibility Check                   : " +
-			karushKuhnTuckerMultipliers.dualFeasibilityCheck() + "   ||"
+				karushKuhnTuckerMultipliers.dualFeasibilityCheck() + "   ||"
 		);
 
 		System.out.println (
 			"\t|| Primal Feasibility Check                 : " +
-			optimizationFramework.primalFeasibilityCheck (variateArray) + "   ||"
+				optimizationFramework.primalFeasibilityCheck (variateArray) + "   ||"
 		);
 
 		System.out.println (
 			"\t|| Complementary Slackness Check            : " +
-			optimizationFramework.complementarySlacknessCheck (karushKuhnTuckerMultipliers, variateArray) +
-				"  ||"
+				optimizationFramework.complementarySlacknessCheck (
+					karushKuhnTuckerMultipliers,
+					variateArray
+				) + "  ||"
 		);
 
 		System.out.println (
 			"\t|| First Order Necessary Condition Check    : " +
-			optimizationFramework.isFONC (karushKuhnTuckerMultipliers, variateArray) + "   ||"
+				optimizationFramework.isFONC (karushKuhnTuckerMultipliers, variateArray) + "   ||"
 		);
 
 		System.out.println (
 			"\t|| Second Order Sufficiency Condition Check : " +
-			optimizationFramework.isSOSC (karushKuhnTuckerMultipliers, variateArray, true) + "   ||"
+					optimizationFramework.isSOSC (karushKuhnTuckerMultipliers, variateArray, true) + "   ||"
 		);
 
 		System.out.println ("\t||---------------------------------------------------||");
@@ -416,7 +421,9 @@ public class KKTNecessarySufficientConditions
 			);
 		}
 
-		System.out.println ("\t||------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t||------------------------------------------------------------------------------------------------------||"
+		);
 
 		System.out.println();
 

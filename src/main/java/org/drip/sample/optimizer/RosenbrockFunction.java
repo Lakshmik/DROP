@@ -134,8 +134,8 @@ public class RosenbrockFunction
 	{
 		System.out.println (
 			"\t|| {" + FormatUtil.FormatDouble (x, 1, xDecimals, 1.) + ", " +
-			FormatUtil.FormatDouble (y, 1, yDecimals, 1.) + "} => " +
-			FormatUtil.FormatDouble (rosenbrock.evaluate (x, y), 4, rosenbrockDecimals, 1.) + "   ||"
+				FormatUtil.FormatDouble (y, 1, yDecimals, 1.) + "} => " +
+				FormatUtil.FormatDouble (rosenbrock.evaluate (x, y), 4, rosenbrockDecimals, 1.) + "   ||"
 		);
 	}
 

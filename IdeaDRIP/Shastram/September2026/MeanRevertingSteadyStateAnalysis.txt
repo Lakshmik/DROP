@@ -1,0 +1,164 @@
+
+ --------------------------
+ #1 - Fokker-Planck Equation [COMPLETED, IDEATED]
+ --------------------------
+ --------------------------
+ 1.1) PDE of time evolution of PDF of an entity under the drag and random forces
+ 1.2) One Dimension: SDE ∆x=μ(x,t)∆t+σ(x,t)∆W_t
+	- ∂p(x,t)/∂t=-∂[μ(x,t)p(x,t)]/∂x+(∂^2 [D(x,t)p(x,t)])/(∂x^2 )
+ 1.3) One Dimension – Link between the Ito SDE and the Fokker-Planck Equation:
+	- Fokker-Planck used with where the initial distribution is known
+	- If final point is fixed, Feynman-Kac formula used to calculate values such as mean first-passage times
+	- Reverse-time Fokker-Planck: Distribution at previous times, starting from the known distribution at later times
+	- Ito SDE using Stratonovich Convention:
+		- ∆X_t=[μ(X_t,t)-1/2  ∂D(X_t,t)/(∂X_t )]∆t+√(2D(X_t,t) )°∆W_t
+ 1.4) Classical Brownian Motion: ∂p(x,t)/∂t=D_0  (∂^2 p(x,t))/(∂x^2 )
+	- Fixed Boundary Conditions for {0≤x≤L}
+	- p(0,t)=p(L,t)=0
+	- p(x,t)=p_0 (x)
+	- Uncertainty Relation for the Phase Volume => ∆x∆v≥D_0
+		- D_0 is a minimal value of a corresponding diffusion spectrum D_j
+ 1.5) Higher Dimensions:
+	- Multi-dimensional Ito Fokker-Planck:
+		- ∂p(x,t)/∂t=-∑_(i=1)^N▒∂[μ_i (x,t)p(x,t)]/(∂x_i )+∑_(i=1)^N▒∑_(j=1)^N▒(∂^2 [D(x,t)p(x,t)])/(∂x_i ∂x_j )
+		- μ=(μ_1,⋯,μ_N )
+		- D=1/2 σσ^T => D_ij (x,t)=1/2 ∑_(k=1)^M▒〖σ_ik (x,t) σ_jk (x,t) 〗
+	- Multi-dimensional Stratonovich Fokker Planck:
+		- ∂p(x,t)/∂t=-∑_(i=1)^N▒∂[μ_i (x,t)p(x,t)]/(∂x_i )+∑_(k=1)^M▒∑_(i=1)^N▒〖∂/(∂x_i ) {σ_ik (x,t) ∑_(j=1)^N▒∂[σ_jk (x,t)p(x,t)]/(∂x_j )} 〗
+ 1.6) Generalization: ∂_t p=A^* p
+	- Linear operator A^* is the Hermitian adjoint to the infinitesimal generator for the Markov process
+ 1.7) Examples – Wiener: ∆X_t=∆W_t
+	- ∂p(x,t)/∂t=1/2  (∂^2 p(x,t))/(∂x^2 )
+	- Closed Form for Initial Delta Distribution
+		- p(x,0)=δ_0 (x)
+		- p(x,t)=1/√2πt e^(-x^2/2t)
+ 1.8) Examples – Boltzmann Distribution at the Thermodynamic Equilibrium
+	- The Overdamped Langevin Stochastic Evolution Equation
+		- ∆x_t=-1/(k_B T) (∇_x U)∆t+∆W_t
+		- Fokker Planck: ∂_t p=1/2 ∇.(p/(k_B T) ∇U+∇p)
+	- Equilibrium Distribution for Langevin Evolver - p(x)=e^(-U(x)/(k_B T))
+		- U(x) grows sufficiently rapidly:
+			- The potential well is deep enough to confine the particle
+			- The Boltzmann distribution is the unique equilibrium
+ 1.9) Example – Ornstein-Uhlenbeck Process - ∆X_t=-aX_t ∆t+σ∆W_t; a>0
+	- Fokker-Planck => ∂p(x,t)/∂t=a ∂[xp(x,t)]/∂x+σ^2/2  (∂^2 p(x,t))/(∂x^2 )
+	- Stationary Solution => ∂p(x,t)/∂t=0 => p_SS (x)=√(a/(πσ^2 )) e^(-(ax^2)/σ^2 )
+ 1.10) Example – Plasma Physics
+	- Distribution Function for Particle Species p_s (x,v,t)
+	- Plasma Physics Boltzmann Distribution Evolver:
+		- (∂p_s)/∂t+v.∇p_s+(Z_s e)/m_S  (E+v×B).∇_v p_s=∂(p_s 〈∇v_i 〉)/(∂v_i )+(∂^2 (p_s 〈∇v_i ∇v_j 〉))/(∂v_i ∂v_j )
+	- Velocity Change First/Second Moments
+		- 〈∇v_i 〉 and 〈∇v_i ∇v_j 〉 => average change in the velocity of a particle of type s due to collisions with others in unit time
+ 1.11) Smoluchowski Diffusion Equation
+	- Overdamped Brownian under External Force: mr ̈=-γr ̇+F(r)+σξ(t)
+	- Overdamped Brownian – Steady-State Dynamics: γΔr=F(r)Δt+σΔW_t
+	- Overdamped Brownian Fokker Planck Equation: ∂P(r,t|r_0,t_0 )/∂t=∇.{D[∇-βF(r)]P(r,t|r_0,t_0 )}
+	- Explicit Dependence on Temperature/Spatial Diffusion: β=1/(k_B T)
+ 1.12) Computational Considerations – 1D Linear Potential Example; Theory
+	- Linear Potential Based on Position: U(x)=cx
+		- ∂p(x,t|x_0,t_0 )/∂t=∂/∂x [(D ∂/∂x+c/(k_B T))p(x,t|x_0,t_0 )]
+	- Boundary Conditions of the PDF: x→±∞
+		= ∂p(x,t|x_0,t_0 )/∂x=δ(x-x_0 )
+	- Transformation Variables: τ=Dt and b=c/(k_B T)
+		- y=x+τb
+	- Transformed Smoluchowski Equation: p(x,t|x_0,t_0 )=q(y,τ|y_0,τ_0 )
+		- ∂q(y,τ|y_0,τ_0 )/∂τ=(∂^2 q(y,τ|y_0,τ_0 ))/(∂y^2 )
+		- q(y,τ|y_0,τ_0 )=1/√(4π(τ-τ_0 ) ) e^(-(y-y_0 )^2/4(τ-τ_0 ) )
+	- Transformation Back to Original Coordinates:
+		- p(x,t|x_0,t_0 )=1/√(4π(τ-τ_0 ) ) e^(-(x-x_0+Dc/(k_B T) [t-t_0 ])^2/4D(t-t_0 ) )
+ 1.13) Fokker-Planck Equation and Path Integral
+	- Deriving the Path Integral:
+		- ∂p(x^',t)/∂t
+			=-∂[D_1 (x^',t)p(x^',t)]/(∂x^' )+(∂^2 [D_2 (x^',t)p(x^',t)])/(∂〖x^'〗^2 )
+			=∫_(-∞)^(+∞)▒{[D_1 (x,t)  ∂/∂x+D_2 (x,t)  ∂^2/(∂x^2 )]δ(x^'-x)}p(x,t)dx+O(ε^2 )
+	- Expression for p(x^',t+ε):
+		- p(x^',t+ε)=∫_(-∞)^(+∞)▒{[1+ε(D_1 (x,t)  ∂/∂x+D_2 (x,t)  ∂^2/(∂x^2 )) ̅ ]δ(x^'-x)}p(x,t)dx+O(ε^2 )
+	- Use of the Fourier Integral:
+		- δ(x^'-x)=∫_(-i∞)^(+i∞)▒〖e^(x ̃(x-x^' ) )  (dx ̃)/2πi〗
+		- p(x^',t+ε)
+			=∫_(-∞)^(+∞)▒{∫_(-i∞)^(+i∞)▒[1+ε(D_1 (x,t)  ∂/∂x+D_2 (x,t)  ∂^2/(∂x^2 )) ̅ ]  e^(x ̃(x-x^' ) )  (dx ̃)/2πi}p(x,t)dx+O(ε^2 )
+			=∫_(-∞)^(+∞)▒〖∫_(-i∞)^(+i∞)▒{e^ε[-x ̃ (x^'-x)/ε+x ̃D_1 (x,t)+x ̃^2 D_2 (x,t)]   (dx ̃)/2πi}  p(x,t)dx〗+O(ε^2 )
+	- Path Integral Action:
+		- Iterating (t^'-t)/ε times and performing the limit ε→0
+			- Action S=∫▒[x ̃D_1 (x,t)+x ̃^2 D_2 (x,t)-x ̃ ∂x/∂t]dt
+ --------------------------
+ [#1] Generic Equation for 1D Mean-reverting Fokker-Planck Steady State
+ [#2] Central/Non-central Mean-reverting Moments
+ [#3] Generic Multi-dimensional Fokker-Planck Steady State for Mean-reverting
+ --------------------------
+
+ --------------------------
+ #2 - Chan-Karolyi-Longstaff-Sanders Process [COMPLETED, IDEATED]
+ --------------------------
+ --------------------------
+ 2.1) Definition: X(t)=[α+βX(t)]∆t+σX^γ (t)∆W(t)
+	- Alternate Definition: X(t)=-k[X(t)-a]∆t+σX^γ (t)∆W(t)
+ 2.2) Special Cases:
+	- Merton: β=0; γ=0
+	- Vasicek: γ=0
+	- CIR or Square Root Process: γ=1/2
+	- Dothan: α=0; β=0; γ=1
+	- GBM or Black-Scholes-Merton Model: α=0; γ=1
+	- Brennan and Schwartz: γ=1
+	- CIR VR: α=0; β=0; γ=3/2
+	- CEV: α=0
+ --------------------------
+ [#1] 1D Steady State Fokker Planck CKLS
+ [#2] Central/Non-central Mean-reverting Moments CKLS
+ [#3] Steady-state Central Moments for Multi-dimensional CKLS/OU
+ --------------------------
+
+ --------------------------
+ #3 - Ornstein-Uhlenbeck Process [COMPLETED, IDEATED]
+ --------------------------
+ --------------------------
+ 3.1) Introduction
+	- Stationary Gauss-Markov process, i.e., a Gaussian process, a Markov process, and is temporally homogenous
+	- Only non-trivial process that satisfies all three, and allows for a linear transformation of the space and the time variables
+ 3.2) Definition
+	- ∆x(t)=-θx(t)∆t+σ∆W(t)
+	- ∆x(t)=-θ[x(t)-μ]∆t+σ∆W(t)
+	- Langevin Form: dx(t)/dt=-θx(t)+ση(t) => η(t), white noise, stands for dW(t)/dt
+ 3.3) Fokker-Planck Representation:
+	- dP(x,t)/dt=-θ d[x(t)-μ]P(x,t)/dx+D (d^2 P(x,t))/(dt^2 ) => D=σ^2/2
+	- P(x,t | x_0,t_0 ) is a Gaussian with mean x_0 e^(-θ(t-t_0 ) )+μ[1-e^(-θ(t-t_0 ) ) ] and variance D/θ [1-e^(-2θ(t-t_0 ) ) ] 
+	- P(x,t | x_0,t_0 )=√(θ/2πD[1-e^(-2θ(t-t_0 ) ) ] ) e^(-θ/2D  {x-x_0 e^(-θ(t-t_0 ) )-μ[1-e^(-θ(t-t_0 ) ) ]}^2/(1-e^(-2θ(t-t_0 ) ) ))
+ 3.4) Mathematical Properties:
+	- E[x(t) | x_0 ]=x_0 e^(-θ(t-t_0 ) )+μ[1-e^(-θ(t-t_0 ) ) ]
+	- V[x_s,x_t ]=σ^2/2θ [e^(-θ|t-s| )-e^(-θ|t+s| ) ]
+	- Stationary/Unconditioned Mean/Variance: E[x(t)  | x_0 ]=μ  V[x_s,x_t ]=σ^2/2θ e^(-θ|t-s| )
+	- Example of a Gaussian process with bounded variance and admits a stationary probability distribution
+ 3.5) Formal Solution using Variation of Parameters:
+	- f(x(t),t)=x(t) e^θt
+		- ∆f(x(t),t)=θx(t) e^θt ∆t+e^θt ∆x(t)=e^θt θμ∆t+σe^θt ∆W(t)
+	- Integrating from 0 to t
+		- x(t) e^θt=x_0+∫_0^t▒〖e^θs θμds〗+∫_0^t▒〖σe^θs dW(s) 〗
+			- x(t)=x_0 e^(-θt)+μ(1-e^(-θt) )+σ∫_0^t▒〖e^(-θ(t-s) ) dW(s) 〗
+	- First Moment: E[x(t)]=x_0 e^(-θt)+μ(1-e^(-θt) )
+	- Estimation of the Covariance Function:
+		- V[x(s),x(t)]=E[{x(s)-E[x(s)]}{x(t)-E[x(t)]}]
+			=E[∫_0^s▒〖σe^θ(u-s)  dW(u) 〗 ∫_0^t▒〖σe^θ(v-t)  dW(v) 〗]
+			=σ^2/2θ e^(-θ(s+t) ) E[∫_0^s▒〖e^θu dW(u) 〗 ∫_0^t▒〖e^θv dW(v) 〗]
+			=σ^2/2θ [e^(-θ|s-t| )-e^(-θ|s+t| ) ]
+ 3.6) Numerical Simulation:
+	- MLE Parameter Estimation:
+		- √n {(■(θ ̂_n@μ ̂_n@σ ̂_n^2 ))-(■(θ@μ@σ^2 ))} □(→┴d ) N{(■(0@0@0)),(■((e^2tθ-1)/t^2 &0&(σ^2 (e^2tθ-1-2tθ))/(t^2 θ)@0&(σ^2 (e^tθ+1))/2(e^tθ-1)θ&0@(σ^2 (e^2tθ-1-2tθ))/(t^2 θ)&0&(σ^4 [(e^2tθ-1)^2+2t^2 θ^2 (e^2tθ+1)+4θt(e^2tθ-1)])/(t^2 (e^2tθ-1) θ^2 )))}
+	- Time-step Evolution: Correlation time τ=1/Θ => x(t+Δt)=x(t)-Θx(t)Δt+(∑▒ν_i )/√2ΘΔt
+ 3.7) Applications in Physics – Noisy Relaxation
+	- Spring constant k; Friction coefficient γ; Spring rest length x_0
+		- θ=k/γ; μ=x_0; σ=√2D=√((2k_B T)/γ)
+	- Temperature Dependence in Diffusive Auto-correlation: γx ̇=-k(x-x_0 )+ξ(t)
+		- ξ(t) denotes Gaussian white noise with E[ξ(t)ξ(t^' )]=2Dδ(t-t^' )
+		- Auto-correlation is E[{x(t)-x_0 }{x(t^' )-x_0 }]=(k_B T)/γ e^(-kT/γ |t-t^' | )
+			- Variance (k_B T)/γ and relaxation time γ/k
+	- Ensemble Average Energy at Equilibrium: E[E]=kE[(x-x_0 )^2 ]/2=(k_B T)/2
+ 3.8) Higher Dimensions => ∆x(t)=-βx(t)∆t+σ∆W(t) => x=e^(-βt) x_0+e^∫_0^t▒〖-β(t-t^' )σ∆W(t^' ) 〗 => E[x(t)]=e^(-βt) E[x_0 ]
+	- Uses matrix exponentials
+	- N-dimensional Fokker-Planck Equation: ∂P(x,t)/∂t=∑_(i,j)▒〖β_(i,j)  ∂[x_j P(x,t)]/(∂x_i )〗+∑_(i,j)▒〖D_(i,j)  (∂^2 P(x,t))/(∂x_i ∂x_j )〗
+		- D=(σσ^T)/2
+	- P_SteadyState (x)=(1/2π)^(N/2) √(Det (ω)) e^(-1/2 x^T ωx) => βω+ωβ^T=2D
+ --------------------------
+ [#1] Steady-state/Power Law Recovery for OU
+ [#2] Steady-state/Power Law Recovery for CIR
+ [#3] Fit to a Market Sample
+ --------------------------

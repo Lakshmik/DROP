@@ -4,8 +4,6 @@ package org.drip.dynamics.kolmogorov;
 import org.drip.dynamics.ito.R1ToR1Drift;
 import org.drip.dynamics.ito.R1ToR1Volatility;
 import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
-import org.drip.numerical.common.NumberUtil;
 
 /*
  * -*- mode: java; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 4 -*-
@@ -150,7 +148,8 @@ public class R1FokkerPlanckBrownian
 		throws Exception
 	{
 		super (
-			new R1ToR1Drift() {
+			new R1ToR1Drift()
+			{
 				@Override public double drift (
 					final TimeR1Vertex r1TimeVertex)
 					throws Exception
@@ -158,7 +157,8 @@ public class R1FokkerPlanckBrownian
 					return 0.;
 				}
 			},
-			new R1ToR1Volatility() {
+			new R1ToR1Volatility()
+			{
 				@Override public double volatility (
 					final TimeR1Vertex r1TimeVertex)
 					throws Exception
@@ -172,27 +172,29 @@ public class R1FokkerPlanckBrownian
 	/**
 	 * Compute the Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 * 
-	 * @param x0 The X Anchor for the Delta Function
+	 * @param anchorR1TimeVertex The Anchor Time Vertex
 	 * 
 	 * @return The Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 */
 
 	@Override public R1ProbabilityDensityFunction deltaStartTemporalPDF (
-		final double x0)
+		final TimeR1Vertex anchorR1TimeVertex)
 	{
-		return NumberUtil.IsValid (x0) ? new R1ProbabilityDensityFunction()
+		return null != anchorR1TimeVertex ? new R1ProbabilityDensityFunction()
 		{
 			@Override public double density (
 				final TimeR1Vertex r1TimeVertex)
 				throws Exception
 			{
 				if (null == r1TimeVertex) {
-					throw new Exception ("R1FokkerPlanckBrownian::deltaStartTemporalPDF::density");
+					throw new Exception (
+						"R1FokkerPlanckBrownian::deltaStartTemporalPDF::density => Invalid Inputs"
+					);
 				}
 
 				double t = r1TimeVertex.t();
 
-				double xGap = r1TimeVertex.x() - x0;
+				double xGap = r1TimeVertex.x() - anchorR1TimeVertex.x();
 
 				return Math.exp (-0.5 * xGap * xGap / t) / Math.sqrt (2. * Math.PI * t);
 			}

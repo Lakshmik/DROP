@@ -1,8 +1,14 @@
 
-package org.drip.dynamics.meanreverting;
+package org.drip.dynamics.process;
 
 import org.drip.dynamics.ito.R1StochasticDriver;
+import org.drip.dynamics.ito.R1ToR1Drift;
+import org.drip.dynamics.ito.R1ToR1Volatility;
 import org.drip.dynamics.ito.R1WienerDriver;
+import org.drip.dynamics.ito.TimeR1Vertex;
+import org.drip.dynamics.kolmogorov.R1FokkerPlanck;
+import org.drip.dynamics.kolmogorov.R1FokkerPlanckBrownian;
+import org.drip.dynamics.kolmogorov.SteadyStateDistribution;
 import org.drip.measure.statistics.PopulationCentralMeasures;
 import org.drip.numerical.common.NumberUtil;
 
@@ -90,8 +96,8 @@ import org.drip.numerical.common.NumberUtil;
  */
 
 /**
- * <i>R1VasicekStochasticEvolver</i> implements the R<sup>1</sup> Vasicek Stochastic Evolver. The References
- * 	are:
+ * <i>R1BrownianStochasticEvolver</i> implements the R<sup>1</sup> Brownian Stochastic Evolver. The
+ * 	References are:
  *  
  * 	<br><br>
  *  <ul>
@@ -120,53 +126,42 @@ import org.drip.numerical.common.NumberUtil;
  * 	It provides the following Functions:
  *
  *  <ul>
- * 		<li>Construct a Weiner Instance of <i>R1VasicekStochasticEvolver</i> Process</li>
- * 		<li><i>R1VasicekStochasticEvolver</i> Constructor</li>
+ * 		<li>Construct a Weiner Instance of <i>R1BrownianStochasticEvolver</i> Process</li>
+ * 		<li><i>R1BrownianStochasticEvolver</i> Constructor</li>
  * 		<li>Compute the Expected Value of x at a time t from a Starting Value x0</li>
  * 		<li>Compute the Time Co-variance of x across Time Values t and s</li>
  * 		<li>Estimate the Temporal Central Measures for the Underlier given the Delta 0 Starting PDF</li>
- * 		<li>Generate the Steady State Population Central Measures</li>
- * 		<li>Construct the Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error</li>
+ * 		<li>Generate the Steady State Measures</li>
+ * 		<li>Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver</li>
  *	</ul>
  *
  *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/dynamics/meanreverting/README.md">Mean Reverting Stochastic Process Dynamics</a></li>
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/README.md">HJM, Hull White, LMM, and SABR Dynamic Evolution Models</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/dynamics/process/README.md">Ito-Dynamics Based Stochastic Process</a></td></tr>
  *  </ul>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class R1VasicekStochasticEvolver
-	extends R1CKLSStochasticEvolver
+public class R1BrownianStochasticEvolver
+	extends R1StochasticEvolver
 {
 
 	/**
-	 * Construct a Weiner Instance of <i>R1VasicekStochasticEvolver</i> Process
+	 * Construct a Weiner Instance of <i>R1BrownianStochasticEvolver</i> Process
 	 * 
-	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param meanReversionLevel The Mean Reversion Level
-	 * @param volatility The Volatility
 	 * @param timeWidth Wiener Time Width
 	 * 
-	 * @return Weiner Instance of <i>R1VasicekStochasticEvolver</i> Process
+	 * @return Weiner Instance of <i>R1BrownianStochasticEvolver</i> Process
 	 */
 
-	public static R1VasicekStochasticEvolver Wiener (
-		final double meanReversionSpeed,
-		final double meanReversionLevel,
-		final double volatility,
+	public static R1BrownianStochasticEvolver Wiener (
 		final double timeWidth)
 	{
 		try {
-			return new R1VasicekStochasticEvolver (
-				meanReversionSpeed,
-				meanReversionLevel,
-				volatility,
-				new R1WienerDriver (timeWidth)
-			);
+			return new R1BrownianStochasticEvolver (new R1WienerDriver (timeWidth));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -175,25 +170,42 @@ public class R1VasicekStochasticEvolver
 	}
 
 	/**
-	 * <i>R1VasicekStochasticEvolver</i> Constructor
+	 * <i>R1BrownianStochasticEvolver</i> Constructor
 	 * 
-	 * @param meanReversionSpeed The Mean Reversion Speed
-	 * @param meanReversionLevel The Mean Reversion Level
-	 * @param volatility The Volatility
 	 * @param r1StochasticDriver The Stochastic Driver
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
 
-	public R1VasicekStochasticEvolver (
-		final double meanReversionSpeed,
-		final double meanReversionLevel,
-		final double volatility,
+	public R1BrownianStochasticEvolver (
 		final R1StochasticDriver r1StochasticDriver)
 		throws Exception
 	{
 		super (
-			CKLSParameters.Vasicek (meanReversionSpeed, meanReversionLevel, volatility),
+			new R1ToR1Drift() {
+				@Override public double drift (
+					final TimeR1Vertex timeR1Vertex)
+					throws Exception
+				{
+					if (null == timeR1Vertex) {
+						throw new Exception ("R1BrownianStochasticEvolver::drift => Invalid Inputs");
+					}
+
+					return 0.;
+				}
+			},
+			new R1ToR1Volatility() {
+				@Override public double volatility (
+					final TimeR1Vertex timeR1Vertex)
+					throws Exception
+				{
+					if (null == timeR1Vertex) {
+						throw new Exception ("R1BrownianStochasticEvolver::volatility => Invalid Inputs");
+					}
+
+					return 1.;
+				}
+			},
 			r1StochasticDriver
 		);
 	}
@@ -215,12 +227,10 @@ public class R1VasicekStochasticEvolver
 		throws Exception
 	{
 		if (!NumberUtil.IsValid (x0) || !NumberUtil.IsValid (t) || 0. > t) {
-			throw new Exception ("R1VasicekStochasticEvolver::mean => Invalid Inputs");
+			throw new Exception ("R1BrownianStochasticEvolver::mean => Invalid Inputs");
 		}
 
-		double timeDecayFactor = Math.exp (-1. * cklsParameters().meanReversionSpeed() * t);
-
-		return x0 * timeDecayFactor + cklsParameters().meanReversionLevel() * (1. - timeDecayFactor);
+		return x0;
 	}
 
 	/**
@@ -242,19 +252,10 @@ public class R1VasicekStochasticEvolver
 		throws Exception
 	{
 		if (!NumberUtil.IsValid (s) || 0. > s || !NumberUtil.IsValid (t) || 0. > t) {
-			throw new Exception ("R1VasicekStochasticEvolver::timeCovariance => Invalid Inputs");
+			throw new Exception ("R1BrownianStochasticEvolver::timeCovariance => Invalid Inputs");
 		}
 
-		double volatility = cklsParameters().volatilityCoefficient();
-
-		double meanReversionSpeed = cklsParameters().meanReversionSpeed();
-
-		return 0.5 * volatility * volatility / meanReversionSpeed * (
-			(
-				Math.exp (-1. * meanReversionSpeed * Math.abs (s - t)) -
-					Math.exp (-1. * meanReversionSpeed * (s + t))
-			)
-		);
+		return s > t ? s - t : t - s;
 	}
 
 	/**
@@ -271,7 +272,7 @@ public class R1VasicekStochasticEvolver
 		final double t)
 	{
 		try {
-			return new PopulationCentralMeasures (mean (x0, t), timeCovariance (x0, t, t));
+			return new PopulationCentralMeasures (x0, t);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -280,22 +281,20 @@ public class R1VasicekStochasticEvolver
 	}
 
 	/**
-	 * Generate the Steady State Population Central Measures
+	 * Generate the Steady State Measures
 	 * 
 	 * @param x0 Starting Variate
 	 * 
-	 * @return The Steady State Population Central Measures
+	 * @return The Steady State Measures
 	 */
 
-	@Override public PopulationCentralMeasures steadyStatePopulationCentralMeasures (
+	@Override public SteadyStateDistribution steadyStateDistribution (
 		final double x0)
 	{
-		double volatility = cklsParameters().volatilityCoefficient();
-
 		try {
-			return new PopulationCentralMeasures (
-				cklsParameters().meanReversionLevel(),
-				0.5 * volatility * volatility / cklsParameters().meanReversionSpeed()
+			return new SteadyStateDistribution (
+				new PopulationCentralMeasures (x0, Double.POSITIVE_INFINITY),
+				null
 			);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -305,49 +304,20 @@ public class R1VasicekStochasticEvolver
 	}
 
 	/**
-	 * Construct the Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
+	 * Construct the Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
 	 * 
-	 * @param intervalWidth Sampling Interval Width
-	 * 
-	 * @return The Ait-Sahalia Maximum Likelihood Estimation Sampling Interval Discreteness Error
+	 * @return The Fokker Planck PDF Generator corresponding to R<sup>1</sup> Stochastic Evolver
 	 */
 
-	public double[][] aitSahaliaMLEAsymptote (
-		final double intervalWidth)
+	@Override public R1FokkerPlanck fokkerPlanckGenerator()
 	{
-		if (!NumberUtil.IsValid (intervalWidth) || 0. >= intervalWidth) {
-			return null;
+		try
+		{
+			return new R1FokkerPlanckBrownian();
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
 
-		double volatility = cklsParameters().volatilityCoefficient();
-
-		double meanReversionSpeed = cklsParameters().meanReversionSpeed();
-
-		double tTheta = intervalWidth * meanReversionSpeed;
-		double tSquaredThetaSquared = tTheta * tTheta;
-
-		double ePower_TTheta_ = Math.exp (tTheta);
-
-		double ePower_TwoTTheta_ = ePower_TTheta_ * ePower_TTheta_;
-		double ePower_TwoTTheta_MinusOne = ePower_TwoTTheta_ - 1.;
-		double sigmaSquared = volatility * volatility;
-		double[][] aitSahaliaMLEAsymptote = new double[3][3];
-		double tSquared = intervalWidth * intervalWidth;
-		aitSahaliaMLEAsymptote[0][0] = ePower_TwoTTheta_MinusOne / tSquared;
-		aitSahaliaMLEAsymptote[0][1] = 0.;
-		aitSahaliaMLEAsymptote[0][2] = sigmaSquared * ePower_TwoTTheta_MinusOne *
-			(ePower_TwoTTheta_MinusOne - 2. * intervalWidth) / tSquared / meanReversionSpeed;
-		aitSahaliaMLEAsymptote[1][0] = 0.;
-		aitSahaliaMLEAsymptote[1][1] = 0.5 * sigmaSquared * (ePower_TTheta_ + 1.) / (ePower_TTheta_ - 1.) /
-			meanReversionSpeed;
-		aitSahaliaMLEAsymptote[1][2] = 0.;
-		aitSahaliaMLEAsymptote[2][0] = aitSahaliaMLEAsymptote[0][2];
-		aitSahaliaMLEAsymptote[2][1] = 0.;
-		aitSahaliaMLEAsymptote[2][2] = sigmaSquared * sigmaSquared * (
-			ePower_TwoTTheta_MinusOne * ePower_TwoTTheta_MinusOne +
-			2. * tSquaredThetaSquared * (ePower_TwoTTheta_ + 1.) +
-			4. * tTheta * ePower_TwoTTheta_MinusOne
-		) / (ePower_TwoTTheta_MinusOne * tSquaredThetaSquared);
-		return aitSahaliaMLEAsymptote;
+		return null;
 	}
 }

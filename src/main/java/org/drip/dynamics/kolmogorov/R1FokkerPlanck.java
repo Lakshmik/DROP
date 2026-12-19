@@ -4,7 +4,6 @@ package org.drip.dynamics.kolmogorov;
 import org.drip.dynamics.ito.R1ToR1Drift;
 import org.drip.dynamics.ito.R1ToR1Volatility;
 import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
 import org.drip.function.definition.R1ToR1;
 
 /*
@@ -207,31 +206,41 @@ public class R1FokkerPlanck
 			throw new Exception ("R1FokkerPlanck::pdfDot => Invalid Inputs");
 		}
 
+		final double x = timeR1Vertex.x();
+
 		final double time = timeR1Vertex.t();
 
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
-				final double x)
+				final double xPrime)
 				throws Exception
 			{
-				TimeR1Vertex localTimeR1Vertex = new TimeR1Vertex (time, x);
-
-				return _driftFunction.drift (localTimeR1Vertex) *
-					probabilityDensityFunction.density (localTimeR1Vertex);
-			}
-		}.derivative (timeR1Vertex.x(), 1) +  new R1ToR1 (null) {
-			@Override public double evaluate (
-				final double x)
-				throws Exception
-			{
-				TimeR1Vertex localTimeR1Vertex = new TimeR1Vertex (time, x);
+				TimeR1Vertex localTimeR1Vertex = new TimeR1Vertex (time, xPrime);
 
 				double volatility = _volatilityFunction.volatility (localTimeR1Vertex);
 
 				return 0.5 * volatility * volatility *
 					probabilityDensityFunction.density (localTimeR1Vertex);
 			}
-		}.derivative (timeR1Vertex.x(), 2);
+		}.derivative (
+			x,
+			2
+		) - new R1ToR1 (null)
+		{
+			@Override public double evaluate (
+				final double xPrime)
+				throws Exception
+			{
+				TimeR1Vertex localTimeR1Vertex = new TimeR1Vertex (time, xPrime);
+
+				return _driftFunction.drift (localTimeR1Vertex) *
+					probabilityDensityFunction.density (localTimeR1Vertex);
+			}
+		}.derivative (
+			x,
+			1
+		);
 	}
 
 	/**
@@ -262,13 +271,13 @@ public class R1FokkerPlanck
 	/**
 	 * Compute the Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 * 
-	 * @param x0 The X Anchor for the Delta Function
+	 * @param anchorR1TimeVertex The Anchor Time Vertex
 	 * 
 	 * @return The Temporal Probability Distribution Function given the Delta 0 Starting PDF
 	 */
 
 	public R1ProbabilityDensityFunction deltaStartTemporalPDF (
-		final double x0)
+		final TimeR1Vertex anchorR1TimeVertex)
 	{
 		return null;
 	}

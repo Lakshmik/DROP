@@ -3,7 +3,7 @@ package org.drip.sample.kolmogorov;
 
 import org.drip.dynamics.ito.TimeR1Vertex;
 import org.drip.dynamics.kolmogorov.R1FokkerPlanckBrownian;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
+import org.drip.dynamics.kolmogorov.R1ProbabilityDensityFunction;
 import org.drip.service.common.FormatUtil;
 import org.drip.service.env.EnvManager;
 
@@ -144,9 +144,7 @@ public class BrownianTemporalPDF
 		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			""
-		);
+		EnvManager.InitEnv ("");
 
 		double[] timeArray =
 		{
@@ -186,7 +184,7 @@ public class BrownianTemporalPDF
 		};
 
 		R1ProbabilityDensityFunction r1ProbabilityDensityFunction =
-			new R1FokkerPlanckBrownian().deltaStartTemporalPDF (0.);
+			new R1FokkerPlanckBrownian().deltaStartTemporalPDF (new TimeR1Vertex (0., 0.));
 
 		System.out.println (
 			"\t|-------------------------------------------------------------------------------------------------------------------------------------------||"

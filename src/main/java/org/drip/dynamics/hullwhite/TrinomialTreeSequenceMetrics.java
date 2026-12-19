@@ -271,7 +271,7 @@ public class TrinomialTreeSequenceMetrics
 		if (null == sourceTrinomialTreeNodeMetrics ||
 			null == targetTrinomialTreeNodeMetrics ||
 			!NumberUtil.IsValid (transitionProbability) ||
-				0. >= transitionProbability || 1. < transitionProbability)
+				0. > transitionProbability || 1. < transitionProbability)
 		{
 			return false;
 		}

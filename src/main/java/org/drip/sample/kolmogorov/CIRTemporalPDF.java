@@ -2,8 +2,8 @@
 package org.drip.sample.kolmogorov;
 
 import org.drip.dynamics.ito.TimeR1Vertex;
-import org.drip.dynamics.meanreverting.R1CIRStochasticEvolver;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
+import org.drip.dynamics.kolmogorov.R1ProbabilityDensityFunction;
+import org.drip.dynamics.process.R1CIRStochasticEvolver;
 import org.drip.service.common.FormatUtil;
 import org.drip.service.env.EnvManager;
 
@@ -186,9 +186,9 @@ public class CIRTemporalPDF
 		};
 		double[] meanReversionLevelArray =
 		{
-			 2.0,
-			 3.0,
-			 4.0,
+			 2.,
+			 3.,
+			 4.,
 		};
 		double[] meanReversionSpeedArray =
 		{
@@ -258,7 +258,7 @@ public class CIRTemporalPDF
 							volatility,
 							0.01
 						).fokkerPlanckGenerator().deltaStartTemporalPDF (
-							r0
+							new TimeR1Vertex (0., r0)
 						);
 
 					for (double t : timeArray) {

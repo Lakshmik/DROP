@@ -105,16 +105,16 @@ import org.drip.state.identifier.FundingLabel;
  *	<br><br>
  *  <ul>
  *  	<li>
+ * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
+ * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
+ *  	</li>
+ *  	<li>
  *  		Goldys, B., M. Musiela, and D. Sondermann (1994): <i>Log-normality of Rates and Term Structure
  *  			Models</i> <b>The University of New South Wales</b>
  *  	</li>
  *  	<li>
  *  		Musiela, M. (1994): <i>Nominal Annual Rates and Log-normal Volatility Structure</i> <b>The
  *  			University of New South Wales</b>
- *  	</li>
- *  	<li>
- * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
- * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
  *  	</li>
  *  </ul>
  *
@@ -154,14 +154,18 @@ public class LognormalLIBORPointEvolver
 		final int viewDate)
 		throws Exception
 	{
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double date)
 				throws Exception
 			{
 				return _forwardCurve.forward ((int) date);
 			}
-		}.derivative (viewDate, 1);
+		}.derivative (
+			viewDate,
+			1
+		);
 	}
 
 	private double continuousForwardRateIncrement (
@@ -172,7 +176,8 @@ public class LognormalLIBORPointEvolver
 	{
 		final double spotTimeIncrementSQRT = Math.sqrt (annualizedIncrement);
 
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double date)
 				throws Exception
@@ -200,7 +205,10 @@ public class LognormalLIBORPointEvolver
 				return (_forwardCurve.forward ((int) date) + 0.5 * forwardPointVolatilityModulus) *
 					annualizedIncrement + pointVolatilityMultifactorRandom * spotTimeIncrementSQRT;
 			}
-		}.derivative (viewDate, 1);
+		}.derivative (
+			viewDate,
+			1
+		);
 	}
 
 	private double spotRateIncrement (
@@ -212,7 +220,8 @@ public class LognormalLIBORPointEvolver
 	{
 		final double annualizedIncrementSQRT = Math.sqrt (annualizedIncrement);
 
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double date)
 				throws Exception
@@ -236,7 +245,10 @@ public class LognormalLIBORPointEvolver
 				return _forwardCurve.forward ((int) date) * annualizedIncrement +
 					pointVolatilityMultifactorRandom * annualizedIncrementSQRT;
 			}
-		}.derivative (viewDate, 1);
+		}.derivative (
+			viewDate,
+			1
+		);
 	}
 
 	/**

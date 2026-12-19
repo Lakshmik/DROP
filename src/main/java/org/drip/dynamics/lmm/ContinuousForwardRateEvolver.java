@@ -105,16 +105,16 @@ import org.drip.state.identifier.FundingLabel;
  *	<br><br>
  *  <ul>
  *  	<li>
+ * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
+ * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
+ *  	</li>
+ *  	<li>
  *  		Goldys, B., M. Musiela, and D. Sondermann (1994): <i>Log-normality of Rates and Term Structure
  *  			Models</i> <b>The University of New South Wales</b>
  *  	</li>
  *  	<li>
  *  		Musiela, M. (1994): <i>Nominal Annual Rates and Log-normal Volatility Structure</i> <b>The
  *  			University of New South Wales</b>
- *  	</li>
- *  	<li>
- * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
- * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
  *  	</li>
  *  </ul>
  *
@@ -181,7 +181,8 @@ public class ContinuousForwardRateEvolver
 		final boolean terminal)
 		throws Exception
 	{
-		return new R1ToR1 (null) {
+		return new R1ToR1 (null)
+		{
 			@Override public double evaluate (
 				final double x)
 				throws Exception
@@ -189,7 +190,10 @@ public class ContinuousForwardRateEvolver
 				return terminal ? volatilityRandomDotProduct (viewDate, (int) x, viewTimeIncrement) :
 					volatilityRandomDotProduct ((int) x, targetDate, viewTimeIncrement);
 			}
-		}.derivative (terminal ? targetDate : viewDate, 1);
+		}.derivative (
+			terminal ? targetDate : viewDate,
+			1
+		);
 	}
 
 	/**

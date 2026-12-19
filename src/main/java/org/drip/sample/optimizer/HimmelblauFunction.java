@@ -142,6 +142,7 @@ public class HimmelblauFunction
 		double yFinish = 3.5;
 		double xIncrement = 0.5;
 		double yIncrement = 0.5;
+
 		double x = xBegin;
 
 		Himmelblau himmelblau = new Himmelblau();

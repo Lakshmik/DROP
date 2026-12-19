@@ -97,16 +97,16 @@ import org.drip.function.definition.R1R1ToR1;
  *	<br><br>
  *  <ul>
  *  	<li>
+ * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
+ * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
+ *  	</li>
+ *  	<li>
  *  		Goldys, B., M. Musiela, and D. Sondermann (1994): <i>Log-normality of Rates and Term Structure
  *  			Models</i> <b>The University of New South Wales</b>
  *  	</li>
  *  	<li>
  *  		Musiela, M. (1994): <i>Nominal Annual Rates and Log-normal Volatility Structure</i> <b>The
  *  			University of New South Wales</b>
- *  	</li>
- *  	<li>
- * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
- * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
  *  	</li>
  *  </ul>
  *

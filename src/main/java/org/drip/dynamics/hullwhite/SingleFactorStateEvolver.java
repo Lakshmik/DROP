@@ -366,9 +366,9 @@ public class SingleFactorStateEvolver
 				initialShortRate * adf + alpha (spotDate, finalDate) - alpha (spotDate, viewDate) * adf,
 				0.5 * _sigma * _sigma * (1. - adf * adf) / _a,
 				Math.exp (
-					b * _initialSingleFactorFunction.evaluate (viewDate) -
-						0.25 * _sigma * _sigma *
-							(1. - Math.exp (-2. * _a * (viewDate - spotDate) / 365.25)) * b * b / _a
+					b * _initialSingleFactorFunction.evaluate (viewDate) - 0.25 * _sigma * _sigma * (
+						1. - Math.exp (-2. * _a * (viewDate - spotDate) / 365.25)
+					) * b * b / _a
 				)
 			);
 		} catch (Exception e) {
@@ -474,8 +474,7 @@ public class SingleFactorStateEvolver
 		TrinomialTreeNodeMetrics upTrinomialTreeNodeMetrics = trinomialTreeTransitionMetrics.upNodeMetrics();
 
 		if (!trinomialTreeSequenceMetrics.addNodeMetrics (upTrinomialTreeNodeMetrics) || (
-				null != trinomialTreeNodeMetrics &&
-				!trinomialTreeSequenceMetrics.setTransitionProbability (
+				null != trinomialTreeNodeMetrics && !trinomialTreeSequenceMetrics.setTransitionProbability (
 					trinomialTreeNodeMetrics,
 					upTrinomialTreeNodeMetrics,
 					trinomialTreeTransitionMetrics.probabilityUp()
@@ -497,8 +496,7 @@ public class SingleFactorStateEvolver
 			trinomialTreeTransitionMetrics.downNodeMetrics();
 
 		if (!trinomialTreeSequenceMetrics.addNodeMetrics (downTrinomialTreeNodeMetrics) || (
-				null != trinomialTreeNodeMetrics &&
-				!trinomialTreeSequenceMetrics.setTransitionProbability (
+				null != trinomialTreeNodeMetrics && !trinomialTreeSequenceMetrics.setTransitionProbability (
 					trinomialTreeNodeMetrics,
 					downTrinomialTreeNodeMetrics,
 					trinomialTreeTransitionMetrics.probabilityDown()
@@ -520,8 +518,7 @@ public class SingleFactorStateEvolver
 			trinomialTreeTransitionMetrics.stayNodeMetrics();
 
 		if (!trinomialTreeSequenceMetrics.addNodeMetrics (stayTrinomialTreeNodeMetrics) || (
-				null != trinomialTreeNodeMetrics &&
-				!trinomialTreeSequenceMetrics.setTransitionProbability (
+				null != trinomialTreeNodeMetrics && !trinomialTreeSequenceMetrics.setTransitionProbability (
 					trinomialTreeNodeMetrics,
 					stayTrinomialTreeNodeMetrics,
 					trinomialTreeTransitionMetrics.probabilityStay()
@@ -543,7 +540,7 @@ public class SingleFactorStateEvolver
 	}
 
 	/**
-	 * Evolve the Trinomial Tree Sequence
+	 * Evolve the Trinomial Tree Sequence #2
 	 * 
 	 * @param spotDate The Spot Date
 	 * @param dayIncrement The Day Increment

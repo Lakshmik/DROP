@@ -3,8 +3,8 @@ package org.drip.sample.kolmogorov;
 
 import org.drip.dynamics.ito.TimeR1Vertex;
 import org.drip.dynamics.kolmogorov.R1FokkerPlanckOrnsteinUhlenbeck;
-import org.drip.dynamics.meanreverting.CKLSParameters;
-import org.drip.dynamics.process.R1ProbabilityDensityFunction;
+import org.drip.dynamics.kolmogorov.R1ProbabilityDensityFunction;
+import org.drip.dynamics.process.CKLSParameters;
 import org.drip.service.common.FormatUtil;
 import org.drip.service.env.EnvManager;
 
@@ -191,7 +191,7 @@ public class OrnsteinUhlenbeckTemporalPDF
 			new R1FokkerPlanckOrnsteinUhlenbeck (
 				CKLSParameters.OrnsteinUhlenbeck (meanReversionSpeed, volatility)
 			).deltaStartTemporalPDF (
-				0.
+				new TimeR1Vertex (0., 0.)
 			);
 
 		System.out.println (

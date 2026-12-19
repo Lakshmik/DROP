@@ -99,16 +99,16 @@ import org.drip.function.definition.R1R1ToR1;
  *	<br><br>
  *  <ul>
  *  	<li>
+ * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
+ * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
+ *  	</li>
+ *  	<li>
  *  		Goldys, B., M. Musiela, and D. Sondermann (1994): <i>Log-normality of Rates and Term Structure
  *  			Models</i> <b>The University of New South Wales</b>
  *  	</li>
  *  	<li>
  *  		Musiela, M. (1994): <i>Nominal Annual Rates and Log-normal Volatility Structure</i> <b>The
  *  			University of New South Wales</b>
- *  	</li>
- *  	<li>
- * 			Brace, A., D. Gatarek, and M. Musiela (1997): The Market Model of Interest Rate Dynamics
- * 				<i>Mathematical Finance</i> <b>7 (2)</b> 127-155
  *  	</li>
  *  </ul>
  *
@@ -213,8 +213,8 @@ public class ContinuouslyCompoundedForwardProcess
 	 * Compute the Realized/Expected Instantaneous Forward Rate Integral to the Target Date
 	 * 
 	 * @param targetDate The Target Date
-	 * @param realized
-	 * 	TRUE - Compute the Realized (TRUE) / Expected (FALSE) Instantaneous Forward Rate Integral
+	 * @param realized TRUE - Compute the Realized (TRUE) / Expected (FALSE) Instantaneous Forward Rate
+	 * 				   Integral
 	 * 
 	 * @return The Realized/Expected Instantaneous Forward Rate Integral
 	 * 
@@ -243,8 +243,8 @@ public class ContinuouslyCompoundedForwardProcess
 	 * Retrieve a Realized/Expected Value of the Discount to the Target Date
 	 * 
 	 * @param targetDate The Target Date
-	 * @param realized
-	 * 	TRUE - Compute the Realized (TRUE) / Expected (FALSE) Instantaneous Forward Rate Integral
+	 * @param realized TRUE - Compute the Realized (TRUE) / Expected (FALSE) Instantaneous Forward Rate
+	 * 				   Integral
 	 * 
 	 * @return The Realized/Expected Value of the Discount to the Target Date
 	 * 
@@ -291,10 +291,13 @@ public class ContinuouslyCompoundedForwardProcess
 			throw new Exception ("ContinuouslyCompoundedForwardProcess::liborRate => Invalid Inputs");
 		}
 
-		return ((
-			discountFunctionValue (new JulianDate (targetDate).addTenor (tenor).julian(), realized) /
-				discountFunctionValue (targetDate, realized)
+		return (
+			(
+				discountFunctionValue (new JulianDate (targetDate).addTenor (tenor).julian(), realized) /
+					discountFunctionValue (targetDate, realized)
 			) - 1.
-		) / Helper.TenorToYearFraction (tenor);
+		) / Helper.TenorToYearFraction (
+			tenor
+		);
 	}
 }

@@ -174,7 +174,8 @@ public class LSQMPointRecord
 		final String quantificationMetric,
 		final double quantificationMetricValue)
 	{
-		if (null == latentStateLabel || null == quantificationMetric || quantificationMetric.isEmpty() ||
+		if (null == latentStateLabel ||
+			null == quantificationMetric || quantificationMetric.isEmpty() ||
 			!NumberUtil.IsValid (quantificationMetricValue))
 		{
 			return false;

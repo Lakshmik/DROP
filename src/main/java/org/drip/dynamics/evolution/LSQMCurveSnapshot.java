@@ -127,11 +127,6 @@ public class LSQMCurveSnapshot
 
 	/**
 	 * Empty <i>LSQMCurveSnapshot</i> Constructor
-	 * Retrieve the Latent State Labels
-	 * Indicate if Quantification Metrics are available for the specified Latent State
-	 * Indicate if the Value for the specified Quantification Metric is available
-	 * Set the Latent State Quantification Metric Curve
-	 * Retrieve the specified Latent State Quantification Metric Curve
 	 */
 
 	public LSQMCurveSnapshot()
@@ -189,7 +184,6 @@ public class LSQMCurveSnapshot
 
 	/**
 	 * Set the LSQM Curve
-	 * Retrieve the specified Latent State Quantification Metric Curve
 	 * 
 	 * @param quantificationMetric The Quantification Metric
 	 * @param quantificationMetricCurve The Quantification Metric Curve
@@ -236,8 +230,8 @@ public class LSQMCurveSnapshot
 			return null;
 		}
 
-		Map<String, Curve> quantificationMetricCurveMap = _labelQuantificationMetricCurveMap.get
-			(latentStateLabel.fullyQualifiedName());
+		Map<String, Curve> quantificationMetricCurveMap =
+			_labelQuantificationMetricCurveMap.get (latentStateLabel.fullyQualifiedName());
 
 		return quantificationMetricCurveMap.containsKey (quantificationMetric) ?
 			quantificationMetricCurveMap.get (quantificationMetric) : null;

@@ -93,7 +93,7 @@ import org.drip.service.env.EnvManager;
  */
 
 /**
- * <i>Rosenbrock7CoupledWithCentroid</i> illustrates the Optimization of Multidimensional Seven Coupled 2D
+ * <i>Rosenbrock7CoupledWithoutCentroid</i> illustrates the Optimization of Multidimensional Seven Coupled 2D
  * 	Rosenbrock Function using the Nelder Mead Scheme. The Range is [-2, 3] across all dimensions. The
  * 	References are:
  *
@@ -126,7 +126,7 @@ import org.drip.service.env.EnvManager;
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
  *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/NumericalAnalysisLibrary.md">Numerical Analysis Library</a></td></tr>
  *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
- *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/optimizer/README.md">Lagrangian/KKT Necessary Sufficient Conditions</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/neldermead/README.md">Nelder Mead and its Customizations</a></td></tr>
  *  </table>
  *	<br>
  *
@@ -481,8 +481,8 @@ public class Rosenbrock7CoupledWithoutCentroid
 
 				if (null != centroidObjectiveFunctionCoordinate) {
 					System.out.println (
-					"\t\t\t Centroid Objective Function Coordinate => (" +
-						centroidObjectiveFunctionCoordinate + ");"
+						"\t\t\t Centroid Objective Function Coordinate => (" +
+							centroidObjectiveFunctionCoordinate + ");"
 					);
 				}
 

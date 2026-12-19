@@ -189,11 +189,7 @@ public class MultiFactorVolatility
 		final int factorIndex,
 		final int xDate)
 	{
-		if (factorIndex >= _principalFactorSequenceGenerator.numFactor()) {
-			return null;
-		}
-
-		return new R1ToR1 (null)
+		return factorIndex >= _principalFactorSequenceGenerator.numFactor() ? null : new R1ToR1 (null)
 		{
 			@Override public double evaluate (
 				final double x)
