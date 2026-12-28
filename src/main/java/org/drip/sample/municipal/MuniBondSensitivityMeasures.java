@@ -199,6 +199,8 @@ public class MuniBondSensitivityMeasures
 	{
 		TreeMap<Double, Double> timeToYieldBasisMap = new TreeMap<Double, Double>();
 
+		timeToYieldBasisMap.put ( 1., 1.0);
+
 		timeToYieldBasisMap.put ( 1., 17.0);
 
 		timeToYieldBasisMap.put ( 2., 19.0);
@@ -257,7 +259,7 @@ public class MuniBondSensitivityMeasures
 
 		timeToYieldBasisMap.put (29., 109.8);
 
-		/* timeToYieldBasisMap.put (30., 110.1); */
+		timeToYieldBasisMap.put (30., 110.1);
 
 		return timeToYieldBasisMap;
 	}
@@ -288,13 +290,12 @@ public class MuniBondSensitivityMeasures
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
 
 		for (double time : timeToCalibrationYieldMapInput.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (time, timeToCalibrationYieldMapInput.get (time));
+			kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (time, timeToCalibrationYieldMapInput.get (time));
 		}
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.segmentForwardYieldStates();
 
 		TreeMap<Double, Double> timeToYieldBasisMap = TimeToYieldBasisMap();
 

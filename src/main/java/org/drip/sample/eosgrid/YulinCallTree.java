@@ -467,10 +467,9 @@ public class YulinCallTree
 
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = explicitBootMuniCurve.kalotayWilliamsFabozzi();
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.segmentForwardYieldStates();
 
 		System.out.println (
 			"\t||-------------------------------------------------------------------------------------------"

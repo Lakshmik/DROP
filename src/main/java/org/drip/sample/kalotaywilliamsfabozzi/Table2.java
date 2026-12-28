@@ -162,7 +162,7 @@ public class Table2
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
 
 		for (double time : timeToCalibrationYieldMap.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (
+			kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (
 				time,
 				timeToCalibrationYieldMap.get (time)
 			);

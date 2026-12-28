@@ -331,10 +331,9 @@ public class KurnoolLattice
 
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = explicitBootMuniCurve.kalotayWilliamsFabozzi();
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.segmentForwardYieldStates();
 
 		FullBondEvaluator bondEvaluator = new FullBondEvaluator (bond);
 
@@ -434,11 +433,10 @@ public class KurnoolLattice
 
 		double marketPrice = bondSensitivity.marketPrice();
 
-		BondPriceFunction bondPriceFunction = new BondPriceFunction (
+		BondPriceFunction bondPriceFunction = BondPriceFunction.Standard (
 			bondEvaluator,
 			kalotayWilliamsFabozzi,
-			annualizedForwardYieldVolatility,
-			null
+			annualizedForwardYieldVolatility
 		);
 
 		System.out.println ("\t||---------------------------------------||");
@@ -518,8 +516,6 @@ public class KurnoolLattice
 		);
 
 		System.out.println ("\t||---------------------------------------||");
-
-		System.out.println();
 
 		EnvManager.TerminateEnv();
 	}

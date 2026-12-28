@@ -124,7 +124,7 @@ public class UnconstrainedCovarianceEllipsoid
 	{
 		EnvManager.InitEnv ("");
 
-		double[][] covarianceMatrix = new double[][]
+		double[][] covarianceMatrix =
 		{
 			{0.09, 0.12},
 			{0.12, 0.04}

@@ -170,6 +170,17 @@ public class SegmentInelastic
 	}
 
 	/**
+	 * Retrieve the Time Width
+	 * 
+	 * @return Time Width
+	 */
+
+	public double timeWidth()
+	{
+		return _endTime - _startTime;
+	}
+
+	/**
 	 * Indicate if the Time is inside the period (exclusive, exclusive)
 	 * 
 	 * @param time Time

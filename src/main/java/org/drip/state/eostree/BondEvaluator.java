@@ -133,12 +133,13 @@ public abstract class BondEvaluator
 		final double yieldBasis)
 		throws Exception
 	{
-		kalotayWilliamsFabozzi.applyBasisYield (yieldBasis);
-
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			segmentYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		if (!kalotayWilliamsFabozzi.removeBasisYield() ||
+			!kalotayWilliamsFabozzi.applyBasisYield (yieldBasis) ||
+			!kalotayWilliamsFabozzi.applySegmentYieldVolatility (segmentYieldVolatility) ||
+			!kalotayWilliamsFabozzi.segmentForwardYieldStates())
+		{
+			throw new Exception ("BondEvaluator::priceFromYieldBasis => Cannot calculate Price");
+		}
 
 		ValueGrid valueGrid = valueGrid (spotDate, kalotayWilliamsFabozzi);
 

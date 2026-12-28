@@ -125,6 +125,7 @@ public class SegmentElastic
 	private SegmentInelastic _inelastic = null;
 	private double _endDiscountFactor = Double.NaN;
 	private double _forwardDiscountFactor = Double.NaN;
+	private SegmentCentralYieldSuite _segmentCentralYieldSuite = null;
 
 	/**
 	 * <i>SegmentElastic</i> Constructor
@@ -133,6 +134,7 @@ public class SegmentElastic
 	 * @param forwardYield Forward Yield
 	 * @param forwardDiscountFactor Forward Discount Factor
 	 * @param endDiscountFactor Segment End Discount Factor
+	 * @param segmentCentralYieldSuite <i>SegmentCentralYieldSuite</i> Instance
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
@@ -141,14 +143,16 @@ public class SegmentElastic
 		final SegmentInelastic inelastic,
 		final double forwardYield,
 		final double forwardDiscountFactor,
-		final double endDiscountFactor)
+		final double endDiscountFactor,
+		final SegmentCentralYieldSuite segmentCentralYieldSuite)
 		throws Exception
 	{
 		if (null == (_inelastic = inelastic) ||
 			!NumberUtil.IsValid (_forwardYield = forwardYield) || 
 			!NumberUtil.IsValid (_forwardDiscountFactor = forwardDiscountFactor) ||
 				0. > _forwardDiscountFactor || 
-			!NumberUtil.IsValid (_endDiscountFactor = endDiscountFactor) || 0. > _endDiscountFactor)
+			!NumberUtil.IsValid (_endDiscountFactor = endDiscountFactor) || 0. > _endDiscountFactor ||
+			null == (_segmentCentralYieldSuite = segmentCentralYieldSuite))
 		{
 			throw new Exception ("SegmentElastic Constructor => Invalid Inputs");
 		}
@@ -199,6 +203,17 @@ public class SegmentElastic
 	}
 
 	/**
+	 * Retrieve the <i>SegmentCentralYieldSuite</i> Instance
+	 * 
+	 * @return <i>SegmentCentralYieldSuite</i> Instance
+	 */
+
+	public SegmentCentralYieldSuite segmentCentralYieldSuite()
+	{
+		return _segmentCentralYieldSuite;
+	}
+
+	/**
 	 * Retrieve the Segment Begin Discount Factor
 	 * 
 	 * @return Segment Begin Discount Factor
@@ -222,7 +237,8 @@ public class SegmentElastic
 				_inelastic.clone(),
 				_forwardYield,
 				_forwardDiscountFactor,
-				_endDiscountFactor
+				_endDiscountFactor,
+				_segmentCentralYieldSuite
 			);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -245,7 +261,8 @@ public class SegmentElastic
 		return prefix + "Segment Inelastic => " + _inelastic +
 			"; Forward Yield => " + FormatUtil.FormatDouble (_forwardYield, 1, 6, 1.) +
 			"; Forward Discount Factor => " + FormatUtil.FormatDouble (_forwardDiscountFactor, 1, 6, 1.) +
-			"; Segment End Discount Factor => " + FormatUtil.FormatDouble (_endDiscountFactor, 1, 6, 1.);
+			"; Segment End Discount Factor => " + FormatUtil.FormatDouble (_endDiscountFactor, 1, 6, 1.) +
+			"; Segment Central Yield Suite => (" + _segmentCentralYieldSuite + ")";
 	}
 
 	/**

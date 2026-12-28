@@ -199,8 +199,8 @@ public class ExplicitBootMuniCurve
 			return null;
 		}
 
-		TreeMap<Double, CalibrationSegmentElastic> pillarTimeToCalibrationSegmentElasticMap =
-			_kalotayWilliamsFabozzi.pillarTimeToCalibrationSegmentElasticMap();
+		TreeMap<Double, Double> pillarTimeToCalibrationYieldMap =
+			_kalotayWilliamsFabozzi.pillarTimeToCalibrationYieldMap();
 
 		for (double pillarTime : _kalotayWilliamsFabozzi.timeKeySet()) {
 			double segmentTimeGapReciprocal = 1. / (pillarTime - previousPillarTime);
@@ -208,11 +208,9 @@ public class ExplicitBootMuniCurve
 			if (0. != pillarTime) {
 				wengertJacobian.accumulatePartialFirstDerivative (0, 0, 1.);
 			} else {
-				double currentAnnuity =
-					1. + pillarTimeToCalibrationSegmentElasticMap.get (pillarTime).marketYield();
+				double currentAnnuity = 1. + pillarTimeToCalibrationYieldMap.get (pillarTime);
 
-				double previousAnnuity =
-					1. + pillarTimeToCalibrationSegmentElasticMap.get (previousPillarTime).marketYield();
+				double previousAnnuity = 1. + pillarTimeToCalibrationYieldMap.get (previousPillarTime);
 
 				if (!wengertJacobian.accumulatePartialFirstDerivative (
 					wengertIndex,
@@ -322,7 +320,7 @@ public class ExplicitBootMuniCurve
 		final int index,
 		final double value)
 	{
-		return _kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (index, value);
+		return _kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (index, value);
 	}
 
 	/**
@@ -338,7 +336,7 @@ public class ExplicitBootMuniCurve
 		final int index,
 		final double value)
 	{
-		return _kalotayWilliamsFabozzi.bumpMarketYield (index, value);
+		return _kalotayWilliamsFabozzi.bumpPillarMarketYield (index, value);
 	}
 
 	/**
@@ -354,7 +352,7 @@ public class ExplicitBootMuniCurve
 	{
 		return (
 			_kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi()
-		).updateCalibrationSegmentElasticMap (
+		).appendCalibrationSegmentElasticMap (
 			1.,
 			value
 		);
@@ -408,17 +406,20 @@ public class ExplicitBootMuniCurve
 						1. / (1. + calibrationSegmentElastic.forwardYield() * (t - segmentStartTime));
 
 					for (int parameterIndex = 0; parameterIndex < segmentCount; ++parameterIndex) {
-						if (!datedJackDForwardDManifestMeasure.accumulatePartialFirstDerivative (
-							0,
-							parameterIndex,
-							-1. * segmentStartTime * segmentDiscountFactor *
-								Math.pow (startingDiscountFactor, 1. + (1. / segmentStartTime)) -
-								segmentTime * startingDiscountFactor * segmentDiscountFactor *
-									segmentDiscountFactor * jackDForwardDManifestMeasure.firstDerivative (
-										wengertIndex - 1,
-										parameterIndex
-									)
-						))
+						if (1 <= wengertIndex &&
+							!datedJackDForwardDManifestMeasure.accumulatePartialFirstDerivative (
+								0,
+								parameterIndex,
+								-1. * segmentStartTime * segmentDiscountFactor *
+									Math.pow (startingDiscountFactor, 1. + (1. / segmentStartTime)) -
+									segmentTime * startingDiscountFactor * segmentDiscountFactor *
+										segmentDiscountFactor *
+										jackDForwardDManifestMeasure.firstDerivative (
+											wengertIndex - 1,
+											parameterIndex
+										)
+							)
+						)
 						{
 							return null;
 						}

@@ -3,6 +3,7 @@ package org.drip.state.creator;
 
 import org.drip.analytics.date.JulianDate;
 import org.drip.analytics.definition.LatentStateStatic;
+import org.drip.analytics.input.LatentStateShapePreservingCCIS;
 import org.drip.analytics.support.CaseInsensitiveTreeMap;
 import org.drip.function.r1tor1custom.QuadraticRationalShapeControl;
 import org.drip.param.market.CurveSurfaceQuoteContainer;
@@ -15,13 +16,16 @@ import org.drip.product.rates.DualStreamComponent;
 import org.drip.spline.basis.FunctionSetBuilderParams;
 import org.drip.spline.params.ResponseScalingShapeControl;
 import org.drip.spline.params.SegmentCustomBuilderControl;
+import org.drip.spline.params.SegmentInelasticDesignControl;
 import org.drip.spline.stretch.BoundarySettings;
 import org.drip.spline.stretch.MultiSegmentSequence;
+import org.drip.state.curve.BasisSplineForwardRate;
 import org.drip.state.forward.ForwardCurve;
 import org.drip.state.identifier.ForwardLabel;
 import org.drip.state.inference.LatentStateSegmentSpec;
 import org.drip.state.inference.LatentStateStretchSpec;
 import org.drip.state.inference.LinearLatentStateCalibrator;
+import org.drip.state.nonlinear.FlatForwardForwardCurve;
 import org.drip.state.representation.LatentStateSpecification;
 
 /*
@@ -29,6 +33,11 @@ import org.drip.state.representation.LatentStateSpecification;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -111,21 +120,14 @@ import org.drip.state.representation.LatentStateSpecification;
 
 /**
  * <i>ScenarioForwardCurveBuilder</i> implements the the construction of the scenario Forward curve using the
- * input discount curve instruments, and a wide variety of custom builds. It implements the following
- * functionality:
+ * 	input discount curve instruments, and a wide variety of custom builds. It implements the following
+ * 	functionality:
  *
  *  <ul>
  * 		<li>Build the Shape Preserving Forward Curve using the Custom Parameters</li>
  * 		<li>Construct an instance of the Shape Preserver of the desired basis type, using the specified basis set builder parameters</li>
  * 		<li>Construct an Instance of the Flat Forward Rate Forward Curve</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -137,7 +139,8 @@ import org.drip.state.representation.LatentStateSpecification;
  * @author Lakshmi Krishnamurthy
  */
 
-public class ScenarioForwardCurveBuilder {
+public class ScenarioForwardCurveBuilder
+{
 
 	/**
 	 * Build the Shape Preserving Forward Curve using the Custom Parameters
@@ -169,7 +172,7 @@ public class ScenarioForwardCurveBuilder {
 		}
 
 		try {
-			ForwardCurve forwardCurve = new org.drip.state.curve.BasisSplineForwardRate (
+			ForwardCurve forwardCurve = new BasisSplineForwardRate (
 				forwardLabel,
 				linearLatentStateCalibrator.calibrateSpan (
 					latentStateStretchSpecArray,
@@ -182,7 +185,7 @@ public class ScenarioForwardCurveBuilder {
 			);
 
 			return forwardCurve.setCCIS (
-				new org.drip.analytics.input.LatentStateShapePreservingCCIS (
+				new LatentStateShapePreservingCCIS (
 					linearLatentStateCalibrator,
 					latentStateStretchSpecArray,
 					valuationParams,
@@ -258,7 +261,8 @@ public class ScenarioForwardCurveBuilder {
 				}
 			}
 
-			LatentStateSpecification[] latentStateSpecificationArray = new LatentStateSpecification[] {
+			LatentStateSpecification[] latentStateSpecificationArray =
+			{
 				new LatentStateSpecification (
 					LatentStateStatic.LATENT_STATE_FORWARD,
 					LatentStateStatic.FORWARD_QM_FORWARD_RATE,
@@ -273,17 +277,14 @@ public class ScenarioForwardCurveBuilder {
 				ProductQuoteSet productQuoteSet = calibrationComponentArray[componentIndex].calibQuoteSet
 					(latentStateSpecificationArray);
 
-				if (null == productQuoteSet || !productQuoteSet.set (
-					manifestMeasure,
-					quoteArray[componentIndex]
-				)) {
+				if (null == productQuoteSet ||
+					!productQuoteSet.set (manifestMeasure, quoteArray[componentIndex]))
+				{
 					return null;
 				}
 
-				latentStateSegmentSpecArray[componentIndex] = new LatentStateSegmentSpec (
-					calibrationComponentArray[componentIndex],
-					productQuoteSet
-				);
+				latentStateSegmentSpecArray[componentIndex] =
+					new LatentStateSegmentSpec (calibrationComponentArray[componentIndex], productQuoteSet);
 			}
 
 			return ShapePreservingForwardCurve (
@@ -291,7 +292,7 @@ public class ScenarioForwardCurveBuilder {
 					new SegmentCustomBuilderControl (
 						basisType,
 						functionSetBuilderParams,
-						org.drip.spline.params.SegmentInelasticDesignControl.Create (2, 2),
+						SegmentInelasticDesignControl.Create (2, 2),
 						new ResponseScalingShapeControl (true, new QuadraticRationalShapeControl (0.)),
 						null
 					),
@@ -300,7 +301,8 @@ public class ScenarioForwardCurveBuilder {
 					null,
 					null
 				),
-				new LatentStateStretchSpec[] {
+				new LatentStateStretchSpec[]
+				{
 					new LatentStateStretchSpec (name, latentStateSegmentSpecArray)
 				},
 				friForwardLabel,
@@ -333,11 +335,7 @@ public class ScenarioForwardCurveBuilder {
 		final double flatForwardRate)
 	{
 		try {
-			return new org.drip.state.nonlinear.FlatForwardForwardCurve (
-				startDate,
-				forwardLabel,
-				flatForwardRate
-			);
+			return new FlatForwardForwardCurve (startDate, forwardLabel, flatForwardRate);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

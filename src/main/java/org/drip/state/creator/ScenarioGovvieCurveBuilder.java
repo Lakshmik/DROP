@@ -36,6 +36,11 @@ import org.drip.state.representation.LatentStateSpecification;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -132,13 +137,6 @@ import org.drip.state.representation.LatentStateSpecification;
  * 		<li>Construct a Govvie Curve from an Array of Dates and Yields</li>
  * 		<li>Construct a Govvie Curve from the Specified Date and Yield</li>
  * </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -261,7 +259,8 @@ public class ScenarioGovvieCurveBuilder
 		GovvieLabel govvieLabel = calibratableComponentArray[0].govvieLabel();
 
 		try {
-			LatentStateSpecification[] latentStateSpecificationArray = new LatentStateSpecification[] {
+			LatentStateSpecification[] latentStateSpecificationArray =
+			{
 				new LatentStateSpecification (
 					LatentStateStatic.LATENT_STATE_GOVVIE,
 					LatentStateStatic.GOVVIE_QM_YIELD,
@@ -277,14 +276,13 @@ public class ScenarioGovvieCurveBuilder
 					(latentStateSpecificationArray);
 
 				if (null == productQuoteSet ||
-					!productQuoteSet.set (manifestMeasure, quoteArray[componentIndex])) {
+					!productQuoteSet.set (manifestMeasure, quoteArray[componentIndex]))
+				{
 					return null;
 				}
 
-				latentStateSegmentSpecArray[componentIndex] = new LatentStateSegmentSpec (
-					calibratableComponentArray[componentIndex],
-					productQuoteSet
-				);
+				latentStateSegmentSpecArray[componentIndex] =
+					new LatentStateSegmentSpec (calibratableComponentArray[componentIndex], productQuoteSet);
 			}
 
 			return ShapePreservingGovvieCurve (
@@ -293,10 +291,7 @@ public class ScenarioGovvieCurveBuilder
 						basisType,
 						functionSetBuilderParams,
 						segmentInelasticDesignControl,
-						new ResponseScalingShapeControl (
-							true,
-							new QuadraticRationalShapeControl (0.)
-						),
+						new ResponseScalingShapeControl (true, new QuadraticRationalShapeControl (0.)),
 						null
 					),
 					BoundarySettings.FinancialStandard(),
@@ -304,7 +299,8 @@ public class ScenarioGovvieCurveBuilder
 					null,
 					null
 				),
-				new LatentStateStretchSpec[] {
+				new LatentStateStretchSpec[]
+				{
 					new LatentStateStretchSpec (name, latentStateSegmentSpecArray)
 				},
 				treasuryCode,
@@ -439,23 +435,25 @@ public class ScenarioGovvieCurveBuilder
 		final double[] yieldArray,
 		final SegmentCustomBuilderControl segmentCustomBuilderControl)
 	{
-		if (null == startDate || null == maturityDateArray || null == yieldArray) {
+		if (null == startDate ||
+			null == maturityDateArray || 0 == maturityDateArray.length ||
+			null == yieldArray)
+		{
 			return null;
 		}
 
-		int treasuryCount = maturityDateArray.length;
-		int[] predictorOrdinateCount = new int[treasuryCount + 1];
-		double[] responseValueArray = new double[treasuryCount + 1];
+		int[] predictorOrdinateCount = new int[maturityDateArray.length + 1];
+		double[] responseValueArray = new double[maturityDateArray.length + 1];
 		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[treasuryCount];
+			new SegmentCustomBuilderControl[maturityDateArray.length];
 
-		if (0 == treasuryCount || treasuryCount != yieldArray.length) {
+		if (maturityDateArray.length != yieldArray.length) {
 			return null;
 		}
 
-		for (int treasuryIndex = 0; treasuryIndex <= treasuryCount; ++treasuryIndex) {
-			predictorOrdinateCount[treasuryIndex] = 0 == treasuryIndex ? startDate.julian() :
-				maturityDateArray[treasuryIndex - 1];
+		for (int treasuryIndex = 0; treasuryIndex <= maturityDateArray.length; ++treasuryIndex) {
+			predictorOrdinateCount[treasuryIndex] = 0 == treasuryIndex ?
+				startDate.julian() : maturityDateArray[treasuryIndex - 1];
 
 			responseValueArray[treasuryIndex] = 0 == treasuryIndex ?
 				yieldArray[0] : yieldArray[treasuryIndex - 1];
@@ -852,8 +850,14 @@ public class ScenarioGovvieCurveBuilder
 				epochDate,
 				treasuryCode,
 				currency,
-				new int[] {epochDate},
-				new double[] {yield}
+				new int[]
+				{
+					epochDate
+				},
+				new double[]
+				{
+					yield
+				}
 			);
 		} catch (Exception e) {
 			e.printStackTrace();

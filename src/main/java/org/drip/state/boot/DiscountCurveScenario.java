@@ -21,6 +21,11 @@ import org.drip.state.nonlinear.NonlinearCurveBuilder;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -114,13 +119,6 @@ import org.drip.state.nonlinear.NonlinearCurveBuilder;
  * 		<li>Calibrate an array of tenor bumped discount curves</li>
  * 		<li>Calibrate a tenor map of tenor bumped discount curves</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -160,25 +158,30 @@ public class DiscountCurveScenario
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == valuationParams || null == calibratableComponentArray || null == calibrationQuoteArray ||
-			null == calibrationMeasureArray) {
+		if (null == valuationParams ||
+			null == calibratableComponentArray ||
+			null == calibrationQuoteArray ||
+			null == calibrationMeasureArray ||
+			0 == calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		int componentCount = calibratableComponentArray.length;
-		double rateArray[] = new double[componentCount];
-		int dateArray[] = new int[componentCount];
+		double rateArray[] = new double[calibratableComponentArray.length];
+		int dateArray[] = new int[calibratableComponentArray.length];
 
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount ||
-			calibrationMeasureArray.length != componentCount) {
+		if (calibrationQuoteArray.length != calibratableComponentArray.length ||
+			calibrationMeasureArray.length != calibratableComponentArray.length)
+		{
 			return null;
 		}
 
 		String currency = calibratableComponentArray[0].payCurrency();
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
 			if (null == calibratableComponentArray[componentIndex] ||
-				!currency.equalsIgnoreCase (calibratableComponentArray[componentIndex].payCurrency())) {
+				!currency.equalsIgnoreCase (calibratableComponentArray[componentIndex].payCurrency()))
+			{
 				return null;
 			}
 
@@ -205,7 +208,8 @@ public class DiscountCurveScenario
 			govvieCurve,
 			latentStateFixingsContainer,
 			valuationCustomizationParams
-		)) {
+		))
+		{
 			return null;
 		}
 
@@ -248,22 +252,29 @@ public class DiscountCurveScenario
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == calibratableComponentArray || !NumberUtil.IsValid (bump)) {
+		if (null == calibratableComponentArray ||
+			!NumberUtil.IsValid (bump) ||
+			0 == calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		int componentCount = calibratableComponentArray.length;
-		MergedDiscountForwardCurve[] discountCurveArray = new MergedDiscountForwardCurve[componentCount];
+		MergedDiscountForwardCurve[] discountCurveArray =
+			new MergedDiscountForwardCurve[calibratableComponentArray.length];
 
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount ||
-			calibrationMeasureArray.length != componentCount) {
+		if (calibrationQuoteArray.length != calibratableComponentArray.length ||
+			calibrationMeasureArray.length != calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
-			double[] tenorQuoteArray = new double [componentCount];
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
+			double[] tenorQuoteArray = new double [calibratableComponentArray.length];
 
-			for (int tenorComponentIndex = 0; tenorComponentIndex < componentCount; ++tenorComponentIndex) {
+			for (int tenorComponentIndex = 0;
+				tenorComponentIndex < calibratableComponentArray.length;
+				++tenorComponentIndex)
+			{
 				tenorQuoteArray[tenorComponentIndex] = calibrationQuoteArray[tenorComponentIndex] +
 					(tenorComponentIndex == componentIndex ? bump : 0.);
 			}
@@ -279,7 +290,8 @@ public class DiscountCurveScenario
 					latentStateFixingsContainer,
 					valuationCustomizationParams
 				)
-			)) {
+			))
+			{
 				return null;
 			}
 		}
@@ -312,24 +324,25 @@ public class DiscountCurveScenario
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == calibratableComponentArray || null == calibrationQuoteArray ||
-			!NumberUtil.IsValid (bump)) {
-			return null;
-		}
-
-		int componentCount = calibratableComponentArray.length;
-
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount) {
+		if (null == calibratableComponentArray ||
+			null == calibrationQuoteArray ||
+			!NumberUtil.IsValid (bump) ||
+			0 == calibratableComponentArray.length ||
+			calibrationQuoteArray.length != calibratableComponentArray.length)
+		{
 			return null;
 		}
 
 		CaseInsensitiveTreeMap<MergedDiscountForwardCurve> tenorDiscountCurveMap =
 			new CaseInsensitiveTreeMap<MergedDiscountForwardCurve>();
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
-			double[] tenorQuoteArray = new double [componentCount];
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
+			double[] tenorQuoteArray = new double [calibratableComponentArray.length];
 
-			for (int tenorComponentIndex = 0; tenorComponentIndex < componentCount; ++tenorComponentIndex) {
+			for (int tenorComponentIndex = 0;
+				tenorComponentIndex < calibratableComponentArray.length;
+				++tenorComponentIndex)
+			{
 				tenorQuoteArray[tenorComponentIndex] = calibrationQuoteArray[tenorComponentIndex] +
 					(tenorComponentIndex == componentIndex ? bump : 0.);
 			}

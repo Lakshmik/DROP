@@ -137,6 +137,35 @@ public class BondPriceFunction
 	private KalotayWilliamsFabozzi _kalotayWilliamsFabozzi = null;
 	private TreeMap<Double, Double> _timeToProjectedBaseForwardYieldMap = null;
 
+	/**
+	 * Construct an Instance of <i>BondPriceFunction</i> without Base Forward Yield Map
+	 * 
+	 * @param evaluator Bond Evaluator
+	 * @param kalotayWilliamsFabozzi <i>KalotayWilliamsFabozzi</i> Model Implementation
+	 * @param annualizedForwardYieldVolatility Annualized Forward Yield Volatility
+	 * 
+	 * @return Instance of <i>BondPriceFunction</i> without Base Forward Yield Map
+	 */
+
+	public static final BondPriceFunction Standard (
+		final BondEvaluator evaluator,
+		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi,
+		final double annualizedForwardYieldVolatility)
+	{
+		try {
+			return new BondPriceFunction (
+				evaluator,
+				kalotayWilliamsFabozzi,
+				annualizedForwardYieldVolatility,
+				null
+			);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
 	private double priceFromBaseForwardYield (
 		final double calibrationEndTime,
 		final double projectedBaseForwardYield)
@@ -148,10 +177,9 @@ public class BondPriceFunction
 
 		_timeToProjectedBaseForwardYieldMap.put (calibrationEndTime, projectedBaseForwardYield);
 
-		if (!_kalotayWilliamsFabozzi.applyBaseForwardYield (
-			_annualizedForwardYieldVolatility,
-			_timeToProjectedBaseForwardYieldMap
-		))
+		if (!_kalotayWilliamsFabozzi.removeBasisYield() ||
+			!_kalotayWilliamsFabozzi.applySegmentYieldVolatility (_annualizedForwardYieldVolatility) ||
+			!_kalotayWilliamsFabozzi.applySegmentBaseYield (_timeToProjectedBaseForwardYieldMap))
 		{
 			throw new Exception ("BondPriceFunction::priceFromBaseForwardYield => Invalid Inputs");
 		}
@@ -171,7 +199,7 @@ public class BondPriceFunction
 	 * @param evaluator Bond Evaluator
 	 * @param kalotayWilliamsFabozzi <i>KalotayWilliamsFabozzi</i> Model Implementation
 	 * @param annualizedForwardYieldVolatility Annualized Forward Yield Volatility
-	 * @param timeToProjectedBaseForwardYieldMap Projected Base Forward Yield Time Map
+	 * @param timeToProjectedBaseForwardYieldMap Projected Base Forward Yield Map
 	 * 
 	 * @throws Exception Thrown if the Inputs are Invalid
 	 */
@@ -217,17 +245,6 @@ public class BondPriceFunction
 	}
 
 	/**
-	 * Retrieve the Projected Base Forward Yield Time Map
-	 * 
-	 * @return Projected Base Forward Yield Time Map
-	 */
-
-	public TreeMap<Double, Double> timeToProjectedBaseForwardYieldMap()
-	{
-		return _timeToProjectedBaseForwardYieldMap;
-	}
-
-	/**
 	 * Retrieve the Bond Evaluator
 	 * 
 	 * @return Bond Evaluator
@@ -236,6 +253,17 @@ public class BondPriceFunction
 	public BondEvaluator evaluator()
 	{
 		return _evaluator;
+	}
+
+	/**
+	 * Retrieve the Projected Base Forward Yield Map
+	 * 
+	 * @return Projected Base Forward Yield Map
+	 */
+
+	public TreeMap<Double, Double> timeToProjectedBaseForwardYieldMap()
+	{
+		return _timeToProjectedBaseForwardYieldMap;
 	}
 
 	/**
@@ -254,14 +282,9 @@ public class BondPriceFunction
 		final double yieldBasis)
 		throws Exception
 	{
-		if (!_kalotayWilliamsFabozzi.applyBasisYield (yieldBasis)) {
-			throw new Exception ("BondPriceFunction::priceFromYieldBasis => Invalid Inputs");
-		}
-
-		if (!_kalotayWilliamsFabozzi.applySegmentBaseYield (
-			_annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		))
+		if (!_kalotayWilliamsFabozzi.removeBasisYield() ||
+			!_kalotayWilliamsFabozzi.applyBasisYield (yieldBasis) ||
+			!_kalotayWilliamsFabozzi.segmentForwardYieldStates())
 		{
 			throw new Exception ("BondPriceFunction::priceFromYieldBasis => Invalid Inputs");
 		}
@@ -371,7 +394,7 @@ public class BondPriceFunction
 			"; Annualized Forward Yield Volatility: " +
 				FormatUtil.FormatDouble (_annualizedForwardYieldVolatility, 1, 5, 1.) +
 			"; Kalotay Williams Fabozzi: " + _kalotayWilliamsFabozzi +
-			"; Projected Base Forward Yield Map: " + _timeToProjectedBaseForwardYieldMap + "}";
+			"; Annualized Forward Yield Volatility: " + _timeToProjectedBaseForwardYieldMap + "}";
 	}
 
 	/**

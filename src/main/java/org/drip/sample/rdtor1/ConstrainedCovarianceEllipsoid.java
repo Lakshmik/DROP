@@ -125,13 +125,13 @@ public class ConstrainedCovarianceEllipsoid
 	{
 		EnvManager.InitEnv ("");
 
-		double[][] covarianceMatrix = new double[][]
+		double[][] covarianceMatrix =
 		{
 			{0.09, 0.12},
 			{0.12, 0.04}
 		};
 
-		double[] equalityConstraintArray = new double[]
+		double[] equalityConstraintArray =
 		{
 			1.,
 			1.

@@ -10,6 +10,7 @@ import org.drip.service.common.FormatUtil;
 import org.drip.service.env.EnvManager;
 import org.drip.state.eostree.ProxyBondEvaluator;
 import org.drip.state.municipal.KalotayWilliamsFabozzi;
+import org.drip.state.municipal.SegmentCentralYieldSuite;
 import org.drip.state.municipal.SegmentElastic;
 
 /*
@@ -236,7 +237,7 @@ public class FigureE1
 		TreeMap<Double, Double> timeToCalibrationYieldMap = TimeToCalibrationYieldMap();
 
 		for (double time : timeToCalibrationYieldMap.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (
+			kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (
 				time,
 				timeToCalibrationYieldMap.get (time)
 			);
@@ -245,10 +246,9 @@ public class FigureE1
 		TreeMap<Double, Double> timeToProjectedBaseForwardYieldMapInput =
 			TimeToProjectedBaseForwardYieldMapInput();
 
-		kalotayWilliamsFabozzi.applyBaseForwardYield (
-			annualizedForwardVolatility,
-			timeToProjectedBaseForwardYieldMapInput
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardVolatility);
+
+		kalotayWilliamsFabozzi.applySegmentBaseYield (timeToProjectedBaseForwardYieldMapInput);
 
 		Map<Double, List<Double>> timeToProjectedForwardYieldListMapReconciler =
 			TimeToProjectedForwardYieldListMapReconciler();
@@ -276,21 +276,20 @@ public class FigureE1
 			if (timeToProjectedForwardYieldListMapReconciler.containsKey (time)) {
 				String dump = "\t|" + FormatUtil.FormatDouble (time, 1, 0, 1.) + " => ";
 
-				List<SegmentElastic> kalotayWilliamsFabozziPeriodStateList =
-					timeToProjectedPeriodStateMap.get (time);
+				List<SegmentElastic> segmentElasticList = timeToProjectedPeriodStateMap.get (time);
 
 				List<Double> projectedForwardYieldListReconciliation =
-						timeToProjectedForwardYieldListMapReconciler.get (time);
+					timeToProjectedForwardYieldListMapReconciler.get (time);
 
-				for (int i = 0; i < kalotayWilliamsFabozziPeriodStateList.size(); ++i) {
+				for (int stateIndex = 0; stateIndex < segmentElasticList.size(); ++stateIndex) {
 					dump += FormatUtil.FormatDouble (
-						kalotayWilliamsFabozziPeriodStateList.get (i).forwardYield(),
+						segmentElasticList.get (stateIndex).forwardYield(),
 						1,
 						3,
 						100.,
 						false
 					) + "% (" + FormatUtil.FormatDouble (
-						projectedForwardYieldListReconciliation.get (i),
+						projectedForwardYieldListReconciliation.get (stateIndex),
 						1,
 						3,
 						100.,
@@ -332,15 +331,15 @@ public class FigureE1
 			List<Double> projectedBulletBondValueReconcilerList =
 				timeToProjectedBulletBondValueListMapReconciler.get (time);
 
-			for (int i = 0; i < projectedBulletBondValueList.size(); ++i) {
+			for (int stateIndex = 0; stateIndex < projectedBulletBondValueList.size(); ++stateIndex) {
 				dump += FormatUtil.FormatDouble (
-					projectedBulletBondValueList.get (i),
+					projectedBulletBondValueList.get (stateIndex),
 					3,
 					3,
 					100.,
 					false
 				) + " (" + FormatUtil.FormatDouble (
-					projectedBulletBondValueReconcilerList.get (i),
+					projectedBulletBondValueReconcilerList.get (stateIndex),
 					3,
 					3,
 					1.,
@@ -352,6 +351,74 @@ public class FigureE1
 		}
 
 		System.out.println ("\t|-------------------------------------------------||");
+
+		System.out.println();
+
+		kalotayWilliamsFabozzi.segmentForwardYieldStates();
+
+		TreeMap<Double, List<SegmentElastic>> pillarTimeToSegmentElasticListMap =
+			kalotayWilliamsFabozzi.pillarTimeToSegmentElasticListMap();
+
+		TreeMap<Double, Double> recomputedMarketYieldMap = new TreeMap<Double, Double>();
+
+		for (double time : pillarTimeToSegmentElasticListMap.keySet()) {
+			List<SegmentElastic> segmentElasticList = pillarTimeToSegmentElasticListMap.get (time);
+
+			int stateCount = segmentElasticList.size();
+
+			double marketYieldReconciler = 0.;
+
+			for (int stateIndex = 0; stateIndex < stateCount; ++stateIndex) {
+				marketYieldReconciler += Math.pow (
+					segmentElasticList.get (stateIndex).endDiscountFactor(),
+					-1. / time
+				) - 1.;
+			}
+
+			recomputedMarketYieldMap.put (time, marketYieldReconciler / stateCount);
+		}
+
+		System.out.println ("\t|-----------------------------------------------------------------------||");
+
+		System.out.println ("\t|                         GRID YIELD MEASURES                           ||");
+
+		System.out.println ("\t|-----------------------------------------------------------------------||");
+
+		System.out.println ("\t|  L -> R:                                                              ||");
+
+		System.out.println ("\t|    - Time                                                             ||");
+
+		System.out.println ("\t|    - Grid Yield                                                       ||");
+
+		System.out.println ("\t|    - (Market Yield)                                                   ||");
+
+		System.out.println ("\t|    - Base Yield                                                       ||");
+
+		System.out.println ("\t|    - Effective Yield                                                  ||");
+
+		System.out.println ("\t|    - Mean Yield                                                       ||");
+
+		System.out.println ("\t|    - Median Yield                                                     ||");
+
+		System.out.println ("\t|-----------------------------------------------------------------------||");
+
+		for (double time : recomputedMarketYieldMap.keySet()) {
+			SegmentCentralYieldSuite segmentCentralYieldSuite =
+				pillarTimeToSegmentElasticListMap.get (time).get (0).segmentCentralYieldSuite();
+
+			System.out.println (
+				"\t| [" + FormatUtil.FormatDouble (time, 1, 1, 1., false) + "] =>" +
+					FormatUtil.FormatDouble (recomputedMarketYieldMap.get (time), 1, 4, 100.) + "% (" +
+					FormatUtil.FormatDouble (timeToCalibrationYieldMap.get (time), 1, 4, 100., false) +
+						"%) |" +
+					FormatUtil.FormatDouble (segmentCentralYieldSuite.base(), 1, 4, 100.) + "% | " +
+					FormatUtil.FormatDouble (segmentCentralYieldSuite.effective(), 1, 4, 100.) + "% | " +
+					FormatUtil.FormatDouble (segmentCentralYieldSuite.mean(), 1, 4, 100.) + "% | " +
+					FormatUtil.FormatDouble (segmentCentralYieldSuite.median(), 1, 4, 100.) + "% ||"
+			); 
+		}
+
+		System.out.println ("\t|-----------------------------------------------------------------------||");
 
 		EnvManager.TerminateEnv();
 	}

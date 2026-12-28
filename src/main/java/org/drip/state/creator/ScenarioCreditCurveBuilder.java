@@ -19,6 +19,11 @@ import org.drip.state.nonlinear.ForwardHazardCreditCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -105,20 +110,15 @@ import org.drip.state.nonlinear.ForwardHazardCreditCurve;
  *
  *  <ul>
  * 		<li>Create <i>CreditScenarioCurve</i> from the array of calibration instruments</li>
- * 		<li>Calibrate the base credit curve from the input credit instruments, measures, and the quotes</li>
+ * 		<li>Calibrate the base credit curve from the input credit instruments, measures, and the quotes #1</li>
+ * 		<li>Calibrate the base credit curve from the input credit instruments, measures, and the quotes #2</li>
  * 		<li>Create a <i>CreditCurve</i> instance from a single node hazard rate</li>
- * 		<li>Create a <i>CreditCurve</i> Instance from the Input Array of Survival Probabilities</li>
+ * 		<li>Create a <i>CreditCurve</i> Instance from the Input Array of Survival Probabilities #1</li>
+ * 		<li>Create a <i>CreditCurve</i> Instance from the Input Array of Survival Probabilities #2</li>
  * 		<li>Create an instance of the CreditCurve object from a solitary hazard rate node</li>
  * 		<li>Create a credit curve from an array of dates and hazard rates</li>
  * 		<li>Create a credit curve from hazard rate and recovery rate term structures</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -130,7 +130,8 @@ import org.drip.state.nonlinear.ForwardHazardCreditCurve;
  * @author Lakshmi Krishnamurthy
  */
 
-public class ScenarioCreditCurveBuilder {
+public class ScenarioCreditCurveBuilder
+{
 
 	/**
 	 * Create <i>CreditScenarioCurve</i> from the array of calibration instruments
@@ -140,7 +141,7 @@ public class ScenarioCreditCurveBuilder {
 	 * @return <i>CreditScenarioCurve</i> object
 	 */
 
-	public static final CreditCurveScenarioContainer CreateCCSC (
+	public static final CreditCurveScenarioContainer CreateCreditCurveScenarioContainer (
 		final CalibratableComponent[] calibratableComponentArray)
 	{
 		try {
@@ -153,7 +154,7 @@ public class ScenarioCreditCurveBuilder {
 	}
 
 	/**
-	 * Calibrate the base credit curve from the input credit instruments, measures, and the quotes
+	 * Calibrate the base credit curve from the input credit instruments, measures, and the quotes #1
 	 * 
 	 * @param name Credit Curve Name
 	 * @param spotDate Spot Date
@@ -196,7 +197,7 @@ public class ScenarioCreditCurveBuilder {
 	}
 
 	/**
-	 * Calibrate the base credit curve from the input credit instruments, measures, and the quotes
+	 * Calibrate the base credit curve from the input credit instruments, measures, and the quotes #2
 	 * 
 	 * @param name Credit Curve Name
 	 * @param spotDate Spot Date
@@ -245,7 +246,7 @@ public class ScenarioCreditCurveBuilder {
 	 * @return <i>CreditCurve</i> instance
 	 */
 
-	public static final org.drip.state.credit.ExplicitBootCreditCurve FlatHazard (
+	public static final ExplicitBootCreditCurve FlatHazard (
 		final int startDate,
 		final String name,
 		final String currency,
@@ -257,10 +258,22 @@ public class ScenarioCreditCurveBuilder {
 				startDate,
 				EntityCDSLabel.Standard (name, currency),
 				currency,
-				new double[] {hazardRate},
-				new int[] {startDate},
-				new double[] {recovery},
-				new int[] {startDate},
+				new double[]
+				{
+					hazardRate
+				},
+				new int[]
+				{
+					startDate
+				},
+				new double[]
+				{
+					recovery
+				},
+				new int[]
+				{
+					startDate
+				},
 				Integer.MIN_VALUE
 			);
 		} catch (Exception e) {
@@ -271,7 +284,7 @@ public class ScenarioCreditCurveBuilder {
 	}
 
 	/**
-	 * Create a <i>CreditCurve</i> Instance from the Input Array of Survival Probabilities
+	 * Create a <i>CreditCurve</i> Instance from the Input Array of Survival Probabilities #1
 	 * 
 	 * @param startDate Curve epoch date
 	 * @param name Credit Curve Name
@@ -283,7 +296,7 @@ public class ScenarioCreditCurveBuilder {
 	 * @return The <i>CreditCurve</i> Instance
 	 */
 
-	public static final org.drip.state.credit.ExplicitBootCreditCurve Survival (
+	public static final ExplicitBootCreditCurve Survival (
 		final int startDate,
 		final String name,
 		final String currency,
@@ -291,7 +304,7 @@ public class ScenarioCreditCurveBuilder {
 		final double[] survivalProbabilityArray,
 		final double recovery)
 	{
-		if (!NumberUtil.IsValid (recovery)) {
+		if (!NumberUtil.IsValid (recovery) || 0 == survivalProbabilityArray.length) {
 			return null;
 		}
 
@@ -306,10 +319,12 @@ public class ScenarioCreditCurveBuilder {
 
 			for (int survivalProbabilityArrayIndex = 0;
 				survivalProbabilityArrayIndex < survivalProbabilityArray.length;
-				++survivalProbabilityArrayIndex) {
+				++survivalProbabilityArrayIndex)
+			{
 				if (!NumberUtil.IsValid (survivalProbabilityArray[survivalProbabilityArrayIndex]) ||
 					survivalDateArray[survivalProbabilityArrayIndex] <= periodBeginDate ||
-					beginSurvival < survivalProbabilityArray[survivalProbabilityArrayIndex]) {
+					beginSurvival < survivalProbabilityArray[survivalProbabilityArrayIndex])
+				{
 					return null;
 				}
 
@@ -339,7 +354,7 @@ public class ScenarioCreditCurveBuilder {
 	}
 
 	/**
-	 * Create a CreditCurve Instance from the Input Array of Survival Probabilities
+	 * Create a <i>CreditCurve</i> Instance from the Input Array of Survival Probabilities #2
 	 * 
 	 * @param startDate Curve epoch date
 	 * @param name Credit Curve Name
@@ -348,10 +363,10 @@ public class ScenarioCreditCurveBuilder {
 	 * @param survivalProbabilityArray Array of Survival Probabilities
 	 * @param recovery Curve recovery
 	 * 
-	 * @return The CreditCurve Instance
+	 * @return The <i>CreditCurve</i> Instance
 	 */
 
-	public static final org.drip.state.credit.ExplicitBootCreditCurve Survival (
+	public static final ExplicitBootCreditCurve Survival (
 		final int startDate,
 		final String name,
 		final String currency,
@@ -359,16 +374,18 @@ public class ScenarioCreditCurveBuilder {
 		final double[] survivalProbabilityArray,
 		final double recovery)
 	{
-		if (null == survivalTenorArray) {
+		if (null == survivalTenorArray || 0 == survivalTenorArray.length) {
 			return null;
 		}
 
 		JulianDate spotDate = new JulianDate (startDate);
 
-		int survivalTenorCount = survivalTenorArray.length;
-		int[] survivalDateArray = new int[survivalTenorCount];
+		int[] survivalDateArray = new int[survivalTenorArray.length];
 
-		for (int survivalTenorIndex = 0; survivalTenorIndex < survivalTenorCount; ++survivalTenorIndex) {
+		for (int survivalTenorIndex = 0;
+			survivalTenorIndex < survivalTenorArray.length;
+			++survivalTenorIndex)
+		{
 			JulianDate tenorDate = spotDate.addTenor (survivalTenorArray[survivalTenorIndex]);
 
 			if (null == tenorDate) {
@@ -391,10 +408,10 @@ public class ScenarioCreditCurveBuilder {
 	 * @param hazardDate Date
 	 * @param recovery Curve recovery
 	 * 
-	 * @return CreditCurve instance
+	 * @return <i>CreditCurve</i> instance
 	 */
 
-	public static final org.drip.state.credit.ExplicitBootCreditCurve Hazard (
+	public static final ExplicitBootCreditCurve Hazard (
 		final int startDate,
 		final String name,
 		final String currency,
@@ -402,8 +419,10 @@ public class ScenarioCreditCurveBuilder {
 		final int hazardDate,
 		final double recovery)
 	{
-		if (!NumberUtil.IsValid (startDate) || !NumberUtil.IsValid (hazardRate) ||
-			!NumberUtil.IsValid (recovery)) {
+		if (!NumberUtil.IsValid (startDate) ||
+			!NumberUtil.IsValid (hazardRate) ||
+			!NumberUtil.IsValid (recovery))
+		{
 			return null;
 		}
 
@@ -444,7 +463,7 @@ public class ScenarioCreditCurveBuilder {
 	 * @param hazardRateArray Array of hazard rates
 	 * @param recovery Curve recovery
 	 * 
-	 * @return CreditCurve instance
+	 * @return <i>CreditCurve</i> instance
 	 */
 
 	public static final ExplicitBootCreditCurve Hazard (
@@ -455,8 +474,13 @@ public class ScenarioCreditCurveBuilder {
 		final double[] hazardRateArray,
 		final double recovery)
 	{
-		if (null == startDate || null == hazardRateArray || null == dateArray ||
-			hazardRateArray.length != dateArray.length || !NumberUtil.IsValid (recovery)) {
+		if (null == startDate ||
+			null == hazardRateArray ||
+			null == dateArray ||
+			0 == dateArray.length ||
+			hazardRateArray.length != dateArray.length ||
+			!NumberUtil.IsValid (recovery))
+		{
 			return null;
 		}
 

@@ -13,6 +13,14 @@ import org.drip.specialfunction.scaledexponential.RelaxationTimeDistributionSeri
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -112,13 +120,14 @@ import org.drip.specialfunction.scaledexponential.RelaxationTimeDistributionSeri
  * 		</li>
  * 	</ul>
  *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/scaledexponential/README.md">Scaled Exponential Function - Estimates/Moments</a></li>
- *  </ul>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/scaledexponential/README.md">Scaled Exponential Function - Estimates/Moments</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -143,35 +152,32 @@ public class GFunctionHalfBeta
 		int termCount = 100;
 		double[] tArray =
 		{
-			 0.50,
-			 1.00,
-			 1.50,
-			 2.00,
-			 2.50,
-			 3.00,
-			 3.50,
-			 4.00,
-			 4.50,
-			 5.00,
-			 5.50,
-			 6.00,
-			 6.50,
-			 7.00,
-			 7.50,
-			 8.00,
-			 8.50,
-			 9.00,
-			 9.50,
-			10.00,
+			 0.5,
+			 1.0,
+			 1.5,
+			 2.0,
+			 2.5,
+			 3.0,
+			 3.5,
+			 4.0,
+			 4.5,
+			 5.0,
+			 5.5,
+			 6.0,
+			 6.5,
+			 7.0,
+			 7.5,
+			 8.0,
+			 8.5,
+			 9.0,
+			 9.5,
+			10.0,
 		};
 
 		R1ToR1 gammaEstimator = new NemesAnalytic (null);
 
-		R1ToR1 gFunctionSeries = RelaxationTimeDistributionSeriesEstimator.Standard (
-			0.5,
-			gammaEstimator,
-			termCount
-		).gFunction();
+		R1ToR1 gFunctionSeries =
+			RelaxationTimeDistributionSeriesEstimator.Standard (0.5, gammaEstimator, termCount).gFunction();
 
 		R1ToR1 gFunctionHalfBeta = RelaxationTimeDistributionEstimator.GFunctionHalfBeta();
 
@@ -191,8 +197,7 @@ public class GFunctionHalfBeta
 
 		System.out.println ("\t|----------------------------------------||");
 
-		for (double t : tArray)
-		{
+		for (double t : tArray) {
 			System.out.println (
 				"\t| [" + FormatUtil.FormatDouble (t, 2, 2, 1., false) + "] => " +
 				FormatUtil.FormatDouble (gFunctionSeries.evaluate (t), 1, 10, 1., false) + " | " +

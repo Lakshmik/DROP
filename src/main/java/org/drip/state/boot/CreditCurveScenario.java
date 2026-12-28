@@ -24,6 +24,11 @@ import org.drip.state.nonlinear.NonlinearCurveBuilder;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -107,23 +112,16 @@ import org.drip.state.nonlinear.NonlinearCurveBuilder;
 
 /**
  * <i>CreditCurveScenario</i> uses the hazard rate calibration instruments along with the component
- * calibrator to produce scenario hazard rate curves. CreditCurveScenario typically first constructs the
- * actual curve calibrator instance to localize the intelligence around curve construction. It then uses this
- * curve calibrator instance to build individual curves or the sequence of node bumped scenario curves. The
- * curves in the set may be an array, or tenor-keyed. It exposes the following functions:
+ * 	calibrator to produce scenario hazard rate curves. CreditCurveScenario typically first constructs the
+ * 	actual curve calibrator instance to localize the intelligence around curve construction. It then uses
+ * 	this curve calibrator instance to build individual curves or the sequence of node bumped scenario curves.
+ *  The curves in the set may be an array, or tenor-keyed. It exposes the following functions:
  *
  *  <ul>
  * 		<li>Calibrate a credit curve</li>
  * 		<li>Create an array of tenor bumped credit curves</li>
  * 		<li>Create an tenor named map of tenor bumped credit curves</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -162,7 +160,8 @@ public class CreditCurveScenario
 	{
 		if (!(calibratableComponent instanceof CreditDefaultSwap) || (
 			!"FlatSpread".equalsIgnoreCase (measure) && !"QuotedSpread".equalsIgnoreCase (measure)
-		)) {
+		))
+		{
 			return new TranslatedQuoteMeasure (measure, quote);
 		}
 
@@ -176,10 +175,8 @@ public class CreditCurveScenario
 				quote
 			);
 
-		return null == quotedSpreadMeasureMap ? null : new TranslatedQuoteMeasure (
-			"Upfront",
-			quotedSpreadMeasureMap.get ("Upfront")
-		);
+		return null == quotedSpreadMeasureMap ?
+			null : new TranslatedQuoteMeasure ("Upfront", quotedSpreadMeasureMap.get ("Upfront"));
 	}
 
 	/**
@@ -201,7 +198,7 @@ public class CreditCurveScenario
 	 * @return CreditCurve Instance
 	 */
 
-	public static final org.drip.state.credit.CreditCurve Standard (
+	public static final CreditCurve Standard (
 		final String name,
 		final ValuationParams valuationParams,
 		final CalibratableComponent[] calibratableComponentArray,
@@ -215,21 +212,26 @@ public class CreditCurveScenario
 		final ValuationCustomizationParams valuationCustomizationParams,
 		final CalibrationParams calibrationParams)
 	{
-		if (null == valuationParams || null == calibratableComponentArray || null == calibrationQuoteArray ||
-			null == calibrationMeasureArray || null == discountCurve) {
+		if (null == valuationParams ||
+			null == calibratableComponentArray ||
+			null == calibrationQuoteArray ||
+			null == calibrationMeasureArray ||
+			null == discountCurve)
+		{
 			return null;
 		}
 
-		int componentCount = calibratableComponentArray.length;
-		double hazardRateArray[] = new double[componentCount];
-		int dateArray[] = new int[componentCount];
+		int dateArray[] = new int[calibratableComponentArray.length];
+		double hazardRateArray[] = new double[calibratableComponentArray.length];
 
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount ||
-			calibrationMeasureArray.length != componentCount) {
+		if (0 == calibratableComponentArray.length ||
+			calibrationQuoteArray.length != calibratableComponentArray.length ||
+			calibrationMeasureArray.length != calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
 			if (null == calibratableComponentArray[componentIndex]) {
 				return null;
 			}
@@ -255,7 +257,7 @@ public class CreditCurveScenario
 			CreditPricerParams.PERIOD_DISCRETIZATION_DAY_STEP
 		);
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
 			TranslatedQuoteMeasure translatedQuoteMeasure = TranslateQuoteMeasure (
 				calibratableComponentArray[componentIndex],
 				valuationParams,
@@ -266,11 +268,7 @@ public class CreditCurveScenario
 				calibrationQuoteArray[componentIndex]
 			);
 
-			if (null == translatedQuoteMeasure) {
-				return null;
-			}
-
-			if (!NonlinearCurveBuilder.CreditCurve (
+			if (null == translatedQuoteMeasure || !NonlinearCurveBuilder.CreditCurve (
 				valuationParams,
 				calibratableComponentArray[componentIndex],
 				translatedQuoteMeasure._quote,
@@ -339,23 +337,31 @@ public class CreditCurveScenario
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == valuationParams || null == calibratableComponentArray || null == calibrationQuoteArray ||
-			null == calibrationMeasureArray || null == discountCurve) {
+		if (null == valuationParams ||
+			null == calibratableComponentArray ||
+			null == calibrationQuoteArray ||
+			null == calibrationMeasureArray ||
+			null == discountCurve ||
+			0 == calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		int componentCount = calibratableComponentArray.length;
-		CreditCurve[] creditCurveArray = new CreditCurve[componentCount];
+		CreditCurve[] creditCurveArray = new CreditCurve[calibratableComponentArray.length];
 
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount ||
-			calibrationMeasureArray.length != componentCount) {
+		if (calibrationQuoteArray.length != calibratableComponentArray.length ||
+			calibrationMeasureArray.length != calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
-			double[] tenorQuoteArray = new double[componentCount];
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
+			double[] tenorQuoteArray = new double[calibratableComponentArray.length];
 
-			for (int bumpComponentIndex = 0; bumpComponentIndex < componentCount; ++bumpComponentIndex) {
+			for (int bumpComponentIndex = 0;
+				bumpComponentIndex < calibratableComponentArray.length;
+				++bumpComponentIndex)
+			{
 				tenorQuoteArray[bumpComponentIndex] += calibrationQuoteArray[bumpComponentIndex] +
 					(bumpComponentIndex == componentIndex ? bump : 0.);
 			}
@@ -375,7 +381,8 @@ public class CreditCurveScenario
 					valuationCustomizationParams,
 					null
 				)
-			)) {
+			))
+			{
 				return null;
 			}
 		}
@@ -416,25 +423,32 @@ public class CreditCurveScenario
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == valuationParams || null == calibratableComponentArray || null == calibrationQuoteArray ||
-			null == calibrationMeasureArray || null == discountCurve) {
+		if (null == valuationParams ||
+			null == calibratableComponentArray ||
+			null == calibrationQuoteArray ||
+			null == calibrationMeasureArray ||
+			null == discountCurve ||
+			0 == calibratableComponentArray.length)
+		{
 			return null;
 		}
 
-		int componentCount = calibratableComponentArray.length;
-
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount ||
-			calibrationMeasureArray.length != componentCount) {
+		if (calibrationQuoteArray.length != calibratableComponentArray.length ||
+			calibrationMeasureArray.length != calibratableComponentArray.length)
+		{
 			return null;
 		}
 
 		CaseInsensitiveTreeMap<CreditCurve> tenorCreditCurveMap = new CaseInsensitiveTreeMap<CreditCurve>();
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < calibratableComponentArray.length; ++componentIndex) {
 			CreditCurve creditCurve = null;
-			double[] tenorQuoteArray = new double[componentCount];
+			double[] tenorQuoteArray = new double[calibratableComponentArray.length];
 
-			for (int bumpComponentIndex = 0; bumpComponentIndex < componentCount; ++bumpComponentIndex) {
+			for (int bumpComponentIndex = 0;
+				bumpComponentIndex < calibratableComponentArray.length;
+				++bumpComponentIndex)
+			{
 				tenorQuoteArray[bumpComponentIndex] = calibrationQuoteArray[bumpComponentIndex] +
 					(bumpComponentIndex == componentIndex ? bump : 0.);
 			}
@@ -454,7 +468,8 @@ public class CreditCurveScenario
 					valuationCustomizationParams,
 					null
 				)
-			)) {
+			))
+			{
 				return null;
 			}
 

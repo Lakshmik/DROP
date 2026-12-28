@@ -288,13 +288,11 @@ public class OASTermStructure
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
 
 		for (double time : timeToCalibrationYieldMapInput.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (time, timeToCalibrationYieldMapInput.get (time));
+			kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (
+				time,
+				timeToCalibrationYieldMapInput.get (time)
+			);
 		}
-
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
 
 		TreeMap<Double, Double> timeToYieldBasisMap = TimeToYieldBasisMap();
 
@@ -320,14 +318,17 @@ public class OASTermStructure
 			ProxyBondEvaluator proxyBond =
 				ProxyBondEvaluator.Callable (endTime, bondCoupon, callPriceSchedule);
 
+			kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+			kalotayWilliamsFabozzi.segmentForwardYieldStates();
+
 			double basePrice = proxyBond.valueGrid (null, kalotayWilliamsFabozzi).pv();
 
 			kalotayWilliamsFabozzi.applyBasisYield (0.0001 * timeToYieldBasisMap.get (endTime));
 
-			kalotayWilliamsFabozzi.applySegmentBaseYield (
-				annualizedForwardYieldVolatility,
-				KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-			);
+			kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+			kalotayWilliamsFabozzi.segmentForwardYieldStates();
 
 			double bumpedPrice = proxyBond.valueGrid (null, kalotayWilliamsFabozzi).pv();
 
@@ -350,11 +351,10 @@ public class OASTermStructure
 					4,
 					100.
 				) + " |" + FormatUtil.FormatDouble (
-					new BondPriceFunction (
+					BondPriceFunction.Standard (
 						proxyBond,
 						kalotayWilliamsFabozzi,
-						annualizedForwardYieldVolatility,
-						null
+						annualizedForwardYieldVolatility
 					).yieldBasisForPrice (
 						null,
 						bumpedPrice

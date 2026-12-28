@@ -197,30 +197,16 @@ public class MSRBCurve
 		return timeToCalibrationYieldMap;
 	}
 
-	/**
-	 * Entry Point
-	 * 
-	 * @param argumentArray Command Line Argument Array
-	 * 
-	 * @throws Exception Thrown on Error/Exception Situation
-	 */
-
-	public static final void main (
-		final String[] argumentArray)
-		throws Exception
+	private static final TreeMap<Double, CalibrationSegmentElastic> TradeWebCurve (
+		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi)
 	{
-		EnvManager.InitEnv ("");
-
-		double bondCoupon = 0.05;
-		double callTimeNode = 10.;
-		double annualizedForwardYieldVolatility = 0.1;
-
 		TreeMap<Double, Double> timeToCalibrationYieldMapInput = TimeToCalibrationYieldMapInput();
 
-		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
-
 		for (double time : timeToCalibrationYieldMapInput.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (time, timeToCalibrationYieldMapInput.get (time));
+			kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (
+				time,
+				timeToCalibrationYieldMapInput.get (time)
+			);
 		}
 
 		System.out.println ("\t|----------------------------------------------------------------||");
@@ -237,22 +223,22 @@ public class MSRBCurve
 
 		System.out.println ("\t|----------------------------------------------------------------||");
 
-		TreeMap<Double, CalibrationSegmentElastic> timeToZeroVolatilityPeriodStateMap =
+		TreeMap<Double, CalibrationSegmentElastic> pillarTimeToCalibrationSegmentElasticMap =
 			kalotayWilliamsFabozzi.pillarTimeToCalibrationSegmentElasticMap();
 
-		for (Double endTime : timeToZeroVolatilityPeriodStateMap.keySet()) {
-			CalibrationSegmentElastic zeroVolatilityPeriodState =
-				timeToZeroVolatilityPeriodStateMap.get (endTime);
+		for (Double endTime : pillarTimeToCalibrationSegmentElasticMap.keySet()) {
+			CalibrationSegmentElastic calibrationSegmentElastic =
+				pillarTimeToCalibrationSegmentElasticMap.get (endTime);
 
 			System.out.println (
-				"\t| " + zeroVolatilityPeriodState.inelastic() + " => " + FormatUtil.FormatDouble (
-					zeroVolatilityPeriodState.marketYield(),
+				"\t| " + calibrationSegmentElastic.inelastic() + " => " + FormatUtil.FormatDouble (
+					calibrationSegmentElastic.marketYield(),
 					1,
 					4,
 					100.,
 					false
 				) + "% | " + FormatUtil.FormatDouble (
-					zeroVolatilityPeriodState.forwardYield(),
+					calibrationSegmentElastic.forwardYield(),
 					1,
 					4,
 					100.,
@@ -263,7 +249,18 @@ public class MSRBCurve
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
 
-		System.out.println ("\t| NODE FORWARD RATES - BASE OFF OF UNADJUSTED MARKET CUMULATIVE");
+		return pillarTimeToCalibrationSegmentElasticMap;
+	}
+
+	private static final void NodeForwardRatesFromMarketYield (
+		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi,
+		final double annualizedForwardYieldVolatility,
+		final TreeMap<Double, CalibrationSegmentElastic> calibrationSegmentElasticMap)
+		throws Exception
+	{
+		System.out.println ("\t|--------------------------------------------------------------------------");
+
+		System.out.println ("\t| NODE FORWARD RATES FROM MARKET YIELD");
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
 
@@ -275,31 +272,25 @@ public class MSRBCurve
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_UNADJUSTED_SEGMENT_YIELD
-		);
-
-		TreeMap<Double, List<SegmentElastic>> timeToProjectedPeriodStateMap =
+		TreeMap<Double, List<SegmentElastic>> pillarTimeToSegmentElasticListMap =
 			kalotayWilliamsFabozzi.pillarTimeToSegmentElasticListMap();
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
 
-		for (double endTime : timeToProjectedPeriodStateMap.keySet()) {
-			List<SegmentElastic> kalotayWilliamsFabozziPeriodStateList =
-				timeToProjectedPeriodStateMap.get (endTime);
+		for (double endTime : pillarTimeToSegmentElasticListMap.keySet()) {
+			List<SegmentElastic> segmentElasticList = pillarTimeToSegmentElasticListMap.get (endTime);
 
-			String dump = "\t|" + kalotayWilliamsFabozziPeriodStateList.get (0).inelastic() + " =>" +
+			String dump = "\t|" + segmentElasticList.get (0).inelastic() + " =>" +
 				FormatUtil.FormatDouble (
-					timeToZeroVolatilityPeriodStateMap.get (endTime).forwardYield(),
+					calibrationSegmentElasticMap.get (endTime).forwardYield(),
 					1,
 					3,
 					100.
 				) + "% || ";
 
-			for (int i = 0; i < kalotayWilliamsFabozziPeriodStateList.size(); ++i) {
+			for (int stateIndex = 0; stateIndex < segmentElasticList.size(); ++stateIndex) {
 				dump += FormatUtil.FormatDouble (
-					kalotayWilliamsFabozziPeriodStateList.get (i).forwardYield(),
+					segmentElasticList.get (stateIndex).forwardYield(),
 					1,
 					3,
 					100.
@@ -312,67 +303,15 @@ public class MSRBCurve
 		System.out.println ("\t|--------------------------------------------------------------------------");
 
 		System.out.println();
+	}
 
-		System.out.println ("\t|--------------------------------------------------------------------------");
-
-		System.out.println ("\t| NODE FORWARD RATES - BASE OFF OF ADJUSTED MARKET CUMULATIVE");
-
-		System.out.println ("\t|--------------------------------------------------------------------------");
-
-		System.out.println ("\t|    - Period");
-
-		System.out.println ("\t|    - Forward Yield");
-
-		System.out.println ("\t|    - Projected Node Forward Rates");
-
-		System.out.println ("\t|    - Expected Forward Yield");
-
-		System.out.println ("\t|--------------------------------------------------------------------------");
-
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
-
-		timeToProjectedPeriodStateMap = kalotayWilliamsFabozzi.pillarTimeToSegmentElasticListMap();
-
-		System.out.println ("\t|--------------------------------------------------------------------------");
-
-		for (double endTime : timeToProjectedPeriodStateMap.keySet()) {
-			List<SegmentElastic> kalotayWilliamsFabozziPeriodStateList =
-				timeToProjectedPeriodStateMap.get (endTime);
-
-			String dump = "\t|" + kalotayWilliamsFabozziPeriodStateList.get (0).inelastic() + " =>" +
-				FormatUtil.FormatDouble (
-					timeToZeroVolatilityPeriodStateMap.get (endTime).forwardYield(),
-					1,
-					3,
-					100.
-				) + "% || ";
-
-			double cumulativeForwardYield = 0.;
-
-			int vertexStateRealizationCount = kalotayWilliamsFabozziPeriodStateList.size();
-
-			for (int i = 0; i < vertexStateRealizationCount; ++i) {
-				double forwardYield = kalotayWilliamsFabozziPeriodStateList.get (i).forwardYield();
-
-				cumulativeForwardYield += forwardYield;
-
-				dump += FormatUtil.FormatDouble (forwardYield, 1, 3, 100.) + "% |";
-			}
-
-			System.out.println (
-				dump + "|"  +
-					FormatUtil.FormatDouble (
-						cumulativeForwardYield / vertexStateRealizationCount,
-						1,
-						3,
-						100.
-					) + "% || "
-			);
-		}
-
+	private static final TreeMap<Double, Double> CalibrationBondRepricing (
+		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi,
+		final TreeMap<Double, Double> timeToCalibrationYieldMapInput,
+		final double callTimeNode,
+		final double bondCoupon)
+		throws Exception
+	{
 		System.out.println ("\t|-----------------------------------------||");
 
 		System.out.println ("\t|       CALIBRATION BOND RE-PRICING       ||");
@@ -424,12 +363,17 @@ public class MSRBCurve
 
 		System.out.println();
 
-		System.out.println ("\t|--------------------------------------------------------------------------");
+		return callPriceSchedule;
+	}
 
-		System.out.println ("\t| CALIBRATION BOND FORWARD NODE POINTS");
-
-		System.out.println ("\t|--------------------------------------------------------------------------");
-
+	private static final void BondPriceNodes (
+		final KalotayWilliamsFabozzi kalotayWilliamsFabozzi,
+		final TreeMap<Double, Double> timeToCalibrationYieldMapInput,
+		final double callTimeNode,
+		final double bondCoupon,
+		final TreeMap<Double, Double> callPriceSchedule)
+		throws Exception
+	{
 		for (double maturityTime : timeToCalibrationYieldMapInput.keySet()) {
 			System.out.println ("\t|----------------------------------------------------------------------");
 
@@ -441,26 +385,85 @@ public class MSRBCurve
 				ProxyBondEvaluator.Bullet (maturityTime, bondCoupon) :
 				ProxyBondEvaluator.Callable (maturityTime, bondCoupon, callPriceSchedule);
 
-			TreeMap<Double, List<Double>> projectedBondValueListMap =
+			TreeMap<Double, List<Double>> timetoPVListMap =
 				proxyBond.valueGrid (null, kalotayWilliamsFabozzi).timetoPVListMap();
 
-			for (double periodStartTime : projectedBondValueListMap.descendingKeySet()) {
-				String dump = "\t|" + FormatUtil.FormatDouble (periodStartTime, 2, 0, 1.) + " => ";
+			for (double periodStartTime : timetoPVListMap.descendingKeySet()) {
+				String dump = "\t|" + FormatUtil.FormatDouble (periodStartTime, 2, 0, 1.) + " =>";
 
-				List<Double> projectedBondValueList = projectedBondValueListMap.get (periodStartTime);
+				List<Double> projectedBondValueList = timetoPVListMap.get (periodStartTime);
 
-				for (int i = 0; i < projectedBondValueList.size(); ++i) {
-					dump += FormatUtil.FormatDouble (projectedBondValueList.get (i), 3, 3, 100., false) +
-						" | ";
+				for (int stateIndex = 0; stateIndex < projectedBondValueList.size(); ++stateIndex) {
+					dump += FormatUtil.FormatDouble (projectedBondValueList.get (stateIndex), 3, 3, 100.) +
+						" |";
 				}
 
 				System.out.println (dump);
 			}
 
 			System.out.println ("\t|----------------------------------------------------------------------");
+
+			System.out.println();
 		}
+	}
+
+	/**
+	 * Entry Point
+	 * 
+	 * @param argumentArray Command Line Argument Array
+	 * 
+	 * @throws Exception Thrown on Error/Exception Situation
+	 */
+
+	public static final void main (
+		final String[] argumentArray)
+		throws Exception
+	{
+		EnvManager.InitEnv ("");
+
+		double bondCoupon = 0.05;
+		double callTimeNode = 10.;
+		double annualizedForwardYieldVolatility = 0.1;
+
+		TreeMap<Double, Double> timeToCalibrationYieldMapInput = TimeToCalibrationYieldMapInput();
+
+		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
+
+		TreeMap<Double, CalibrationSegmentElastic> pillarTimeToCalibrationSegmentElasticMap =
+			TradeWebCurve (kalotayWilliamsFabozzi);
+
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.segmentForwardYieldStates();
+
+		System.out.println();
+
+		TreeMap<Double, Double> callPriceSchedule = CalibrationBondRepricing (
+			kalotayWilliamsFabozzi,
+			timeToCalibrationYieldMapInput,
+			callTimeNode,
+			bondCoupon
+		);
 
 		System.out.println ("\t|--------------------------------------------------------------------------");
+
+		System.out.println ("\t| CALIBRATION BOND FORWARD NODE POINTS");
+
+		System.out.println ("\t|--------------------------------------------------------------------------");
+
+		BondPriceNodes (
+			kalotayWilliamsFabozzi,
+			timeToCalibrationYieldMapInput,
+			callTimeNode,
+			bondCoupon,
+			callPriceSchedule
+		);
+
+		NodeForwardRatesFromMarketYield (
+			kalotayWilliamsFabozzi,
+			annualizedForwardYieldVolatility,
+			pillarTimeToCalibrationSegmentElasticMap
+		);
 
 		EnvManager.TerminateEnv();
 	}

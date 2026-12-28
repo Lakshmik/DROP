@@ -10,6 +10,14 @@ import org.drip.specialfunction.definition.ScaledExponentialEstimator;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -109,13 +117,14 @@ import org.drip.specialfunction.definition.ScaledExponentialEstimator;
  * 		</li>
  * 	</ul>
  *
- *	<br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/scaledexponential/README.md">Scaled Exponential Function - Estimates/Moments</a></li>
- *  </ul>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ComputationalCore.md">Computational Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FunctionAnalysisLibrary.md">Function Analysis Library</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/scaledexponential/README.md">Scaled Exponential Function - Estimates/Moments</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
@@ -174,31 +183,41 @@ public class KohlrauschFunctionEstimate
 			 5.0,
 		};
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|                                             SCALED EXPONENTIAL FUNCTION ESTIMATE                                             ||");
+		System.out.println (
+			"\t|                                             SCALED EXPONENTIAL FUNCTION ESTIMATE                                             ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|        L -> R:                                                                                                               ||");
+		System.out.println (
+			"\t|        L -> R:                                                                                                               ||"
+		);
 
-		System.out.println ("\t|                - Beta                                                                                                        ||");
+		System.out.println (
+			"\t|                - Beta                                                                                                        ||"
+		);
 
-		System.out.println ("\t|                - Values for different t                                                                                      ||");
+		System.out.println (
+			"\t|                - Values for different t                                                                                      ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (double beta : betaArray)
-		{
-			ScaledExponentialEstimator scaledExponentialEstimator = new ScaledExponentialEstimator (
-				beta,
-				1.
-			);
+		for (double beta : betaArray) {
+			ScaledExponentialEstimator scaledExponentialEstimator =
+				new ScaledExponentialEstimator (beta, 1.);
 
 			String display = "\t| [" + FormatUtil.FormatDouble (beta, 1, 1, 1., false) + "] => ";
 
-			for (double t : tArray)
-			{
+			for (double t : tArray) {
 				display = display + " " + FormatUtil.FormatDouble (
 					scaledExponentialEstimator.evaluate (t), 1, 8, 1., false
 				) + " |";
@@ -207,7 +226,9 @@ public class KohlrauschFunctionEstimate
 			System.out.println (display + "|");
 		}
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

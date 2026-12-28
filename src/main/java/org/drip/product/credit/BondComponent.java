@@ -14748,6 +14748,10 @@ public class BondComponent extends org.drip.product.definition.Bond implements
 		final double dblPrice)
 		throws java.lang.Exception
 	{
+		if (null == _floaterSetting && 1. == dblPrice) {
+			return _couponSetting.couponRate();
+		}
+
 		return new BondCalibrator (this, false).calibrateYieldFromPrice (valParams, csqc, vcp, iWorkoutDate,
 			dblWorkoutFactor, dblPrice);
 	}
@@ -16946,7 +16950,9 @@ public class BondComponent extends org.drip.product.definition.Bond implements
 		final org.drip.param.market.CurveSurfaceQuoteContainer csqs,
 		final org.drip.param.valuation.ValuationCustomizationParams vcp)
 	{
-		if (null == valParams || null == csqs) return null;
+		if (null == valParams || null == csqs) {
+			return null;
+		}
 
 		if (null != pricerParams) {
 			org.drip.param.definition.CalibrationParams calibParams = pricerParams.calibParams();
@@ -16955,21 +16961,26 @@ public class BondComponent extends org.drip.product.definition.Bond implements
 				org.drip.analytics.support.CaseInsensitiveTreeMap<java.lang.Double> mapCalibMeasures =
 					calibMeasures (valParams, pricerParams, csqs, vcp);
 
-				if (null != mapCalibMeasures && mapCalibMeasures.containsKey (calibParams.measure()))
+				if (null != mapCalibMeasures && mapCalibMeasures.containsKey (calibParams.measure())) {
 					return mapCalibMeasures;
+				}
 			}
 		}
 
 		org.drip.analytics.support.CaseInsensitiveTreeMap<java.lang.Double> mapMeasures = fairMeasures
 			(valParams, pricerParams, csqs, vcp);
 
-		if (null == mapMeasures) return null;
+		if (null == mapMeasures) {
+			return null;
+		}
 
 		java.lang.String strName = name();
 
 		org.drip.param.definition.ProductQuote pq = csqs.productQuote (strName);
 
-		if (null == pq) return mapMeasures;
+		if (null == pq) {
+			return mapMeasures;
+		}
 
 		int iMaturityDate = maturityDate().julian();
 

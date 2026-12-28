@@ -8,6 +8,7 @@ import java.util.Set;
 
 import org.drip.analytics.date.JulianDate;
 import org.drip.analytics.definition.LatentStateStatic;
+import org.drip.analytics.input.LatentStateShapePreservingCCIS;
 import org.drip.analytics.support.CaseInsensitiveTreeMap;
 import org.drip.analytics.support.CompositePeriodBuilder;
 import org.drip.function.r1tor1custom.QuadraticRationalShapeControl;
@@ -61,6 +62,11 @@ import org.drip.state.representation.LatentStateSpecification;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -172,13 +178,6 @@ import org.drip.state.representation.LatentStateSpecification;
  * 		<li>Create a Discount Curve from the Flat Yield</li>
  * 		<li>Create a discount curve from an array of dates/rates</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -192,6 +191,7 @@ import org.drip.state.representation.LatentStateSpecification;
 
 public class ScenarioDiscountCurveBuilder
 {
+
 	static class CompQuote
 	{
 		double _quote = Double.NaN;
@@ -421,13 +421,11 @@ public class ScenarioDiscountCurveBuilder
 				return null;
 			}
 
-			DiscountFactorDiscountCurve discountFactorDiscountCurve = new DiscountFactorDiscountCurve (
-				currency,
-				discountFactorSpan
-			);
+			DiscountFactorDiscountCurve discountFactorDiscountCurve =
+				new DiscountFactorDiscountCurve (currency, discountFactorSpan);
 
 			return discountFactorDiscountCurve.setCCIS (
-				new org.drip.analytics.input.LatentStateShapePreservingCCIS (
+				new LatentStateShapePreservingCCIS (
 					linearLatentStateCalibrator,
 					latentStateStretchSpecArray,
 					valuationParams,
@@ -476,8 +474,8 @@ public class ScenarioDiscountCurveBuilder
 
 		String smootheningQuantificationMetric = globalControlCurveParams.smootheningQuantificationMetric();
 
-		Map<Integer, Double> canonicalTruthnessMap = shapePreserverDiscountCurve.canonicalTruthness
-			(smootheningQuantificationMetric);
+		Map<Integer, Double> canonicalTruthnessMap =
+			shapePreserverDiscountCurve.canonicalTruthness (smootheningQuantificationMetric);
 
 		if (null == canonicalTruthnessMap) {
 			return null;
@@ -540,17 +538,17 @@ public class ScenarioDiscountCurveBuilder
 			MergedDiscountForwardCurve multiPassMergedDiscountForwardCurve = null;
 
 			if (LatentStateStatic.DISCOUNT_QM_DISCOUNT_FACTOR.equalsIgnoreCase
-				(smootheningQuantificationMetric)) {
+				(smootheningQuantificationMetric))
+			{
 				multiPassMergedDiscountForwardCurve = new DiscountFactorDiscountCurve (
 					name,
 					new OverlappingStretchSpan (multiSegmentSequence)
 				);
 			} else if (LatentStateStatic.DISCOUNT_QM_ZERO_RATE.equalsIgnoreCase
-				(smootheningQuantificationMetric)) {
-				multiPassMergedDiscountForwardCurve = new ZeroRateDiscountCurve (
-					name,
-					new OverlappingStretchSpan (multiSegmentSequence)
-				);
+				(smootheningQuantificationMetric))
+			{
+				multiPassMergedDiscountForwardCurve =
+					new ZeroRateDiscountCurve (name, new OverlappingStretchSpan (multiSegmentSequence));
 			}
 
 			return multiPassMergedDiscountForwardCurve;
@@ -594,8 +592,8 @@ public class ScenarioDiscountCurveBuilder
 
 		String smootheningQuantificationMetric = localControlCurveParams.smootheningQuantificationMetric();
 
-		Map<Integer, Double> canonicalTruthnessMap = shapePreserverDiscountCurve.canonicalTruthness
-			(smootheningQuantificationMetric);
+		Map<Integer, Double> canonicalTruthnessMap =
+			shapePreserverDiscountCurve.canonicalTruthness (smootheningQuantificationMetric);
 
 		if (null == canonicalTruthnessMap) {
 			return null;
@@ -668,17 +666,17 @@ public class ScenarioDiscountCurveBuilder
 			MergedDiscountForwardCurve multiPassDiscountCurve = null;
 
 			if (LatentStateStatic.DISCOUNT_QM_DISCOUNT_FACTOR.equalsIgnoreCase
-				(smootheningQuantificationMetric)) {
+				(smootheningQuantificationMetric))
+			{
 				multiPassDiscountCurve = new DiscountFactorDiscountCurve (
 					name,
 					new OverlappingStretchSpan (multiSegmentSequence)
 				);
 			} else if (LatentStateStatic.DISCOUNT_QM_ZERO_RATE.equalsIgnoreCase
-				(smootheningQuantificationMetric)) {
-				multiPassDiscountCurve = new ZeroRateDiscountCurve (
-					name,
-					new OverlappingStretchSpan (multiSegmentSequence)
-				);
+				(smootheningQuantificationMetric))
+			{
+				multiPassDiscountCurve =
+					new ZeroRateDiscountCurve (name, new OverlappingStretchSpan (multiSegmentSequence));
 			}
 
 			return multiPassDiscountCurve;
@@ -729,8 +727,11 @@ public class ScenarioDiscountCurveBuilder
 		final double epochResponse,
 		final boolean zeroSmooth)
 	{
-		if (null == name || name.isEmpty() || null == basisType || basisType.isEmpty() ||
-			null == valuationParams || null == functionSetBuilderParams) {
+		if (null == name || name.isEmpty() ||
+			null == basisType || basisType.isEmpty() ||
+			null == valuationParams ||
+			null == functionSetBuilderParams)
+		{
 			return null;
 		}
 
@@ -750,9 +751,12 @@ public class ScenarioDiscountCurveBuilder
 		int componentCount1 = null == calibrationComponentArray1 ? 0 : calibrationComponentArray1.length;
 		int componentCount2 = null == calibrationComponentArray2 ? 0 : calibrationComponentArray2.length;
 
-		if ((0 == componentCount1 && 0 == componentCount2) || componentCount1 != componentQuoteCount1 ||
-			componentCount2 != componentQuoteCount2 || componentCount1 != manifestMeasureCount1 ||
-			componentCount2 != manifestMeasureCount2) {
+		if ((0 == componentCount1 && 0 == componentCount2) ||
+			componentCount1 != componentQuoteCount1 ||
+			componentCount2 != componentQuoteCount2 ||
+			componentCount1 != manifestMeasureCount1 ||
+			componentCount2 != manifestMeasureCount2)
+		{
 			return null;
 		}
 
@@ -781,10 +785,14 @@ public class ScenarioDiscountCurveBuilder
 		}
 
 		if (null == forwardLabelMap || 0 == forwardLabelMap.size())
-			latentStateSpecificationArray = new LatentStateSpecification[] {fundingLatentStateSpecification};
+			latentStateSpecificationArray = new LatentStateSpecification[]
+			{
+				fundingLatentStateSpecification
+			};
 		else {
 			try {
-				latentStateSpecificationArray = new LatentStateSpecification[] {
+				latentStateSpecificationArray = new LatentStateSpecification[]
+				{
 					fundingLatentStateSpecification,
 					new LatentStateSpecification (
 						LatentStateStatic.LATENT_STATE_FORWARD,
@@ -814,7 +822,8 @@ public class ScenarioDiscountCurveBuilder
 							manifestMeasureArray1[componentIndex1],
 							calibrationQuoteArray1[componentIndex1]
 						)
-					) {
+					)
+					{
 						return null;
 					}
 
@@ -848,7 +857,8 @@ public class ScenarioDiscountCurveBuilder
 					if (null == productQuoteSet || !productQuoteSet.set (
 						manifestMeasureArray2[componentIndex2],
 						calibrationQuoteArray2[componentIndex2]
-					)) {
+					))
+					{
 						return null;
 					}
 
@@ -874,11 +884,18 @@ public class ScenarioDiscountCurveBuilder
 		}
 
 		if (null == latentStateStretchSpec1) {
-			latentStateStretchSpecArray = new LatentStateStretchSpec[] {latentStateStretchSpec2};
+			latentStateStretchSpecArray = new LatentStateStretchSpec[]
+			{
+				latentStateStretchSpec2
+			};
 		} else if (null == latentStateStretchSpec2) {
-			latentStateStretchSpecArray = new LatentStateStretchSpec[] {latentStateStretchSpec1};
+			latentStateStretchSpecArray = new LatentStateStretchSpec[]
+			{
+				latentStateStretchSpec1
+			};
 		} else {
-			latentStateStretchSpecArray = new LatentStateStretchSpec[] {
+			latentStateStretchSpecArray = new LatentStateStretchSpec[]
+			{
 				latentStateStretchSpec1,
 				latentStateStretchSpec2
 			};
@@ -1115,7 +1132,8 @@ public class ScenarioDiscountCurveBuilder
 				null != turnListDiscountFactor &&
 					!shapePreserverDiscountFactor.setTurns (turnListDiscountFactor)
 			)
-		) {
+		)
+		{
 			return null;
 		}
 
@@ -1202,7 +1220,8 @@ public class ScenarioDiscountCurveBuilder
 		}
 
 		for (int denseComponentIndex = denseComponentCount1; denseComponentIndex < totalDENSEComponentCount;
-			++denseComponentIndex) {
+			++denseComponentIndex)
+		{
 			calibrationMeasureArray[denseComponentIndex] = "Rate";
 			calibrationQuoteArray[denseComponentIndex] =
 				compQuoteArray2[denseComponentIndex - denseComponentCount1]._quote;
@@ -1356,22 +1375,16 @@ public class ScenarioDiscountCurveBuilder
 		final double[] discountFactorArray,
 		final SegmentCustomBuilderControl segmentCustomBuilderControl)
 	{
-		if (null == dateArray || null == startDate) {
+		if (null == dateArray || null == startDate || 0 == dateArray.length) {
 			return null;
 		}
 
-		int dateNodeCount = dateArray.length;
-
-		if (0 == dateNodeCount) {
-			return null;
-		}
-
-		double[] responseValueArray = new double[dateNodeCount + 1];
-		double[] predictorOrdinateArray = new double[dateNodeCount + 1];
+		double[] responseValueArray = new double[dateArray.length + 1];
+		double[] predictorOrdinateArray = new double[dateArray.length + 1];
 		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[dateNodeCount];
+			new SegmentCustomBuilderControl[dateArray.length];
 
-		for (int dateNodeIndex = 0; dateNodeIndex <= dateNodeCount; ++dateNodeIndex) {
+		for (int dateNodeIndex = 0; dateNodeIndex <= dateArray.length; ++dateNodeIndex) {
 			predictorOrdinateArray[dateNodeIndex] =
 				0 == dateNodeIndex ? startDate.julian() : dateArray[dateNodeIndex - 1];
 
@@ -1514,8 +1527,8 @@ public class ScenarioDiscountCurveBuilder
 				dateArray,
 				discountFactorArray,
 				new SegmentCustomBuilderControl (
-					MultiSegmentSequenceBuilder.BASIS_SPLINE_KAKLIS_PANDELIS, new
-					KaklisPandelisSetParams (2),
+					MultiSegmentSequenceBuilder.BASIS_SPLINE_KAKLIS_PANDELIS,
+					new KaklisPandelisSetParams (2),
 					SegmentInelasticDesignControl.Create (2, 2),
 					null,
 					null
@@ -1717,8 +1730,11 @@ public class ScenarioDiscountCurveBuilder
 		final int[] dateArray,
 		final double[] discountFactorArray)
 	{
-		if (null == dateArray || 0 == dateArray.length || null == discountFactorArray ||
-			dateArray.length != discountFactorArray.length || null == startDate) {
+		if (null == dateArray || 0 == dateArray.length ||
+			null == discountFactorArray ||
+			dateArray.length != discountFactorArray.length ||
+			null == startDate)
+		{
 			return null;
 		}
 
@@ -1728,7 +1744,9 @@ public class ScenarioDiscountCurveBuilder
 		double periodBegin = startDate.julian();
 
 		for (int dateArrayIndex = 0; dateArrayIndex < dateArray.length; ++dateArrayIndex) {
-			if (dateArray[dateArrayIndex] <= periodBegin) return null;
+			if (dateArray[dateArrayIndex] <= periodBegin) {
+				return null;
+			}
 
 			rateArray[dateArrayIndex] = 365.25 / (dateArray[dateArrayIndex] - periodBegin) *
 				Math.log (beginDiscountFactor / discountFactorArray[dateArrayIndex]);
@@ -1773,8 +1791,14 @@ public class ScenarioDiscountCurveBuilder
 			return null == startDate ? null : new FlatForwardDiscountCurve (
 				startDate,
 				currency,
-				new int[] {startDate.julian()},
-				new double[] {rate},
+				new int[]
+				{
+					startDate.julian()
+				},
+				new double[]
+				{
+					rate
+				},
 				false,
 				"",
 				-1
@@ -1809,8 +1833,14 @@ public class ScenarioDiscountCurveBuilder
 			return null == startDate ? null : new FlatForwardDiscountCurve (
 				startDate,
 				currency,
-				new int[] {startDate.julian()},
-				new double[] {rate},
+				new int[]
+				{
+					startDate.julian()
+				},
+				new double[]
+				{
+					rate
+				},
 				true,
 				compoundingDayCount,
 				compoundingFrequency
@@ -1845,8 +1875,14 @@ public class ScenarioDiscountCurveBuilder
 			return null == startDate || !NumberUtil.IsValid (yield) ? null : new FlatForwardDiscountCurve (
 				startDate,
 				currency,
-				new int[] {startDate.julian()},
-				new double[] {yield},
+				new int[]
+				{
+					startDate.julian()
+				},
+				new double[]
+				{
+					yield
+				},
 				true,
 				compoundingDayCount,
 				compoundingFrequency

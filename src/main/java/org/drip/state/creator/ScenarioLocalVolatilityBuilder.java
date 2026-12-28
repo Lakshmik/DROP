@@ -23,6 +23,11 @@ import org.drip.state.volatility.VolatilityCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -110,13 +115,6 @@ import org.drip.state.volatility.VolatilityCurve;
  * 		<li>Build an Instance of the Volatility Surface using custom wire span and surface splines</li>
  * 		<li>Construct a Scenario Market Surface off of cubic polynomial wire spline and cubic polynomial surface Spline</li>
  * </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -219,24 +217,21 @@ public class ScenarioLocalVolatilityBuilder
 			return null;
 		}
 
-		int strikeCount = strikeArray.length;
-		int maturityCount = maturityArray.length;
-		double[][] localVolatilityGrid = new double[strikeCount][maturityCount];
-		NodeStructure[] maturityAnchorNodeStructureArray = new NodeStructure[maturityCount];
+		double[][] localVolatilityGrid = new double[strikeArray.length][maturityArray.length];
+		NodeStructure[] maturityAnchorNodeStructureArray = new NodeStructure[maturityArray.length];
 
-		for (int maturityIndex = 0; maturityIndex < maturityCount; ++maturityIndex) {
+		for (int maturityIndex = 0; maturityIndex < maturityArray.length; ++maturityIndex) {
 			if (null == (
 				maturityAnchorNodeStructureArray[maturityIndex] =
-					callPriceMarketSurface.yAnchorTermStructure (
-						maturityArray[maturityIndex]
-					)
+					callPriceMarketSurface.yAnchorTermStructure (maturityArray[maturityIndex])
 				)
-			) {
+			)
+			{
 				return null;
 			}
 		}
 
-		for (int strikeIndex = 0; strikeIndex < strikeCount; ++strikeIndex) {
+		for (int strikeIndex = 0; strikeIndex < strikeArray.length; ++strikeIndex) {
 			NodeStructure strikeAnchorNodeStructure = callPriceMarketSurface.xAnchorTermStructure (
 				strikeArray[strikeIndex]
 			);
@@ -245,7 +240,7 @@ public class ScenarioLocalVolatilityBuilder
 				return null;
 			}
 
-			for (int maturityIndex = 0; maturityIndex < maturityCount; ++maturityIndex) {
+			for (int maturityIndex = 0; maturityIndex < maturityArray.length; ++maturityIndex) {
 				try {
 					localVolatilityGrid[strikeIndex][maturityIndex] = Math.sqrt (
 						(
@@ -309,20 +304,15 @@ public class ScenarioLocalVolatilityBuilder
 		final String[] tenorArray,
 		final double[][] nodeGrid)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] maturityArray = new double[tenorCount];
+		double[] maturityArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			maturityArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 

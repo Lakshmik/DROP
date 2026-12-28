@@ -9,6 +9,11 @@ import org.drip.state.identifier.ForwardLabel;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -94,16 +99,10 @@ import org.drip.state.identifier.ForwardLabel;
  *  <ul>
  * 		<li>Retrieve the Reference Index</li>
  * 		<li>Retrieve the Derived Index</li>
- * 		<li>Calculate the Basis to the given Date</li>
+ * 		<li>Calculate the Basis to the given Date #1</li>
+ * 		<li>Calculate the Basis to the given Date #2</li>
  * 		<li>Calculate the Basis to the given Tenor</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -135,7 +134,7 @@ public interface BasisEstimator
 	public abstract ForwardLabel derivedIndex();
 
 	/**
-	 * Calculate the Basis to the given Date
+	 * Calculate the Basis to the given Date #1
 	 * 
 	 * @param date Date
 	 * 
@@ -149,7 +148,7 @@ public interface BasisEstimator
 		throws Exception;
 
 	/**
-	 * Calculate the Basis to the given Date
+	 * Calculate the Basis to the given Date #2
 	 * 
 	 * @param date Date
 	 * 

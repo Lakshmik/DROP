@@ -21,6 +21,11 @@ import org.drip.state.repo.RepoCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -112,13 +117,6 @@ import org.drip.state.repo.RepoCurve;
  * 		<li>Create an Instance of the KLK Rational Quadratic Splined Repo Curve</li>
  * 		<li>Construct a Repo Curve using the Flat Repo Rate</li>
  * </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -154,21 +152,19 @@ public class ScenarioRepoCurveBuilder
 		final double[] repoRateArray,
 		final SegmentCustomBuilderControl segmentCustomBuilderControl)
 	{
-		if (null == spotDate || null == dateArray || null == repoRateArray) {
+		if (null == spotDate ||
+			null == dateArray || 0 == dateArray.length ||
+			null == repoRateArray || dateArray.length != repoRateArray.length)
+		{
 			return null;
 		}
 
-		int instrumentCount = dateArray.length;
-		int[] basisPredictorOrdinateArray = new int[instrumentCount + 1];
-		double[] basisResponseValueArray = new double[instrumentCount + 1];
+		int[] basisPredictorOrdinateArray = new int[dateArray.length + 1];
+		double[] basisResponseValueArray = new double[dateArray.length + 1];
 		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[instrumentCount];
+			new SegmentCustomBuilderControl[dateArray.length];
 
-		if (0 == instrumentCount || instrumentCount != repoRateArray.length) {
-			return null;
-		}
-
-		for (int instrumentIndex = 0; instrumentIndex <= instrumentCount; ++instrumentIndex) {
+		for (int instrumentIndex = 0; instrumentIndex <= dateArray.length; ++instrumentIndex) {
 			basisPredictorOrdinateArray[instrumentIndex] = 0 == instrumentIndex ?
 				spotDate.julian() : dateArray[instrumentIndex - 1];
 
@@ -479,8 +475,14 @@ public class ScenarioRepoCurveBuilder
 			return new FlatForwardRepoCurve (
 				epochDate,
 				component,
-				new int[] {epochDate},
-				new double[] {repoRate}
+				new int[]
+				{
+					epochDate
+				},
+				new double[]
+				{
+					repoRate
+				}
 			);
 		} catch (Exception e) {
 			e.printStackTrace();

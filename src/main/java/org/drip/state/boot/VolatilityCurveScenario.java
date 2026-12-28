@@ -22,6 +22,11 @@ import org.drip.state.volatility.VolatilityCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -101,20 +106,13 @@ import org.drip.state.volatility.VolatilityCurve;
 
 /**
  * <i>VolatilityCurveScenario</i> uses the Volatility calibration instruments along with the component
- * calibrator to produce scenario Volatility curves. It exposes the following functions:
+ * 	calibrator to produce scenario Volatility curves. It exposes the following functions:
  *
  *  <ul>
  * 		<li>Calibrate a Volatility Curve</li>
  * 		<li>Create an array of tenor bumped Volatility curves</li>
  * 		<li>Create an tenor named map of tenor bumped Volatility curves</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -126,7 +124,8 @@ import org.drip.state.volatility.VolatilityCurve;
  * @author Lakshmi Krishnamurthy
  */
 
-public class VolatilityCurveScenario {
+public class VolatilityCurveScenario
+{
 
 	/**
 	 * Calibrate a Volatility Curve
@@ -146,7 +145,7 @@ public class VolatilityCurveScenario {
 	 * @return VolatilityCurve Instance
 	 */
 
-	public static final org.drip.state.volatility.VolatilityCurve Standard (
+	public static final VolatilityCurve Standard (
 		final String name,
 		final ValuationParams valuationParams,
 		final LatentStateLabel underlyingLatentStateLabel,
@@ -159,22 +158,25 @@ public class VolatilityCurveScenario {
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == fraStandardCapFloorArray || null == calibrationQuoteArray ||
-			null == calibrationMeasureArray || null == discountCurve) {
+		if (null == fraStandardCapFloorArray ||
+			null == calibrationQuoteArray ||
+			null == calibrationMeasureArray ||
+			null == discountCurve)
+		{
 			return null;
 		}
 
-		int componentCount = fraStandardCapFloorArray.length;
-		int[] pillarDateArray = new int[componentCount];
-		double[] volatilityArray = new double[componentCount];
 		ExplicitBootVolatilityCurve explicitBootVolatilityCurve = null;
+		int[] pillarDateArray = new int[fraStandardCapFloorArray.length];
+		double[] volatilityArray = new double[fraStandardCapFloorArray.length];
 
-		if (0 == componentCount || calibrationQuoteArray.length != componentCount ||
-			calibrationMeasureArray.length != componentCount) {
+		if (calibrationQuoteArray.length != fraStandardCapFloorArray.length ||
+			calibrationMeasureArray.length != fraStandardCapFloorArray.length)
+		{
 			return null;
 		}
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < fraStandardCapFloorArray.length; ++componentIndex) {
 			if (null == fraStandardCapFloorArray[componentIndex]) {
 				return null;
 			}
@@ -199,7 +201,7 @@ public class VolatilityCurveScenario {
 			return null;
 		}
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < fraStandardCapFloorArray.length; ++componentIndex) {
 			try {
 				NonlinearCurveBuilder.VolatilityCurveNode (
 					valuationParams,
@@ -243,7 +245,7 @@ public class VolatilityCurveScenario {
 	 * @return Array of Volatility Curves
 	 */
 
-	public static final org.drip.state.volatility.VolatilityCurve[] Tenor (
+	public static final VolatilityCurve[] Tenor (
 		final String name,
 		final ValuationParams valuationParams,
 		final LatentStateLabel underlyingLatentStateLabel,
@@ -257,21 +259,19 @@ public class VolatilityCurveScenario {
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == fraStandardCapFloorArray || !NumberUtil.IsValid (bump)) {
+		if (null == fraStandardCapFloorArray ||
+			!NumberUtil.IsValid (bump) ||
+			0 == fraStandardCapFloorArray.length)
+		{
 			return null;
 		}
 
-		int componentCount = fraStandardCapFloorArray.length;
-		VolatilityCurve[] volatilityCurveArray = new VolatilityCurve[componentCount];
+		VolatilityCurve[] volatilityCurveArray = new VolatilityCurve[fraStandardCapFloorArray.length];
 
-		if (0 == componentCount) {
-			return null;
-		}
+		for (int componentIndex = 0; componentIndex < fraStandardCapFloorArray.length; ++componentIndex) {
+			double[] tenorQuoteArray = new double[fraStandardCapFloorArray.length];
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
-			double[] tenorQuoteArray = new double[componentCount];
-
-			for (int bumpIndex = 0; bumpIndex < componentCount; ++bumpIndex) {
+			for (int bumpIndex = 0; bumpIndex < fraStandardCapFloorArray.length; ++bumpIndex) {
 				tenorQuoteArray[bumpIndex] = calibrationQuoteArray[bumpIndex] +
 					(bumpIndex == componentIndex ? bump : 0.);
 			}
@@ -290,7 +290,8 @@ public class VolatilityCurveScenario {
 					latentStateFixingsContainer,
 					valuationCustomizationParams
 				)
-			)) {
+			))
+			{
 				return null;
 			}
 		}
@@ -331,24 +332,24 @@ public class VolatilityCurveScenario {
 		final LatentStateFixingsContainer latentStateFixingsContainer,
 		final ValuationCustomizationParams valuationCustomizationParams)
 	{
-		if (null == fraStandardCapFloorArray || !NumberUtil.IsValid (bump)) {
-			return null;
-		}
-
-		int componentCount = fraStandardCapFloorArray.length;
-
-		if (0 == componentCount) {
+		if (null == fraStandardCapFloorArray ||
+			!NumberUtil.IsValid (bump) ||
+			0 == fraStandardCapFloorArray.length)
+		{
 			return null;
 		}
 
 		CaseInsensitiveTreeMap<VolatilityCurve> tenorVolatilityCurveMap =
 			new CaseInsensitiveTreeMap<VolatilityCurve>();
 
-		for (int componentIndex = 0; componentIndex < componentCount; ++componentIndex) {
+		for (int componentIndex = 0; componentIndex < fraStandardCapFloorArray.length; ++componentIndex) {
 			VolatilityCurve volatilityCurve = null;
-			double[] tenorQuoteArray = new double[componentCount];
+			double[] tenorQuoteArray = new double[fraStandardCapFloorArray.length];
 
-			for (int bumpComponentIndex = 0; bumpComponentIndex < componentCount; ++bumpComponentIndex) {
+			for (int bumpComponentIndex = 0;
+				bumpComponentIndex < fraStandardCapFloorArray.length;
+				++bumpComponentIndex)
+			{
 				tenorQuoteArray[bumpComponentIndex] = calibrationQuoteArray[bumpComponentIndex] +
 					(bumpComponentIndex == componentIndex ? bump : 0.);
 			}
@@ -367,7 +368,8 @@ public class VolatilityCurveScenario {
 					latentStateFixingsContainer,
 					valuationCustomizationParams
 				)
-			)) {
+			))
+			{
 				return null;
 			}
 

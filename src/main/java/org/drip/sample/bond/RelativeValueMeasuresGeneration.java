@@ -29,6 +29,14 @@ import org.drip.state.govvie.GovvieCurve;
 import org.drip.state.identifier.ForwardLabel;
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -124,446 +132,449 @@ import org.drip.state.identifier.ForwardLabel;
  * 	</li>
  * </ul>
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
 
-public class RelativeValueMeasuresGeneration {
+public class RelativeValueMeasuresGeneration
+{
 
 	private static final FixFloatComponent OTCIRS (
-		final JulianDate dtSpot,
-		final String strCurrency,
-		final String strMaturityTenor,
-		final double dblCoupon)
+		final JulianDate spotDate,
+		final String currency,
+		final String maturityTenor,
+		final double coupon)
 	{
-		FixedFloatSwapConvention ffConv = IBORFixedFloatContainer.ConventionFromJurisdiction (
-			strCurrency,
+		return IBORFixedFloatContainer.ConventionFromJurisdiction (
+			currency,
 			"ALL",
-			strMaturityTenor,
+			maturityTenor,
 			"MAIN"
-		);
-
-		return ffConv.createFixFloatComponent (
-			dtSpot,
-			strMaturityTenor,
-			dblCoupon,
+		).createFixFloatComponent (
+			spotDate,
+			maturityTenor,
+			coupon,
 			0.,
 			1.
 		);
 	}
 
-	/*
-	 * Sample demonstrating creation of a rates curve from instruments
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static MergedDiscountForwardCurve BuildRatesCurveFromInstruments (
-		final JulianDate dtStart,
-		final String[] astrCashTenor,
-		final double[] adblCashRate,
-		final String[] astrIRSTenor,
-		final double[] adblIRSRate,
-		final double dblBump,
-		final String strCurrency)
+		final JulianDate startDate,
+		final String[] cashTenorArray,
+		final double[] cashRateArray,
+		final String[] irsTenorArray,
+		final double[] irsRateArray,
+		final double bump,
+		final String currency)
 		throws Exception
 	{
-		int iNumDCInstruments = astrCashTenor.length + adblIRSRate.length;
-		int aiDate[] = new int[iNumDCInstruments];
-		double adblRate[] = new double[iNumDCInstruments];
-		String astrCalibMeasure[] = new String[iNumDCInstruments];
-		double adblCompCalibValue[] = new double[iNumDCInstruments];
-		CalibratableComponent aCompCalib[] = new CalibratableComponent[iNumDCInstruments];
+		int intrumentCount = cashTenorArray.length + irsRateArray.length;
+		int dateArray[] = new int[intrumentCount];
+		double rateArray[] = new double[intrumentCount];
+		double calibrationValueArray[] = new double[intrumentCount];
+		String calibrationMeasureArray[] = new String[intrumentCount];
+		CalibratableComponent calibrationComponentArray[] = new CalibratableComponent[intrumentCount];
 
-		// Cash Calibration
+		JulianDate cashEffectiveDate = startDate.addBusDays (1, currency);
 
-		JulianDate dtCashEffective = dtStart.addBusDays (
-			1,
-			strCurrency
-		);
+		for (int cashIndex = 0; cashIndex < cashTenorArray.length; ++cashIndex) {
+			rateArray[cashIndex] = Double.NaN;
+			calibrationMeasureArray[cashIndex] = "Rate";
+			calibrationValueArray[cashIndex] = cashRateArray[cashIndex] + bump;
 
-		for (int i = 0; i < astrCashTenor.length; ++i) {
-			astrCalibMeasure[i] = "Rate";
-			adblRate[i] = java.lang.Double.NaN;
-			adblCompCalibValue[i] = adblCashRate[i] + dblBump;
-
-			aCompCalib[i] = SingleStreamComponentBuilder.Deposit (
-				dtCashEffective,
-				new JulianDate (aiDate[i] = dtCashEffective.addTenor (astrCashTenor[i]).julian()),
+			calibrationComponentArray[cashIndex] = SingleStreamComponentBuilder.Deposit (
+				cashEffectiveDate,
+				new JulianDate (
+					dateArray[cashIndex] = cashEffectiveDate.addTenor (cashTenorArray[cashIndex]).julian()
+				),
 				ForwardLabel.Create (
-					strCurrency,
-					astrCashTenor[i]
+					currency,
+					cashTenorArray[cashIndex]
 				)
 			);
 		}
 
-		// IRS Calibration
+		JulianDate irsEffectiveDate = startDate.addBusDays (2, currency);
 
-		JulianDate dtIRSEffective = dtStart.addBusDays (2, strCurrency);
+		for (int irsIndex = 0; irsIndex < irsTenorArray.length; ++irsIndex) {
+			rateArray[irsIndex + cashTenorArray.length] = Double.NaN;
+			calibrationMeasureArray[irsIndex + cashTenorArray.length] = "SwapRate";
+			calibrationValueArray[irsIndex + cashTenorArray.length] = irsRateArray[irsIndex] + bump;
 
-		for (int i = 0; i < astrIRSTenor.length; ++i) {
-			astrCalibMeasure[i + astrCashTenor.length] = "SwapRate";
-			adblRate[i + astrCashTenor.length] = java.lang.Double.NaN;
-			adblCompCalibValue[i + astrCashTenor.length] = adblIRSRate[i] + dblBump;
+			dateArray[irsIndex + cashTenorArray.length] =
+				irsEffectiveDate.addTenor (irsTenorArray[irsIndex]).julian();
 
-			aiDate[i + astrCashTenor.length] = dtIRSEffective.addTenor (astrIRSTenor[i]).julian();
-
-			aCompCalib[i + astrCashTenor.length] = OTCIRS (
-				dtIRSEffective,
-				strCurrency,
-				astrIRSTenor[i],
-				0.
-			);
+			calibrationComponentArray[irsIndex + cashTenorArray.length] =
+				OTCIRS (irsEffectiveDate, currency, irsTenorArray[irsIndex], 0.);
 		}
 
-		/*
-		 * Build the IR curve from the components, their calibration measures, and their calibration quotes.
-		 */
-
 		return ScenarioDiscountCurveBuilder.NonlinearBuild (
-			dtStart,
-			strCurrency,
-			aCompCalib,
-			adblCompCalibValue,
-			astrCalibMeasure,
+			startDate,
+			currency,
+			calibrationComponentArray,
+			calibrationValueArray,
+			calibrationMeasureArray,
 			null
 		);
 	}
 
-	/*
-	 * Sample demonstrating creation of a set of the on-the-run treasury bonds
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final TreasuryComponent[] OTRTreasurySet (
-		final JulianDate dt,
-		final String[] astrTenor,
-		final double[] adblCoupon)
+		final JulianDate date,
+		final String[] tenorArray,
+		final double[] couponArray)
 		throws Exception
 	{
-		TreasuryComponent aTreasury[] = new TreasuryComponent[astrTenor.length];
+		TreasuryComponent treasuryArray[] = new TreasuryComponent[tenorArray.length];
 
-		for (int i = 0; i < astrTenor.length; ++i)
-			aTreasury[i] = TreasuryBuilder.FromCode (
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
+			treasuryArray[tenorIndex] = TreasuryBuilder.FromCode (
 				"UST",
-				dt,
-				dt.addTenor (astrTenor[i]),
-				adblCoupon[i]
+				date,
+				date.addTenor (tenorArray[tenorIndex]),
+				couponArray[tenorIndex]
 			);
+		}
 
-		return aTreasury;
+		return treasuryArray;
 	}
 
-	/*
-	 * Sample demonstrating building of the treasury discount curve based off the on-the run instruments and their yields
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final GovvieCurve BuildOnTheRunGovvieCurve (
-		final JulianDate dt,
-		final Bond[] aTreasury,
-		final double[] adblYield)
+		final JulianDate date,
+		final Bond[] treasuryArray,
+		final double[] yieldArray)
 		throws Exception
 	{
 		return ScenarioGovvieCurveBuilder.CubicPolyShapePreserver (
 			"UST",
 			"UST",
-			aTreasury[0].currency(),
-			dt.julian(),
-			aTreasury,
-			adblYield,
+			treasuryArray[0].currency(),
+			date.julian(),
+			treasuryArray,
+			yieldArray,
 			"Yield"
 		);
 	}
 
-	/*
-	 * Put together a named map of treasury quotes
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final CaseInsensitiveTreeMap<ProductQuote> MakeTSYQuotes (
-		final String[] astrTSYTenor,
-		final double[] adblTSYYield)
+		final String[] treasuryTenorArray,
+		final double[] treasuryYieldArray)
 		throws Exception
 	{
-		CaseInsensitiveTreeMap<ProductQuote> mTSYQuotes = new CaseInsensitiveTreeMap<ProductQuote>();
+		CaseInsensitiveTreeMap<ProductQuote> treasuryQuoteMap = new CaseInsensitiveTreeMap<ProductQuote>();
 
-		for (int i = 0; i < astrTSYTenor.length; ++i) {
-			ProductMultiMeasure cmmq = new ProductMultiMeasure();
+		for (int treasuryTenorIndex = 0;
+			treasuryTenorIndex < treasuryTenorArray.length;
+			++treasuryTenorIndex)
+		{
+			ProductMultiMeasure productMultiMeasure = new ProductMultiMeasure();
 
-			cmmq.addQuote (
+			productMultiMeasure.addQuote (
 				"Yield",
-				new MultiSided (
-					"mid",
-					adblTSYYield[i],
-					Double.NaN
-				),
+				new MultiSided ("mid", treasuryYieldArray[treasuryTenorIndex], Double.NaN),
 				true
 			);
 
-			mTSYQuotes.put (
-				astrTSYTenor[i] + "ON",
-				cmmq
-			);
+			treasuryQuoteMap.put (treasuryTenorArray[treasuryTenorIndex] + "ON", productMultiMeasure);
 		}
 
-		return mTSYQuotes;
+		return treasuryQuoteMap;
 	}
 
-	/*
-	 * Print the Bond RV Measures
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final boolean PrintRVMeasures (
-		final String strPrefix,
-		final BondRVMeasures rv)
+		final String prefix,
+		final BondRVMeasures bondRVMeasures)
 	{
-		if (null == rv) return false;
+		if (null == bondRVMeasures) {
+			return false;
+		}
 
-		System.out.println (strPrefix + "ASW: " + FormatUtil.FormatDouble (rv.asw(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "ASW: " + FormatUtil.FormatDouble (bondRVMeasures.asw(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Bond Basis: " + FormatUtil.FormatDouble (rv.bondBasis(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "Bond Basis: " + FormatUtil.FormatDouble (bondRVMeasures.bondBasis(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Convexity: " + FormatUtil.FormatDouble (rv.convexity(), 0, 2, 1000000.));
+		System.out.println (
+			prefix + "Convexity: " + FormatUtil.FormatDouble (bondRVMeasures.convexity(), 0, 2, 1000000.)
+		);
 
-		System.out.println (strPrefix + "Credit Basis: " + FormatUtil.FormatDouble (rv.creditBasis(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "Credit Basis: " + FormatUtil.FormatDouble (bondRVMeasures.creditBasis(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Discount Margin: " + FormatUtil.FormatDouble (rv.discountMargin(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "Discount Margin: " +
+				FormatUtil.FormatDouble (bondRVMeasures.discountMargin(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "G Spread: " + FormatUtil.FormatDouble (rv.gSpread(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "G Spread: " + FormatUtil.FormatDouble (bondRVMeasures.gSpread(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "I Spread: " + FormatUtil.FormatDouble (rv.iSpread(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "I Spread: " + FormatUtil.FormatDouble (bondRVMeasures.iSpread(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Macaulay Duration: " + FormatUtil.FormatDouble (rv.macaulayDuration(), 0, 2, 1.));
+		System.out.println (
+			prefix + "Macaulay Duration: " +
+				FormatUtil.FormatDouble (bondRVMeasures.macaulayDuration(), 0, 2, 1.)
+		);
 
-		System.out.println (strPrefix + "Modified Duration: " + FormatUtil.FormatDouble (rv.modifiedDuration(), 0, 2, 10000.));
+		System.out.println (
+			prefix + "Modified Duration: " +
+				FormatUtil.FormatDouble (bondRVMeasures.modifiedDuration(), 0, 2, 10000.)
+		);
 
-		System.out.println (strPrefix + "OAS: " + FormatUtil.FormatDouble (rv.oas(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "OAS: " + FormatUtil.FormatDouble (bondRVMeasures.oas(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "PECS: " + FormatUtil.FormatDouble (rv.pecs(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "PECS: " + FormatUtil.FormatDouble (bondRVMeasures.pecs(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Price: " + FormatUtil.FormatDouble (rv.price(), 0, 3, 100.));
+		System.out.println (
+			prefix + "Price: " + FormatUtil.FormatDouble (bondRVMeasures.price(), 0, 3, 100.)
+		);
 
-		System.out.println (strPrefix + "TSY Spread: " + FormatUtil.FormatDouble (rv.tsySpread(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "TSY Spread: " + FormatUtil.FormatDouble (bondRVMeasures.tsySpread(), 0, 0, 10000.)
+		);
+
+		WorkoutInfo workoutInfo = bondRVMeasures.wi();
 
 		try {
-			System.out.println (strPrefix + "Workout Date: " + new JulianDate (rv.wi().date()));
+			System.out.println (prefix + "Workout Date: " + new JulianDate (workoutInfo.date()));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
 
-		System.out.println (strPrefix + "Workout Factor: " + rv.wi().factor());
+		System.out.println (prefix + "Workout Factor: " + workoutInfo.factor());
 
-		System.out.println (strPrefix + "Workout Type: " + rv.wi().type());
+		System.out.println (prefix + "Workout Type: " + workoutInfo.type());
 
-		System.out.println (strPrefix + "Workout Yield: " + FormatUtil.FormatDouble (rv.wi().yield(), 0, 3, 100.));
+		System.out.println (
+			prefix + "Workout Yield: " + FormatUtil.FormatDouble (workoutInfo.yield(), 0, 3, 100.)
+		);
 
-		System.out.println (strPrefix + "Yield01: " + FormatUtil.FormatDouble (rv.yield01(), 0, 2, 10000.));
+		System.out.println (
+			prefix + "Yield01: " + FormatUtil.FormatDouble (bondRVMeasures.yield01(), 0, 2, 10000.)
+		);
 
-		System.out.println (strPrefix + "Yield Basis: " + FormatUtil.FormatDouble (rv.bondBasis(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "Yield Basis: " + FormatUtil.FormatDouble (bondRVMeasures.bondBasis(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Yield Spread: " + FormatUtil.FormatDouble (rv.bondBasis(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "Yield Spread: " + FormatUtil.FormatDouble (bondRVMeasures.bondBasis(), 0, 0, 10000.)
+		);
 
-		System.out.println (strPrefix + "Z Spread: " + FormatUtil.FormatDouble (rv.zSpread(), 0, 0, 10000.));
+		System.out.println (
+			prefix + "Z Spread: " + FormatUtil.FormatDouble (bondRVMeasures.zSpread(), 0, 0, 10000.)
+		);
 
 		return true;
 	}
 
-	/*
-	 * Sample demonstrating invocation and extraction of RV Measures from a bond
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final void BondRVMeasuresSample()
 		throws Exception
 	{
-		JulianDate dtCurve = DateUtil.CreateFromYMD (
-			2013,
-			6,
-			27
-		);
+		JulianDate curveDate = DateUtil.CreateFromYMD (2013, 6, 27);
 
-		JulianDate dtSettle = DateUtil.CreateFromYMD (
-			2013,
-			7,
-			1
-		);
+		JulianDate settleDate = DateUtil.CreateFromYMD (2013, 7, 1);
 
-		/*
-		 * Create the discount curve from rates instruments.
-		 */
-
-		String[] astrCashTenor = new String[] {"3M"};
-		double[] adblCashRate = new double[] {0.00276};
-		String[] astrIRSTenor = new String[] {   "1Y",    "2Y",    "3Y",    "4Y",    "5Y",    "6Y",    "7Y",
-			   "8Y",    "9Y",   "10Y",   "11Y",   "12Y",   "15Y",   "20Y",   "25Y",   "30Y",   "40Y",   "50Y"};
-		double[] adblIRSRate = new double[]  {0.00367, 0.00533, 0.00843, 0.01238, 0.01609, 0.01926, 0.02191,
-			0.02406, 0.02588, 0.02741, 0.02870, 0.02982, 0.03208, 0.03372, 0.03445, 0.03484, 0.03501, 0.03484};
-		String[] astrTSYTenor = new String[] {
-			"1Y", "2Y", "3Y", "5Y", "7Y", "10Y",  "30Y"
+		String[] cashTenorArray =
+		{
+			"3M"
 		};
-		final double[] adblTSYCoupon = new double[] {
-			0.0000, 0.00375, 0.00500, 0.0100, 0.01375, 0.01375, 0.02875
+		double[] cashRateArray =
+		{
+			0.00276
 		};
-		double[] adblTSYYield = new double[] {
-			0.00160, 0.00397, 0.00696, 0.01421, 0.01955, 0.02529, 0.03568
+		String[] irsTenorArray =
+		{
+			"1Y",
+			"2Y",
+			"3Y",
+			"4Y",
+			"5Y",
+			"6Y",
+			"7Y",
+			"8Y",
+			"9Y",
+			"10Y",
+			"11Y",
+			"12Y",
+			"15Y",
+			"20Y",
+			"25Y",
+			"30Y",
+			"40Y",
+			"50Y"
+		};
+		double[] irsRateArray =
+		{
+			0.00367,
+			0.00533,
+			0.00843,
+			0.01238,
+			0.01609,
+			0.01926,
+			0.02191,
+			0.02406,
+			0.02588,
+			0.02741,
+			0.02870,
+			0.02982,
+			0.03208,
+			0.03372,
+			0.03445,
+			0.03484,
+			0.03501,
+			0.03484
+		};
+		String[] treasuryTenorArray =
+		{
+			 "1Y",
+			 "2Y",
+			 "3Y",
+			 "5Y",
+			 "7Y",
+			"10Y",
+			"30Y"
+		};
+		final double[] treasuryCouponArray =
+		{
+			0.0000,
+			0.00375,
+			0.00500,
+			0.01000,
+			0.01375,
+			0.01375,
+			0.02875
+		};
+		double[] treasuryYieldArray =
+		{
+			0.00160,
+			0.00397,
+			0.00696,
+			0.01421,
+			0.01955,
+			0.02529,
+			0.03568
 		};
 
-		MergedDiscountForwardCurve dc = BuildRatesCurveFromInstruments (
-			dtCurve,
-			astrCashTenor,
-			adblCashRate,
-			astrIRSTenor,
-			adblIRSRate,
+		MergedDiscountForwardCurve discountCurve = BuildRatesCurveFromInstruments (
+			curveDate,
+			cashTenorArray,
+			cashRateArray,
+			irsTenorArray,
+			irsRateArray,
 			0.,
 			"USD"
 		);
 
-		TreasuryComponent[] aTSYBond = OTRTreasurySet (
-			dtCurve,
-			astrTSYTenor,
-			adblTSYCoupon
-		);
-
-		/*
-		 * Create the on-the-run treasury discount curve.
-		 */
-
-		GovvieCurve gc = BuildOnTheRunGovvieCurve (
-			dtCurve,
-			aTSYBond,
-			adblTSYYield
-		);
-
 		BondComponent bond = BondBuilder.CreateSimpleFixed (	// Simple Fixed Rate Bond
-			"TEST",			// Name
-			"USD",			// Currency
-			"",				// Credit Curve - Empty for now
-			0.0875,			// Bond Coupon
-			2, 				// Frequency
-			"30/360",		// Day Count
-			DateUtil.CreateFromYMD (
-				2010,
-				3,
-				17
-			), // Effective
-			DateUtil.CreateFromYMD (
-				2015,
-				4,
-				1
-			),	// Maturity
-			null,		// Principal Schedule
+			"TEST",												// Name
+			"USD",												// Currency
+			"",													// Credit Curve - Empty for now
+			0.0875,												// Bond Coupon
+			2, 													// Frequency
+			"30/360",											// Day Count
+			DateUtil.CreateFromYMD (2010, 3, 17), 				// Effective
+			DateUtil.CreateFromYMD (2015, 4, 1),				// Maturity
+			null,												// Principal Schedule
 			null
 		);
 
-		CurveSurfaceQuoteContainer mktParams = MarketParamsBuilder.Create (
-			dc,
-			gc,
+		CurveSurfaceQuoteContainer curveSurfaceQuoteContainer = MarketParamsBuilder.Create (
+			discountCurve,
+			BuildOnTheRunGovvieCurve (
+				curveDate,
+				OTRTreasurySet (curveDate, treasuryTenorArray, treasuryCouponArray),
+				treasuryYieldArray
+			),
 			null,
 			null,
 			null,
 			MakeTSYQuotes (
-				astrTSYTenor,
-				adblTSYYield
+				treasuryTenorArray,
+				treasuryYieldArray
 			),
 			null
 		);
 
-		ValuationParams valParams = ValuationParams.Spot (
-			dtSettle,
-			0,
-			"",
-			Convention.DATE_ROLL_ACTUAL
+		ValuationParams valuationParams =
+			ValuationParams.Spot (settleDate, 0, "", Convention.DATE_ROLL_ACTUAL);
+
+		double price = 1.1025;
+
+		WorkoutInfo workoutInfo =
+			bond.exerciseYieldFromPrice (valuationParams, curveSurfaceQuoteContainer, null, price);
+
+		PrintRVMeasures (
+			"\tBase: ",
+			bond.standardMeasures (
+				valuationParams,
+				null,
+				curveSurfaceQuoteContainer,
+				null,
+				workoutInfo,
+				price
+			)
 		);
 
-		double dblPrice = 1.1025;
-
-		/*
-		 * Compute the work-out date given the price.
-		 */
-
-		WorkoutInfo wi = bond.exerciseYieldFromPrice (
-			valParams,
-			mktParams,
-			null,
-			dblPrice
+		curveSurfaceQuoteContainer.setFundingState (
+			BuildRatesCurveFromInstruments (
+				curveDate,
+				cashTenorArray,
+				cashRateArray,
+				irsTenorArray,
+				irsRateArray,
+				0.0001,
+				"USD"
+			)
 		);
 
-		/*
-		 * Compute the base RV measures to the work-out date.
-		 */
-
-		BondRVMeasures rvm = bond.standardMeasures (
-			valParams,
-			null,
-			mktParams,
-			null,
-			wi,
-			dblPrice
+		PrintRVMeasures (
+			"\tBumped: ",
+			bond.standardMeasures (
+				valuationParams,
+				null,
+				curveSurfaceQuoteContainer,
+				null,
+				workoutInfo,
+				price
+			)
 		);
-
-		PrintRVMeasures ("\tBase: ", rvm);
-
-		MergedDiscountForwardCurve dcBumped = BuildRatesCurveFromInstruments (
-			dtCurve,
-			astrCashTenor,
-			adblCashRate,
-			astrIRSTenor,
-			adblIRSRate,
-			0.0001,
-			"USD"
-		);
-
-		mktParams.setFundingState (dcBumped);
-
-		/*
-		 * Compute the bumped RV measures to the work-out date.
-		 */
-
-		org.drip.analytics.output.BondRVMeasures rvmBumped = bond.standardMeasures (
-			valParams,
-			null,
-			mktParams,
-			null,
-			wi,
-			dblPrice
-		);
-
-		PrintRVMeasures ("\tBumped: ", rvmBumped);
 	}
 
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String astrArgs[])
+		final String argumentArray[])
 		throws Exception
 	{
 		// String strConfig = "c:\\Lakshmi\\BondAnal\\Config.xml";
 
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
 		BondRVMeasuresSample();
 

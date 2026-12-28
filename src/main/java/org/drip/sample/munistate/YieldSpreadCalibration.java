@@ -222,13 +222,12 @@ public class YieldSpreadCalibration
 		KalotayWilliamsFabozzi kalotayWilliamsFabozzi = new KalotayWilliamsFabozzi();
 
 		for (double time : timeToCalibrationYieldMapInput.keySet()) {
-			kalotayWilliamsFabozzi.updateCalibrationSegmentElasticMap (time, timeToCalibrationYieldMapInput.get (time));
+			kalotayWilliamsFabozzi.appendCalibrationSegmentElasticMap (time, timeToCalibrationYieldMapInput.get (time));
 		}
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.applySegmentBaseYield (null);
 
 		ProxyBondEvaluator proxyBulletBond = ProxyBondEvaluator.Bullet (maturityTime, bondCoupon);
 
@@ -244,10 +243,9 @@ public class YieldSpreadCalibration
 
 		kalotayWilliamsFabozzi.applyBasisYield (0.0050);
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.applySegmentBaseYield (null);
 
 		double bumpedBulletPrice = proxyBulletBond.valueGrid (null, kalotayWilliamsFabozzi).pv();
 
@@ -255,10 +253,9 @@ public class YieldSpreadCalibration
 
 		kalotayWilliamsFabozzi.removeBasisYield();
 
-		kalotayWilliamsFabozzi.applySegmentBaseYield (
-			annualizedForwardYieldVolatility,
-			KalotayWilliamsFabozzi.EVOLUTION_MEAN_ADJUSTED_SEGMENT_YIELD
-		);
+		kalotayWilliamsFabozzi.applySegmentYieldVolatility (annualizedForwardYieldVolatility);
+
+		kalotayWilliamsFabozzi.applySegmentBaseYield (null);
 
 		double resetBulletPrice = proxyBulletBond.valueGrid (null, kalotayWilliamsFabozzi).pv();
 
@@ -306,11 +303,10 @@ public class YieldSpreadCalibration
 
 		System.out.println ("\t||---------------------------------------------------------------||");
 
-		double calibratedBulletYieldBasis = new BondPriceFunction (
+		double calibratedBulletYieldBasis = BondPriceFunction.Standard (
 			proxyBulletBond,
 			kalotayWilliamsFabozzi,
-			annualizedForwardYieldVolatility,
-			null
+			annualizedForwardYieldVolatility
 		).yieldBasisForPrice (
 			null,
 			bumpedBulletPrice
@@ -321,11 +317,10 @@ public class YieldSpreadCalibration
 				FormatUtil.FormatDouble (calibratedBulletYieldBasis, 2, 0, 10000.)
 		);
 
-		double calibratedCallableYieldBasis = new BondPriceFunction (
+		double calibratedCallableYieldBasis = BondPriceFunction.Standard (
 			proxyCallableBond,
 			kalotayWilliamsFabozzi,
-			annualizedForwardYieldVolatility,
-			null
+			annualizedForwardYieldVolatility
 		).yieldBasisForPrice (
 			null,
 			bumpedCallablePrice

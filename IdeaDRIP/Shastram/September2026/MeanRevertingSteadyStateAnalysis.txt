@@ -82,9 +82,11 @@
 		- Iterating (t^'-t)/ε times and performing the limit ε→0
 			- Action S=∫▒[x ̃D_1 (x,t)+x ̃^2 D_2 (x,t)-x ̃ ∂x/∂t]dt
  --------------------------
- [#1] Generic Equation for 1D Mean-reverting Fokker-Planck Steady State
- [#2] Central/Non-central Mean-reverting Moments
- [#3] Generic Multi-dimensional Fokker-Planck Steady State for Mean-reverting
+ [#1] Generic Equation for 1D Mean-reverting Fokker-Planck Stationary Distribution 
+ [#2] Generic Expression for 1D Mean-reverting Fokker-Planck Steady State Central/Non-central Moments
+ [#3] Sensitivity to a, b, sigma, and gamma and Mean-reverting MLE Settings for estimating a, b, sigma, and gamma - Nelder-Mead?
+ [#4] Generic Mean-reverting Action Specification using Generalized Dirac
+ [#5] Generic Multi-dimensional Fokker-Planck Steady State for Mean-reverting
  --------------------------
 
  --------------------------
@@ -103,9 +105,10 @@
 	- CIR VR: α=0; β=0; γ=3/2
 	- CEV: α=0
  --------------------------
- [#1] 1D Steady State Fokker Planck CKLS
- [#2] Central/Non-central Mean-reverting Moments CKLS
- [#3] Steady-state Central Moments for Multi-dimensional CKLS/OU
+ [#1] Closed-form 1D CLKS Ergodic Distribution and Stationary Central/Non-central Moments
+ [#2] Closed-form 1D CLKS Sensitivity to a, b, sigma, and gamma
+ [#3] 1D CLKS Action Specification using Targeted Dirac
+ [#4] Steady-state Central Moments for Multi-dimensional CKLS/OU
  --------------------------
 
  --------------------------

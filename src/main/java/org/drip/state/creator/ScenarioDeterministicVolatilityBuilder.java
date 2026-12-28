@@ -22,6 +22,14 @@ import org.drip.state.volatility.VolatilityCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -112,13 +120,6 @@ import org.drip.state.volatility.VolatilityCurve;
  * 		<li>Construct the Deterministic Volatility Term Structure Instance based off of a KLK Rational Quadratic Tension Spline</li>
  * 		<li>Construct the Flat Constant Forward Volatility Forward Curve</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -154,20 +155,20 @@ public class ScenarioDeterministicVolatilityBuilder
 		final double[] impliedVolatilityArray,
 		final SegmentCustomBuilderControl segmentCustomBuilderControl)
 	{
-		if (null == startDate || null == dateArray || null == impliedVolatilityArray ||
-			null == segmentCustomBuilderControl) {
+		if (null == startDate ||
+			null == dateArray ||
+			null == impliedVolatilityArray ||
+			null == segmentCustomBuilderControl ||
+			0 == dateArray.length ||
+			dateArray.length != impliedVolatilityArray.length)
+		{
 			return null;
 		}
 
-		int dateNodeCount = dateArray.length;
 		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[dateNodeCount - 1];
+			new SegmentCustomBuilderControl[dateArray.length - 1];
 
-		if (0 == dateNodeCount || dateNodeCount != impliedVolatilityArray.length) {
-			return null;
-		}
-
-		for (int dateNodeIndex = 0; dateNodeIndex < dateNodeCount - 1; ++dateNodeIndex) {
+		for (int dateNodeIndex = 0; dateNodeIndex < dateArray.length - 1; ++dateNodeIndex) {
 			segmentCustomBuilderControlArray[dateNodeIndex] = segmentCustomBuilderControl;
 		}
 
@@ -214,18 +215,13 @@ public class ScenarioDeterministicVolatilityBuilder
 		final String[] tenorArray,
 		final double[] impliedVolatilityArray)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] dateArray = new int[tenorCount];
+		int[] dateArray = new int[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -271,18 +267,13 @@ public class ScenarioDeterministicVolatilityBuilder
 		final String[] tenorArray,
 		final double[] impliedVolatilityArray)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] dateArray = new int[tenorCount];
+		int[] dateArray = new int[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -329,18 +320,13 @@ public class ScenarioDeterministicVolatilityBuilder
 		final String[] tenorArray,
 		final double[] impliedVolatilityArray)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] dateArray = new int[tenorCount];
+		int[] dateArray = new int[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -389,18 +375,13 @@ public class ScenarioDeterministicVolatilityBuilder
 		final double[] impliedVolatilityArray,
 		final double tension)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] dateArray = new int[tenorCount];
+		int[] dateArray = new int[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -449,18 +430,13 @@ public class ScenarioDeterministicVolatilityBuilder
 		final double[] impliedVolatilityArray,
 		final double tension)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] dateArray = new int[tenorCount];
+		int[] dateArray = new int[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -509,18 +485,13 @@ public class ScenarioDeterministicVolatilityBuilder
 		final double[] impliedVolatilityArray,
 		final double tension)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] dateArray = new int[tenorCount];
+		int[] dateArray = new int[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -568,8 +539,14 @@ public class ScenarioDeterministicVolatilityBuilder
 				epochDate,
 				volatilityLabel,
 				currency,
-				new int[] {epochDate},
-				new double[] {flatVolatility}
+				new int[]
+				{
+					epochDate
+				},
+				new double[]
+				{
+					flatVolatility
+				}
 			);
 		} catch (Exception e) {
 			e.printStackTrace();

@@ -126,6 +126,44 @@ public class CalibrationSegmentElastic
 	private double _marketYield = Double.NaN;
 
 	/**
+	 * Construct a new <i>CalibrationSegmentElastic</i> Instance by updating the Forward Yield
+	 * 
+	 * @param calibrationSegmentElastic Existing <i>CalibrationSegmentElastic</i> Instance
+	 * @param forwardYield Forward Yield
+	 * 
+	 * @return New <i>CalibrationSegmentElastic</i> Instance
+	 */
+
+	public static final CalibrationSegmentElastic UpdateForwardYield (
+		final CalibrationSegmentElastic calibrationSegmentElastic,
+		final double forwardYield)
+	{
+		if (null == calibrationSegmentElastic || !NumberUtil.IsValid (forwardYield)) {
+			return null;
+		}
+
+		SegmentInelastic inelastic = calibrationSegmentElastic.inelastic();
+
+		double forwardDiscountFactor = 1. / (1. + forwardYield * inelastic.timeWidth());
+
+		double endDiscountFactor = calibrationSegmentElastic.beginDiscountFactor() * forwardDiscountFactor;
+
+		try {
+			return new CalibrationSegmentElastic (
+				inelastic,
+				forwardYield,
+				forwardDiscountFactor,
+				endDiscountFactor,
+				Math.pow (endDiscountFactor, -1. / inelastic.endTime()) - 1.
+			);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+
+		return null;
+	}
+
+	/**
 	 * <i>CalibrationSegmentElastic</i> Constructor
 	 * 
 	 * @param inelastic <i>SegmentInelastic</i> Instance
@@ -145,7 +183,13 @@ public class CalibrationSegmentElastic
 		final double marketYield)
 		throws Exception
 	{
-		super (inelastic, forwardYield, forwardDiscountFactor, endDiscountFactor);
+		super (
+			inelastic,
+			forwardYield,
+			forwardDiscountFactor,
+			endDiscountFactor,
+			SegmentCentralYieldSuite.SingleRealization (forwardYield)
+		);
 
 		if (!NumberUtil.IsValid (_marketYield = marketYield)) {
 			throw new Exception ("CalibrationSegmentElastic Constructor => Invalid Inputs");

@@ -20,6 +20,11 @@ import org.drip.state.identifier.ForwardLabel;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -112,13 +117,6 @@ import org.drip.state.identifier.ForwardLabel;
  * 		<li>Create an Instance of the KLK Rational Linear Splined Basis Curve</li>
  * 		<li>Create an Instance of the KLK Rational Quadratic Splined Basis Curve</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -158,21 +156,20 @@ public class ScenarioBasisCurveBuilder
 		final double[] basisArray,
 		final SegmentCustomBuilderControl segmentCustomBuilderControl)
 	{
-		if (null == spotDate || null == tenorArray || null == basisArray) {
+		if (null == spotDate || null == tenorArray || null == basisArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		int[] basisPredictorOrdinateArray = new int[tenorCount + 1];
-		double[] basisResponseValueArray = new double[tenorCount + 1];
+		int[] basisPredictorOrdinateArray = new int[tenorArray.length + 1];
+		double[] basisResponseValueArray = new double[tenorArray.length + 1];
 		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[tenorCount];
+			new SegmentCustomBuilderControl[tenorArray.length];
 
-		if (0 == tenorCount || tenorCount != basisArray.length) {
+		if (tenorArray.length != basisArray.length) {
 			return null;
 		}
 
-		for (int tenorIndex = 0; tenorIndex <= tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex <= tenorArray.length; ++tenorIndex) {
 			if (0 != tenorIndex) {
 				String tenor = tenorArray[tenorIndex - 1];
 
@@ -428,7 +425,7 @@ public class ScenarioBasisCurveBuilder
 	 * @return The Instance of the Basis Curve
 	 */
 
-	public static final org.drip.state.basis.BasisCurve KLKRationalLinearBasisCurve (
+	public static final BasisCurve KLKRationalLinearBasisCurve (
 		final String name,
 		final JulianDate spotDate,
 		final ForwardLabel referenceForwardLabel,
@@ -477,7 +474,7 @@ public class ScenarioBasisCurveBuilder
 	 * @return The Instance of the Basis Curve
 	 */
 
-	public static final org.drip.state.basis.BasisCurve KLKRationalQuadraticBasisCurve (
+	public static final BasisCurve KLKRationalQuadraticBasisCurve (
 		final String name,
 		final JulianDate spotDate,
 		final ForwardLabel referenceForwardLabel,

@@ -30,6 +30,11 @@ import org.drip.state.identifier.CustomLabel;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -124,13 +129,6 @@ import org.drip.state.identifier.CustomLabel;
  * 		<li>Construct a Scenario Market Surface off of Custom Wire Spline and Custom Surface Spline</li>
  * 		<li>Create a Price/Volatility Market Surface Based off of a Single Run using the Heston 1993 Model</li>
  * </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -142,7 +140,8 @@ import org.drip.state.identifier.CustomLabel;
  * @author Lakshmi Krishnamurthy
  */
 
-public class ScenarioMarketSurfaceBuilder {
+public class ScenarioMarketSurfaceBuilder
+{
 
 	/**
 	 * Build an Instance of the Market Node Surface using Custom Wire Span and Surface Splines.
@@ -169,37 +168,40 @@ public class ScenarioMarketSurfaceBuilder {
 		final SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl,
 		final SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl)
 	{
-		if (null == name || name.isEmpty() || null == startDate || null == currency || currency.isEmpty() ||
-			null == xArray || null == yArray || null == nodeGrid ||
-			null == wireSpanSegmentCustomBuilderControl || null == surfaceSegmentCustomBuilderControl)
-			return null;
-
-		int xCount = xArray.length;
-		int maturityCount = yArray.length;
-		int nodeGridOuterArrayCount = nodeGrid.length;
-
-		if (0 == xCount || 0 == maturityCount || xCount != nodeGridOuterArrayCount) {
+		if (null == name || name.isEmpty() ||
+			null == startDate ||
+			null == currency || currency.isEmpty() ||
+			null == xArray ||
+			null == yArray ||
+			null == nodeGrid ||
+			null == wireSpanSegmentCustomBuilderControl ||
+			null == surfaceSegmentCustomBuilderControl ||
+			0 == xArray.length ||
+			0 == yArray.length ||
+			0 == nodeGrid.length ||
+			xArray.length == nodeGrid.length)
+		{
 			return null;
 		}
 
-		for (int xIndex = 0; xIndex < xCount; ++xIndex) {
+		for (int xIndex = 0; xIndex < xArray.length; ++xIndex) {
 			double[] nodeGridInnerArray = nodeGrid[xIndex];
 
-			if (null == nodeGridInnerArray || maturityCount != nodeGridInnerArray.length) {
+			if (null == nodeGridInnerArray || yArray.length != nodeGridInnerArray.length) {
 				return null;
 			}
 		}
 
 		SegmentCustomBuilderControl[] wireSpanSegmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[xCount - 1];
+			new SegmentCustomBuilderControl[xArray.length - 1];
 
-		for (int xIndex = 0; xIndex < xCount - 1; ++xIndex) {
+		for (int xIndex = 0; xIndex < xArray.length - 1; ++xIndex) {
 			wireSpanSegmentCustomBuilderControlArray[xIndex] = wireSpanSegmentCustomBuilderControl;
 		}
 
 		TreeMap<Double, Span> wireSpanMap = new TreeMap<Double, Span>();
 
-		for (int xIndex = 0; xIndex < xCount; ++xIndex) {
+		for (int xIndex = 0; xIndex < xArray.length; ++xIndex) {
 			MultiSegmentSequence wireMultiSegmentSequence =
 				MultiSegmentSequenceBuilder.CreateCalibratedStretchEstimator (
 					"Stretch@" + name + "@" + StringUtil.GUID(),
@@ -264,20 +266,15 @@ public class ScenarioMarketSurfaceBuilder {
 		final String[] tenorArray,
 		final double[][] nodeGrid)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] yArray = new double[tenorCount];
+		double[] yArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int yIndex = 0; yIndex < tenorCount; ++yIndex) {
+		for (int yIndex = 0; yIndex < tenorArray.length; ++yIndex) {
 			yArray[yIndex] = startDate.addTenor (tenorArray[yIndex]).julian();
 		}
 
@@ -337,20 +334,15 @@ public class ScenarioMarketSurfaceBuilder {
 		final String[] tenorArray,
 		final double[][] nodeGrid)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] yArray = new double[tenorCount];
+		double[] yArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int yIndex = 0; yIndex < tenorCount; ++yIndex) {
+		for (int yIndex = 0; yIndex < tenorArray.length; ++yIndex) {
 			yArray[yIndex] = startDate.addTenor (tenorArray[yIndex]).julian();
 		}
 
@@ -410,20 +402,15 @@ public class ScenarioMarketSurfaceBuilder {
 		final String[] tenorArray,
 		final double[][] nodeGrid)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] yArray = new double[tenorCount];
+		double[] yArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int yIndex = 0; yIndex < tenorCount; ++yIndex) {
+		for (int yIndex = 0; yIndex < tenorArray.length; ++yIndex) {
 			yArray[yIndex] = startDate.addTenor (tenorArray[yIndex]).julian();
 		}
 
@@ -485,20 +472,15 @@ public class ScenarioMarketSurfaceBuilder {
 		final double[][] nodeGrid,
 		final double tension)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] yArray = new double[tenorCount];
+		double[] yArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int yIndex = 0; yIndex < tenorCount; ++yIndex) {
+		for (int yIndex = 0; yIndex < tenorArray.length; ++yIndex) {
 			yArray[yIndex] = startDate.addTenor (tenorArray[yIndex]).julian();
 		}
 
@@ -560,20 +542,15 @@ public class ScenarioMarketSurfaceBuilder {
 		final double[][] nodeGrid,
 		final double tension)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] yArray = new double[tenorCount];
+		double[] yArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int yIndex = 0; yIndex < tenorCount; ++yIndex) {
+		for (int yIndex = 0; yIndex < tenorArray.length; ++yIndex) {
 			yArray[yIndex] = startDate.addTenor (tenorArray[yIndex]).julian();
 		}
 
@@ -635,20 +612,15 @@ public class ScenarioMarketSurfaceBuilder {
 		final double[][] nodeGrid,
 		final double tension)
 	{
-		if (null == tenorArray) {
+		if (null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] yArray = new double[tenorCount];
+		double[] yArray = new double[tenorArray.length];
 		SegmentCustomBuilderControl surfaceSegmentCustomBuilderControl = null;
 		SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl = null;
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int yIndex = 0; yIndex < tenorCount; ++yIndex) {
+		for (int yIndex = 0; yIndex < tenorArray.length; ++yIndex) {
 			yArray[yIndex] = startDate.addTenor (tenorArray[yIndex]).julian();
 		}
 
@@ -773,26 +745,20 @@ public class ScenarioMarketSurfaceBuilder {
 		final SegmentCustomBuilderControl wireSpanSegmentCustomBuilderControl,
 		final SegmentCustomBuilderControl surfaceSpanSegmentCustomBuilderControl)
 	{
-		if (null == strikeArray || null == tenorArray) {
+		if (null == strikeArray || 0 == strikeArray.length || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
 		int strikeCounter = 0;
-		int tenorCount = tenorArray.length;
-		int strikeCount = strikeArray.length;
-		double[][] impliedNodeGrid = new double[strikeCount][tenorCount];
+		double[][] impliedNodeGrid = new double[strikeArray.length][tenorArray.length];
 		HestonStochasticVolatilityAlgorithm hestonStochasticVolatilityAlgorithm = null;
 
 		try {
-			hestonStochasticVolatilityAlgorithm = new HestonStochasticVolatilityAlgorithm
-				(hestonOptionPricerParams);
+			hestonStochasticVolatilityAlgorithm =
+				new HestonStochasticVolatilityAlgorithm (hestonOptionPricerParams);
 		} catch (Exception e) {
 			e.printStackTrace();
 
-			return null;
-		}
-
-		if (0 == tenorCount || 0 == strikeCount) {
 			return null;
 		}
 

@@ -191,7 +191,7 @@ public class RelaxationTimeDistributionSeriesEstimator extends RelaxationTimeDis
 		final double t)
 		throws Exception
 	{
-		if (NumberUtil.IsValid (t) || 0. > t) {
+		if (!NumberUtil.IsValid (t) || 0. > t) {
 			throw new Exception (
 				"RelaxationTimeDistributionSeriesEstimator::relaxationTimeDensity => Invalid Inputs"
 			);

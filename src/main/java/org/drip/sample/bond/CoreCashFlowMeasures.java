@@ -36,6 +36,14 @@ import org.drip.state.identifier.ForwardLabel;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -115,8 +123,8 @@ import org.drip.state.identifier.ForwardLabel;
 
 /**
  * <i>CoreCashFlowMeasures</i> contains a demo of the Bond Core Measures and the Cash Flow Sample. It
- * generates the Core and the RV measures for essentially the same bond (with identical cash flows)
- * constructed in three different ways:
+ * 	generates the Core and the RV measures for essentially the same bond (with identical cash flows)
+ * 	constructed in three different ways:
  * 
  * <br><br>
  *  <ul>
@@ -132,428 +140,378 @@ import org.drip.state.identifier.ForwardLabel;
  *  </ul>
  * <br><br>
  * 
- * It shows these measures reconcile where they should.
+ *	It shows these measures reconcile where they should.
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
 
-public class CoreCashFlowMeasures {
+public class CoreCashFlowMeasures
+{
 	private static final String FIELD_SEPARATOR = "    ";
 
 	private static final FixFloatComponent OTCIRS (
-		final JulianDate dtSpot,
-		final String strCurrency,
-		final String strMaturityTenor,
-		final double dblCoupon)
+		final JulianDate spotDate,
+		final String currency,
+		final String maturityTenor,
+		final double coupon)
 	{
-		FixedFloatSwapConvention ffConv = IBORFixedFloatContainer.ConventionFromJurisdiction (
-			strCurrency,
+		return IBORFixedFloatContainer.ConventionFromJurisdiction (
+			currency,
 			"ALL",
-			strMaturityTenor,
+			maturityTenor,
 			"MAIN"
-		);
-
-		return ffConv.createFixFloatComponent (
-			dtSpot,
-			strMaturityTenor,
-			dblCoupon,
+		).createFixFloatComponent (
+			spotDate,
+			maturityTenor,
+			coupon,
 			0.,
 			1.
 		);
 	}
 
-	/*
-	 * Sample demonstrating building of rates curve from cash/future/swaps
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static MergedDiscountForwardCurve BuildRatesCurveFromInstruments (
-		final JulianDate dtStart,
-		final String[] astrCashTenor,
-		final double[] adblCashRate,
-		final String[] astrIRSTenor,
-		final double[] adblIRSRate,
-		final double dblBump,
-		final String strCurrency)
+		final JulianDate startDate,
+		final String[] cashTenorArray,
+		final double[] cashRateArray,
+		final String[] irsTenorArray,
+		final double[] irsRateArray,
+		final double bump,
+		final String currency)
 		throws Exception
 	{
-		int iNumDCInstruments = astrCashTenor.length + adblIRSRate.length;
-		int aiDate[] = new int[iNumDCInstruments];
-		double adblRate[] = new double[iNumDCInstruments];
-		String astrCalibMeasure[] = new String[iNumDCInstruments];
-		double adblCompCalibValue[] = new double[iNumDCInstruments];
-		CalibratableComponent aCompCalib[] = new CalibratableComponent[iNumDCInstruments];
+		int instrumentCount = cashTenorArray.length + irsRateArray.length;
+		int dateArray[] = new int[instrumentCount];
+		double rateArray[] = new double[instrumentCount];
+		double calibrationValueArray[] = new double[instrumentCount];
+		String calibrationMeasureArray[] = new String[instrumentCount];
+		CalibratableComponent calibratableComponentArray[] = new CalibratableComponent[instrumentCount];
 
-		// Cash Calibration
+		JulianDate cashEffectiveDate = startDate.addBusDays (1, currency);
 
-		JulianDate dtCashEffective = dtStart.addBusDays (1, strCurrency);
+		for (int cashIndex = 0; cashIndex < cashTenorArray.length; ++cashIndex) {
+			rateArray[cashIndex] = Double.NaN;
+			calibrationMeasureArray[cashIndex] = "Rate";
+			calibrationValueArray[cashIndex] = cashRateArray[cashIndex] + bump;
 
-		for (int i = 0; i < astrCashTenor.length; ++i) {
-			astrCalibMeasure[i] = "Rate";
-			adblRate[i] = java.lang.Double.NaN;
-			adblCompCalibValue[i] = adblCashRate[i] + dblBump;
-
-			aCompCalib[i] = SingleStreamComponentBuilder.Deposit (
-				dtCashEffective,
-				new JulianDate (aiDate[i] = dtCashEffective.addTenor (astrCashTenor[i]).julian()),
+			calibratableComponentArray[cashIndex] = SingleStreamComponentBuilder.Deposit (
+				cashEffectiveDate,
+				new JulianDate (
+					dateArray[cashIndex] = cashEffectiveDate.addTenor (cashTenorArray[cashIndex]).julian()
+				),
 				ForwardLabel.Create (
-					strCurrency,
-					astrCashTenor[i]
+					currency,
+					cashTenorArray[cashIndex]
 				)
 			);
 		}
 
-		// IRS Calibration
+		JulianDate irsEffectiveDate = startDate.addBusDays (2, currency);
 
-		JulianDate dtIRSEffective = dtStart.addBusDays (
-			2,
-			strCurrency
-		);
+		for (int irsIndex = 0; irsIndex < irsTenorArray.length; ++irsIndex) {
+			rateArray[irsIndex + cashTenorArray.length] = Double.NaN;
+			calibrationMeasureArray[irsIndex + cashTenorArray.length] = "SwapRate";
+			calibrationValueArray[irsIndex + cashTenorArray.length] = irsRateArray[irsIndex] + bump;
 
-		for (int i = 0; i < astrIRSTenor.length; ++i) {
-			astrCalibMeasure[i + astrCashTenor.length] = "SwapRate";
-			adblRate[i + astrCashTenor.length] = java.lang.Double.NaN;
-			adblCompCalibValue[i + astrCashTenor.length] = adblIRSRate[i] + dblBump;
+			dateArray[irsIndex + cashTenorArray.length] =
+				irsEffectiveDate.addTenor (irsTenorArray[irsIndex]).julian();
 
-			aiDate[i + astrCashTenor.length] = dtIRSEffective.addTenor (astrIRSTenor[i]).julian();
-
-			aCompCalib[i + astrCashTenor.length] = OTCIRS (
-				dtIRSEffective,
-				strCurrency,
-				astrIRSTenor[i],
+			calibratableComponentArray[irsIndex + cashTenorArray.length] = OTCIRS (
+				irsEffectiveDate,
+				currency,
+				irsTenorArray[irsIndex],
 				0.
 			);
 		}
 
-		/*
-		 * Build the IR curve from the components, their calibration measures, and their calibration quotes.
-		 */
-
 		return ScenarioDiscountCurveBuilder.NonlinearBuild (
-			dtStart,
-			strCurrency,
-			aCompCalib,
-			adblCompCalibValue,
-			astrCalibMeasure,
+			startDate,
+			currency,
+			calibratableComponentArray,
+			calibrationValueArray,
+			calibrationMeasureArray,
 			null
 		);
 	}
 
-	/*
-	 * Sample demonstrating creation of simple fixed coupon treasury bond
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final TreasuryComponent Treasury (
-		final String strName,
-		final double dblCoupon,
-		final JulianDate dt,
-		final String strTenor)
+		final String name,
+		final double coupon,
+		final JulianDate date,
+		final String tenor)
 		throws Exception
 	{
-		return TreasuryBuilder.FromCode (
-			"UST",
-			dt,
-			dt.addTenor (strTenor),
-			dblCoupon
-		);
+		return TreasuryBuilder.FromCode ("UST", date, date.addTenor (tenor), coupon);
 	}
 
-	/*
-	 * Sample demonstrating creation of a set of the on-the-run treasury bonds
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final TreasuryComponent[] OTRTreasurySet (
-		final JulianDate dt,
-		final String[] astrTenor,
-		final double[] adblCoupon)
+		final JulianDate date,
+		final String[] tenorArray,
+		final double[] couponArray)
 		throws Exception
 	{
-		TreasuryComponent aTreasury[] = new TreasuryComponent[astrTenor.length];
+		TreasuryComponent treasuryComponentArray[] = new TreasuryComponent[tenorArray.length];
 
-		for (int i = 0; i < astrTenor.length; ++i)
-			aTreasury[i] = Treasury (
-				"TSY" + astrTenor[i] + "ON",
-				adblCoupon[i],
-				dt,
-				astrTenor[i]
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
+			treasuryComponentArray[tenorIndex] = Treasury (
+				"TSY" + tenorArray[tenorIndex] + "ON",
+				couponArray[tenorIndex],
+				date,
+				tenorArray[tenorIndex]
 			);
+		}
 
-		return aTreasury;
+		return treasuryComponentArray;
 	}
 
 	private static final void AccumulateBondMarketQuote (
-		final CurveSurfaceQuoteContainer csqc,
-		final String[] astrOnTheRunCode,
-		final double[] adblYield)
+		final CurveSurfaceQuoteContainer curveSurfaceQuoteContainer,
+		final String[] onTheRunCodeArray,
+		final double[] yieldArray)
 		throws Exception
 	{
-		for (int i = 0; i < astrOnTheRunCode.length; ++i) {
-			ProductMultiMeasure pmmq = new ProductMultiMeasure();
+		for (int onTheRunCodeIndex = 0; onTheRunCodeIndex < onTheRunCodeArray.length; ++onTheRunCodeIndex) {
+			ProductMultiMeasure productMultiMeasure = new ProductMultiMeasure();
 
-			pmmq.addQuote (
+			productMultiMeasure.addQuote (
 				"Yield",
-				new MultiSided (
-					"mid",
-					adblYield[i]
-				),
+				new MultiSided ("mid", yieldArray[onTheRunCodeIndex]),
 				true
 			);
 
-			csqc.setProductQuote (
-				astrOnTheRunCode[i],
-				pmmq
+			curveSurfaceQuoteContainer.setProductQuote (
+				onTheRunCodeArray[onTheRunCodeIndex],
+				productMultiMeasure
 			);
 		}
 	}
 
-	/*
-	 * Sample demonstrating building of the treasury discount curve based off the on-the run instruments and their yields
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final GovvieCurve BuildOnTheRunGovvieCurve (
-		final JulianDate dt,
-		final TreasuryComponent[] aTreasury,
-		final double[] adblYield)
+		final JulianDate date,
+		final TreasuryComponent[] treasuryComponentArray,
+		final double[] yieldArray)
 		throws Exception
 	{
 		return ScenarioGovvieCurveBuilder.CubicPolyShapePreserver (
 			"UST",
 			"UST",
-			aTreasury[0].currency(),
-			dt.julian(),
-			aTreasury,
-			adblYield,
+			treasuryComponentArray[0].currency(),
+			date.julian(),
+			treasuryComponentArray,
+			yieldArray,
 			"Yield"
 		);
 	}
 
-	/*
-	 * Sample demonstrating creation of discount curve
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final MergedDiscountForwardCurve MakeDiscountCurve (
-		final JulianDate dtCurve)
+		final JulianDate curveDate)
 		throws Exception
 	{
-		String[] astrCashTenor = new String[] {};
-		double[] adblCashRate = new double[] {};
-		String[] astrIRSTenor = new String[] {   "1Y",    "2Y",    "3Y",    "4Y",    "5Y",    "6Y",    "7Y",
-			   "8Y",    "9Y",   "10Y",   "11Y",   "12Y",   "15Y",   "20Y",   "25Y",   "30Y",   "40Y",   "50Y"};
-		double[] adblIRSRate = new double[]  {0.00367, 0.00533, 0.00843, 0.01238, 0.01609, 0.01926, 0.02191,
-			0.02406, 0.02588, 0.02741, 0.02870, 0.02982, 0.03208, 0.03372, 0.03445, 0.03484, 0.03501, 0.03484};
+		String[] cashTenorArray =
+		{
+		};
+		double[] cashRateArray =
+		{
+		};
+		String[] irsTenorArray =
+		{
+			"1Y",
+			"2Y",
+			"3Y",
+			"4Y",
+			"5Y",
+			"6Y",
+			"7Y",
+			"8Y",
+			"9Y",
+			"10Y",
+			"11Y",
+			"12Y",
+			"15Y",
+			"20Y",
+			"25Y",
+			"30Y",
+			"40Y",
+			"50Y"
+		};
+		double[] irsRateArray =
+		{
+			0.00367,
+			0.00533,
+			0.00843,
+			0.01238,
+			0.01609,
+			0.01926,
+			0.02191,
+			0.02406,
+			0.02588,
+			0.02741,
+			0.02870,
+			0.02982,
+			0.03208,
+			0.03372,
+			0.03445,
+			0.03484,
+			0.03501,
+			0.03484
+		};
 
 		return BuildRatesCurveFromInstruments (
-			dtCurve,
-			astrCashTenor,
-			adblCashRate,
-			astrIRSTenor,
-			adblIRSRate,
+			curveDate,
+			cashTenorArray,
+			cashRateArray,
+			irsTenorArray,
+			irsRateArray,
 			0.,
 			"USD"
 		);
 	}
 
-	/*
-	 * Sample demonstrating creation of the principal factor schedule from date and factor array
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final Array2D MakeFSPrincipal()
 		throws Exception
 	{
-		double[] aiDate = new double[5];
-		double[] adblFactor = new double[] {1., 1.0, 1.0, 1.0, 1.0};
-		// double[] adblFactor = new double[] {1., 0.9, 0.8, 0.7, 0.6};
+		double[] dateArray = new double[5];
+		double[] factorArray =
+		{
+			1.,
+			1.,
+			1.,
+			1.,
+			1.
+		};
+		// double[] factorArray = new double[] {1., 0.9, 0.8, 0.7, 0.6};
 
-		JulianDate dtEOSStart = DateUtil.CreateFromYMD (
-			2018,
-			9,
-			11
-		).addDays (2);
+		JulianDate eosStartDate = DateUtil.CreateFromYMD (2018, 9, 11).addDays (2);
 
-		for (int i = 0; i < 5; ++i)
-			aiDate[i] = dtEOSStart.addYears (i + 2).julian();
+		for (int eosIndex = 0; eosIndex < 5; ++eosIndex) {
+			dateArray[eosIndex] = eosStartDate.addYears (eosIndex + 2).julian();
+		}
 
-		return Array2D.FromArray (
-			aiDate,
-			adblFactor
-		);
+		return Array2D.FromArray (dateArray, factorArray);
 	}
-
-	/*
-	 * Sample demonstrating creation of the coupon factor schedule from date and factor array
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
 
 	private static final Array2D MakeFSCoupon()
 		throws Exception
 	{
-		double[] aiDate = new double[5];
-		double[] adblFactor = new double[] {1., 1.0, 1.0, 1.0, 1.0};
-		// double[] adblFactor = new double[] {1., 0.9, 0.8, 0.7, 0.6};
+		double[] dateArray = new double[5];
+		double[] factorArray =
+		{
+			1.,
+			1.,
+			1.,
+			1.,
+			1.
+		};
+		// double[] factorArray = new double[] {1., 0.9, 0.8, 0.7, 0.6};
 
-		JulianDate dtEOSStart = DateUtil.CreateFromYMD (
-			2018,
-			9,
-			11
-		).addDays (2);
+		JulianDate couponScheduleStartDate = DateUtil.CreateFromYMD (2018, 9, 11).addDays (2);
 
-		for (int i = 0; i < 5; ++i)
-			aiDate[i] = dtEOSStart.addYears (i + 2).julian();
+		for (int couponScheduleIndex = 0; couponScheduleIndex < 5; ++couponScheduleIndex) {
+			dateArray[couponScheduleIndex] =
+				couponScheduleStartDate.addYears (couponScheduleIndex + 2).julian();
+		}
 
-		return Array2D.FromArray (
-			aiDate,
-			adblFactor
-		);
+		return Array2D.FromArray (dateArray, factorArray);
 	}
 
-	/*
-	 * Sample creates a custom named bond from the bond type and parameters
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final Bond CreateCustomBond (
-		final String strName,
-		final String strCreditCurve,
-		final int iBondType)
+		final String name,
+		final String creditCurve,
+		final int bondType)
 		throws Exception
 	{
 		BondProduct bond = null;
-		boolean bEOSOn = false;
-		boolean bEOSAmerican = false;
+		boolean eosOn = false;
+		boolean eosAmerican = false;
 
-		if (BondBuilder.BOND_TYPE_SIMPLE_FLOATER == iBondType)
-			bond = BondBuilder.CreateSimpleFloater ( // Simple Floating Rate Bond
-				strName,		// Name
-				"USD",			// Currency
-				"USD-6M", // Rate Index
-				strCreditCurve, // Credit Curve
-				0.01,			// Floating Spread
-				2,				// Coupon Frequency
-				"30/360",		// Day Count
-				DateUtil.CreateFromYMD (
-					2008,
-					9,
-					21
-				), // Effective
-				DateUtil.CreateFromYMD (
-					2023,
-					9,
-					20
-				),	// Maturity
-				MakeFSPrincipal(),		// Principal Schedule
-				MakeFSCoupon()		// Coupon Schedule
+		if (BondBuilder.BOND_TYPE_SIMPLE_FLOATER == bondType)
+			bond = BondBuilder.CreateSimpleFloater ( 	// Simple Floating Rate Bond
+				name,								 	// Name
+				"USD",								 	// Currency
+				"USD-6M", 							 	// Rate Index
+				creditCurve, 						 	// Credit Curve
+				0.01,								 	// Floating Spread
+				2,									 	// Coupon Frequency
+				"30/360",							 	// Day Count
+				DateUtil.CreateFromYMD (2008, 9, 21), 	// Effective
+				DateUtil.CreateFromYMD (2023, 9, 20),	// Maturity
+				MakeFSPrincipal(),						// Principal Schedule
+				MakeFSCoupon()							// Coupon Schedule
 			);
-		else if (BondBuilder.BOND_TYPE_SIMPLE_FIXED == iBondType)
-			bond = BondBuilder.CreateSimpleFixed (	// Simple Fixed Rate Bond
-				strName,		// Name
-				"USD",			// Currency
-				strCreditCurve, // Credit Curve
-				0.05,			// Bond Coupon
-				2,				// Coupon Frequency
-				"30/360",		// Day Count
-				DateUtil.CreateFromYMD (
-					2008,
-					9,
-					21
-				), // Effective
-				DateUtil.CreateFromYMD (
-					2023,
-					9,
-					20
-				),	// Maturity
-				MakeFSPrincipal(),		// Principal Schedule
-				MakeFSCoupon()		// Coupon Schedule
+		else if (BondBuilder.BOND_TYPE_SIMPLE_FIXED == bondType)
+			bond = BondBuilder.CreateSimpleFixed (		// Simple Fixed Rate Bond
+				name,									// Name
+				"USD",									// Currency
+				creditCurve, 							// Credit Curve
+				0.05,									// Bond Coupon
+				2,										// Coupon Frequency
+				"30/360",								// Day Count
+				DateUtil.CreateFromYMD (2008, 9, 21), 	// Effective
+				DateUtil.CreateFromYMD (2023, 9, 20),	// Maturity
+				MakeFSPrincipal(),						// Principal Schedule
+				MakeFSCoupon()							// Coupon Schedule
 			);
-		else if (BondBuilder.BOND_TYPE_SIMPLE_FROM_CF == iBondType) {	// Bond from custom coupon and principal flows
+		else if (BondBuilder.BOND_TYPE_SIMPLE_FROM_CF == bondType) {
+				// Bond from custom coupon and principal flows
 			final int NUM_CF_ENTRIES = 30;
-			double[] adblCouponAmount = new double[NUM_CF_ENTRIES];
-			double[] adblPrincipalAmount = new double[NUM_CF_ENTRIES];
-			JulianDate[] adt = new JulianDate[NUM_CF_ENTRIES];
+			double[] couponAmountArray = new double[NUM_CF_ENTRIES];
+			JulianDate[] dateArray = new JulianDate[NUM_CF_ENTRIES];
+			double[] principalAmountArray = new double[NUM_CF_ENTRIES];
 
-			JulianDate dtEffective = DateUtil.CreateFromYMD (
-				2008,
-				9,
-				20
-			);
+			JulianDate effectiveDate = DateUtil.CreateFromYMD (2008, 9, 20);
 
-			for (int i = 0; i < NUM_CF_ENTRIES; ++i) {
-				adt[i] = dtEffective.addMonths (6 * (i + 1));
+			for (int dateIndex = 0; dateIndex < NUM_CF_ENTRIES; ++dateIndex) {
+				dateArray[dateIndex] = effectiveDate.addMonths (6 * (dateIndex + 1));
 
-				adblCouponAmount[i] = 0.05;
-				adblPrincipalAmount[i] = 1.0;
+				principalAmountArray[dateIndex] = 1.;
+				couponAmountArray[dateIndex] = 0.05;
 			}
 
 			bond = BondBuilder.CreateBondFromCF (
-				strName,				// Name
-				dtEffective,			// Effective
+				name,				    // Name
+				effectiveDate,			// Effective
 				"USD",					// Currency
-				strCreditCurve, 		// Credit Curve
+				creditCurve, 			// Credit Curve
 				"30/360",				// Day Count
 				1.,						// Initial Notional
 				0.05,					// Coupon Rate
 				2,						// Frequency
-				adt,					// Array of dates
-				adblCouponAmount,		// Array of coupon amount
-				adblPrincipalAmount,	// Array of principal amount
+				dateArray,				// Array of dates
+				couponAmountArray,		// Array of coupon amount
+				principalAmountArray,	// Array of principal amount
 				false					// Principal is an outstanding notional
 			);
 		}
 
-		/*
-		 * Bonds with options embedded
-		 */
+		if (eosOn) {
+			int[] dateArray = new int[5];
+			double[] putPriceArray = new double[5];
+			double[] callPriceArray = new double[5];
+			EmbeddedOptionSchedule putSchedule = null;
+			EmbeddedOptionSchedule callSchedule = null;
 
-		if (bEOSOn) {
-			int[] aiDate = new int[5];
-			double[] adblPutFactor = new double[5];
-			double[] adblCallFactor = new double[5];
-			EmbeddedOptionSchedule eosPut = null;
-			EmbeddedOptionSchedule eosCall = null;
+			JulianDate eosStartDate = DateUtil.CreateFromYMD (2018, 9, 11).addDays (2);
 
-			JulianDate dtEOSStart = DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			).addDays (2);
+			for (int dateIndex = 0; dateIndex < 5; ++dateIndex) {
+				putPriceArray[dateIndex] = 0.9;
+				callPriceArray[dateIndex] = 1.0;
 
-			for (int i = 0; i < 5; ++i) {
-				adblPutFactor[i] = 0.9;
-				adblCallFactor[i] = 1.0;
-
-				aiDate[i] = dtEOSStart.addYears (i + 2).julian();
+				dateArray[dateIndex] = eosStartDate.addYears (dateIndex + 2).julian();
 			}
 
-			if (bEOSAmerican) {		// Creation of the American call and put schedule
-				eosCall = EmbeddedOptionSchedule.FromAmerican (
-					DateUtil.CreateFromYMD (
-						2018,
-						9,
-						11
-					).julian() + 1,
-					aiDate,
-					adblCallFactor,
+			if (eosAmerican) { // Creation of the American call and put schedule
+				callSchedule = EmbeddedOptionSchedule.FromAmerican (
+					DateUtil.CreateFromYMD (2018, 9, 11).julian() + 1,
+					dateArray,
+					callPriceArray,
 					false,
 					30,
 					false,
@@ -562,14 +520,10 @@ public class CoreCashFlowMeasures {
 					Double.NaN
 				);
 
-				eosPut = EmbeddedOptionSchedule.FromAmerican (
-					DateUtil.CreateFromYMD (
-						2018,
-						9,
-						11
-					).julian(),
-					aiDate,
-					adblPutFactor,
+				putSchedule = EmbeddedOptionSchedule.FromAmerican (
+					DateUtil.CreateFromYMD (2018, 9, 11).julian(),
+					dateArray,
+					putPriceArray,
 					true,
 					30,
 					false,
@@ -577,10 +531,10 @@ public class CoreCashFlowMeasures {
 					"",
 					Double.NaN
 				);
-			} else {		// Creation of the European call and put schedule
-				eosCall = new EmbeddedOptionSchedule (
-					aiDate,
-					adblCallFactor,
+			} else { // Creation of the European call and put schedule
+				callSchedule = new EmbeddedOptionSchedule (
+					dateArray,
+					callPriceArray,
 					false,
 					30,
 					false,
@@ -589,9 +543,9 @@ public class CoreCashFlowMeasures {
 					Double.NaN
 				);
 
-				eosPut = new EmbeddedOptionSchedule (
-					aiDate,
-					adblPutFactor,
+				putSchedule = new EmbeddedOptionSchedule (
+					dateArray,
+					putPriceArray,
 					true,
 					30,
 					false,
@@ -601,168 +555,129 @@ public class CoreCashFlowMeasures {
 				);
 			}
 
-			bond.setEmbeddedCallSchedule (eosCall);
+			bond.setEmbeddedCallSchedule (callSchedule);
 
-			bond.setEmbeddedPutSchedule (eosPut);
+			bond.setEmbeddedPutSchedule (putSchedule);
 		}
 
 		return (Bond) bond;
 	}
 
-	/*
-	 * Sample demonstrating the creation/usage of the custom bond API
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
-
 	private static final void CustomBondAPISample()
 		throws Exception
 	{
-		Bond[] aBond = new Bond[3];
-		String strCreditCurve = "CC";
+		String creditCurveName = "CC";
+		Bond[] bondArray = new Bond[3];
 
-		/*
-		 * Creates a simple fixed coupon bond and adds it to the FI cache as a named object
-		 */
+		bondArray[0] = CreateCustomBond ("CustomFixed", creditCurveName, BondBuilder.BOND_TYPE_SIMPLE_FIXED);
 
-		aBond[0] = CreateCustomBond (
-			"CustomFixed",
-			strCreditCurve,
-			BondBuilder.BOND_TYPE_SIMPLE_FIXED
-		);
+		bondArray[1] = CreateCustomBond ("CustomFRN", creditCurveName, BondBuilder.BOND_TYPE_SIMPLE_FLOATER);
 
-		/*
-		 * Creates a simple floater and adds it to the FI cache as a named object
-		 */
-
-		aBond[1] = CreateCustomBond (
-			"CustomFRN",
-			strCreditCurve,
-			BondBuilder.BOND_TYPE_SIMPLE_FLOATER
-		);
-
-		/*
-		 * Creates a custom bond from arbitrary cash flows and adds it to the FI cache as a named object
-		 */
-
-		aBond[2] = CreateCustomBond (
+		bondArray[2] = CreateCustomBond (
 			"CustomBondFromCF",
-			strCreditCurve,
+			creditCurveName,
 			BondBuilder.BOND_TYPE_SIMPLE_FROM_CF
 		);
 
-		/*
-		 * Base Discount Curve
-		 */
+		MergedDiscountForwardCurve discountCurve = MakeDiscountCurve (DateUtil.CreateFromYMD (2018, 9, 11));
 
-		MergedDiscountForwardCurve dc = MakeDiscountCurve (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			)
+		String[] treasuryTenorArray =
+		{
+			"1Y",
+			"2Y",
+			"3Y",
+			"5Y",
+			"7Y",
+			"10Y",
+			"30Y"
+		};
+		final double[] treasuryCouponArray =
+		{
+			0.0000,
+			0.00375,
+			0.00500,
+			0.01000,
+			0.01375,
+			0.01375,
+			0.02875
+		};
+		double[] treasuryYieldArray =
+		{
+			0.00160,
+			0.00397,
+			0.00696,
+			0.01421,
+			0.01955,
+			0.02529,
+			0.03568
+		};
+
+		TreasuryComponent[] treasuryComponentArray = OTRTreasurySet (
+			DateUtil.CreateFromYMD (2018, 9, 11),
+			treasuryTenorArray,
+			treasuryCouponArray
 		);
 
-		String[] astrTSYTenor = new String[] {
-			"1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "30Y"
-		};
-		final double[] adblTSYCoupon = new double[] {
-			0.0000, 0.00375, 0.00500, 0.0100, 0.01375, 0.01375, 0.02875
-		};
-		double[] adblTSYYield = new double[] {
-			0.00160, 0.00397, 0.00696, 0.01421, 0.01955, 0.02529, 0.03568
-		};
-
-		TreasuryComponent[] aTSYBond = OTRTreasurySet (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			),
-			astrTSYTenor,
-			adblTSYCoupon
+		GovvieCurve govvieCurve = BuildOnTheRunGovvieCurve (
+			DateUtil.CreateFromYMD (2018, 9, 11),
+			treasuryComponentArray,
+			treasuryYieldArray
 		);
 
-		/*
-		 * Create the on-the-run treasury discount curve
-		 */
-
-		GovvieCurve gc = BuildOnTheRunGovvieCurve (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			),
-			aTSYBond,
-			adblTSYYield
-		);
-
-		/*
-		 * Credit Curve
-		 */
-
-		CreditCurve cc = ScenarioCreditCurveBuilder.FlatHazard (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			).julian(),
-			strCreditCurve,
+		CreditCurve creditCurve = ScenarioCreditCurveBuilder.FlatHazard (
+			DateUtil.CreateFromYMD (2018, 9, 11).julian(),
+			creditCurveName,
 			"USD",
 			0.01,
 			0.4
 		);
 
-		for (int i = 0; i < aBond.length; ++i) {
-			System.out.println ("\nBOND #" + i + "; " + aBond[i].name());
+		for (int bondIndex = 0; bondIndex < bondArray.length; ++bondIndex) {
+			System.out.println ("\nBOND #" + bondIndex + "; " + bondArray[bondIndex].name());
 
-			System.out.println ("--------------------------");
+			System.out.println ("\t--------------------------");
 
-			System.out.println ("--------------------------");
+			System.out.println ("\t--------------------------");
 
-			System.out.println ("\n\tAcc Start     Acc End     Pay Date      Cpn DCF       Pay01       Surv01");
+			System.out.println (
+				"\n\tAcc Start     Acc End     Pay Date      Cpn DCF       Pay01       Surv01"
+			);
 
-			System.out.println ("\t---------    ---------    ---------    ---------    ---------    --------");
+			System.out.println (
+				"\t---------    ---------    ---------    ---------    ---------    --------"
+			);
 
-			/*
-			 * Generates and displays the coupon period details for the bonds
-			 */
+			for (CompositePeriod period : bondArray[bondIndex].couponPeriods()) {
+				int periodPayDate = period.payDate();
 
-			for (CompositePeriod p : aBond[i].couponPeriods())
 				System.out.println (
-					DateUtil.YYYYMMDD (p.startDate()) + FIELD_SEPARATOR +
-					DateUtil.YYYYMMDD (p.endDate()) + FIELD_SEPARATOR +
-					DateUtil.YYYYMMDD (p.payDate()) + FIELD_SEPARATOR +
-					FormatUtil.FormatDouble (p.couponDCF(), 1, 4, 1.) + FIELD_SEPARATOR +
-					FormatUtil.FormatDouble (dc.df (p.payDate()), 1, 4, 1.) + FIELD_SEPARATOR +
-					FormatUtil.FormatDouble (cc.survival (p.payDate()), 1, 4, 1.)
+					DateUtil.YYYYMMDD (period.startDate()) + FIELD_SEPARATOR +
+					DateUtil.YYYYMMDD (period.endDate()) + FIELD_SEPARATOR +
+					DateUtil.YYYYMMDD (periodPayDate) + FIELD_SEPARATOR +
+					FormatUtil.FormatDouble (period.couponDCF(), 1, 4, 1.) + FIELD_SEPARATOR +
+					FormatUtil.FormatDouble (discountCurve.df (periodPayDate), 1, 4, 1.) + FIELD_SEPARATOR +
+					FormatUtil.FormatDouble (creditCurve.survival (periodPayDate), 1, 4, 1.)
 				);
+			}
 
-			/*
-			 * Create the bond's component market parameters from the market inputs
-			 */
-
-			CurveSurfaceQuoteContainer mktParams = MarketParamsBuilder.Create (
-				dc,		// Discount curve
-				gc,		// TSY Discount Curve (Includes Optional EDSF if available, or BILLS etc)
-				cc,		// Credit Curve
-				null,	// TSY quotes
-				null,	// BOND ID
-				null,	// Bond market quote
+			CurveSurfaceQuoteContainer curveSurfaceQuoteContainer = MarketParamsBuilder.Create (
+				discountCurve,		// Discount curve
+				govvieCurve,		// TSY Discount Curve (Includes Optional EDSF if available, or BILLS etc)
+				creditCurve,		// Credit Curve
+				null,				// TSY quotes
+				null,				// BOND ID
+				null,				// Bond market quote
 				Helper.CreateFixingsObject (
-					aBond[i],
-					DateUtil.CreateFromYMD (
-						2018,
-						9,
-						11
-					),
-					0.04	// Fixings
+					bondArray[bondIndex],
+					DateUtil.CreateFromYMD (2018, 9, 11),
+					0.04			// Fixings
 				)
 			);
 
 			AccumulateBondMarketQuote (
-				mktParams,
-				new String[] {
+				curveSurfaceQuoteContainer,
+				new String[]
+				{
 					"01YON",
 					"02YON",
 					"03YON",
@@ -771,249 +686,272 @@ public class CoreCashFlowMeasures {
 					"10YON",
 					"30YON"
 				},
-				adblTSYYield
+				treasuryYieldArray
 			);
 
-			/*
-			 * Construct Valuation Parameters
-			 */
-
-			ValuationParams valParams = ValuationParams.Spot (
-				DateUtil.CreateFromYMD (
-					2018,
-					9,
-					11
-				),
+			ValuationParams valuationParams = ValuationParams.Spot (
+				DateUtil.CreateFromYMD (2018, 9, 11),
 				0,
 				"",
 				Convention.DATE_ROLL_ACTUAL
 			);
 
-			ProductQuote cquote = QuoteBuilder.CreateProductQuote();
+			ProductQuote productQuote = QuoteBuilder.CreateProductQuote();
 
-			Quote q = QuoteBuilder.CreateQuote (
-				"mid",
-				0.05,
-				Double.NaN
-			);
+			productQuote.addQuote ("Yield", QuoteBuilder.CreateQuote ("mid", 0.05, Double.NaN), true);
 
-			cquote.addQuote (
-				"Yield",
-				q,
-				true
-			);
+			curveSurfaceQuoteContainer.setProductQuote (bondArray[bondIndex].name(), productQuote);
 
-			mktParams.setProductQuote (
-				aBond[i].name(),
-				cquote
-			);
-
-			System.out.println ("\n\tPrice From Yield: " +
-				FormatUtil.FormatDouble (
-					aBond[i].priceFromYield (
-						valParams,
-						mktParams,
+			System.out.println (
+				"\n\tPrice From Yield: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].priceFromYield (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
 						0.03
-					), 1, 3, 100.));
-
-			double dblPrice = aBond[i].priceFromYield (
-				valParams,
-				mktParams,
-				null,
-				0.03
+					),
+					1,
+					3,
+					100.
+				)
 			);
 
-			WorkoutInfo wi = aBond[i].exerciseYieldFromPrice (
-				valParams,
-				mktParams,
+			WorkoutInfo workoutInfo = bondArray[bondIndex].exerciseYieldFromPrice (
+				valuationParams,
+				curveSurfaceQuoteContainer,
 				null,
-				dblPrice
+				bondArray[bondIndex].priceFromYield (valuationParams, curveSurfaceQuoteContainer, null, 0.03)
 			);
 
-			System.out.println ("\tWorkout Date: " + DateUtil.YYYYMMDD (wi.date()));
+			int workoutDate = workoutInfo.date();
 
-			System.out.println ("\tWorkout Factor: " + wi.factor());
+			double workoutFactor = workoutInfo.factor();
 
-			System.out.println ("\tWorkout Yield: " + FormatUtil.FormatDouble (wi.yield(), 1, 2, 100.));
+			System.out.println ("\tWorkout Date: " + DateUtil.YYYYMMDD (workoutDate));
+
+			System.out.println ("\tWorkout Factor: " + workoutFactor);
 
 			System.out.println (
-				"\tWorkout Yield From Price: " +
-				FormatUtil.FormatDouble (
-					aBond[i].yieldFromPrice (
-						valParams,
-						mktParams,
-						null,
-						wi.date(),
-						wi.factor(),
-						1.
-					), 1, 2, 100.));
+				"\tWorkout Yield: " + FormatUtil.FormatDouble (workoutInfo.yield(), 1, 2, 100.)
+			);
 
-			if (!aBond[i].isFloater()) {
+			System.out.println (
+				"\tWorkout Yield From Price: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].yieldFromPrice (
+						valuationParams,
+						curveSurfaceQuoteContainer,
+						null,
+						workoutDate,
+						workoutFactor,
+						1.
+					),
+					1,
+					2,
+					100.
+				)
+			);
+
+			if (!bondArray[bondIndex].isFloater()) {
 				System.out.println (
-					"\tZ Spread From Price: " +
-					FormatUtil.FormatDouble (
-						aBond[i].zSpreadFromPrice (
-							valParams,
-							mktParams,
+					"\tZ Spread From Price: " + FormatUtil.FormatDouble (
+						bondArray[bondIndex].zSpreadFromPrice (
+							valuationParams,
+							curveSurfaceQuoteContainer,
 							null,
-							wi.date(),
-							wi.factor(),
+							workoutDate,
+							workoutFactor,
 							1.
-						), 1, 0, 10000.));
+						),
+						1,
+						0,
+						10000.
+					)
+				);
 
 				System.out.println (
-					"\tOAS From Price: " +
-						FormatUtil.FormatDouble (
-						aBond[i].oasFromPrice (
-							valParams,
-							mktParams,
+					"\tOAS From Price: " + FormatUtil.FormatDouble (
+						bondArray[bondIndex].oasFromPrice (
+							valuationParams,
+							curveSurfaceQuoteContainer,
 							null,
-							wi.date(),
-							wi.factor(),
+							workoutDate,
+							workoutFactor,
 							1.
-						), 1, 0, 10000.));
-			} else;
+						),
+						1,
+						0,
+						10000.
+					)
+				);
+			} else {
 				System.out.println (
-					"\tDiscount Margin From Price: " +
-						FormatUtil.FormatDouble (
-						aBond[i].discountMarginFromPrice (
-							valParams,
-							mktParams,
+					"\tDiscount Margin From Price: " + FormatUtil.FormatDouble (
+						bondArray[bondIndex].discountMarginFromPrice (
+							valuationParams,
+							curveSurfaceQuoteContainer,
 							null,
-							wi.date(),
-							wi.factor(),
+							workoutDate,
+							workoutFactor,
 							1.
-						), 1, 0, 10000.));
+						),
+						1,
+						0,
+						10000.
+					)
+				);
+			}
 
 			System.out.println (
-				"\tI Spread From Price: " +
-				FormatUtil.FormatDouble (
-					aBond[i].iSpreadFromPrice (
-						valParams,
-						mktParams,
+				"\tI Spread From Price: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].iSpreadFromPrice (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
+						workoutDate,
+						workoutFactor,
 						1.
-					), 1, 0, 10000.));
+					),
+					1,
+					0,
+					10000.
+				)
+			);
 
-			double dblTreasurySpread = Double.NaN;
+			double treasurySpread = Double.NaN;
 
 			System.out.println (
-				"\tTSY Spread From Price: " +
-				FormatUtil.FormatDouble (
-					dblTreasurySpread = aBond[i].tsySpreadFromPrice (
-						valParams,
-						mktParams,
+				"\tTSY Spread From Price: " + FormatUtil.FormatDouble (
+					treasurySpread = bondArray[bondIndex].tsySpreadFromPrice (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
+						workoutDate,
+						workoutFactor,
 						1.
-					), 1, 0, 10000.));
+					),
+					1,
+					0,
+					10000.
+				)
+			);
 
 			System.out.println (
-				"\tASW From Price: " +
-				FormatUtil.FormatDouble (
-					aBond[i].aswFromPrice (
-						valParams,
-						mktParams,
+				"\tASW From Price: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].aswFromPrice (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
+						workoutDate,
+						workoutFactor,
 						1.
-					), 1, 0, 10000.));
+					),
+					1,
+					0,
+					10000.
+				)
+			);
 
 			System.out.println (
-				"\tCredit Basis From Price: " +
-				FormatUtil.FormatDouble (
-					aBond[i].creditBasisFromPrice (
-						valParams,
-						mktParams,
+				"\tCredit Basis From Price: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].creditBasisFromPrice (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
+						workoutDate,
+						workoutFactor,
 						1.
-					), 1, 0, 10000.));
+					),
+					1,
+					0,
+					10000.
+				)
+			);
 
 			System.out.println (
-				"\tPrice From TSY Spread: " +
-				FormatUtil.FormatDouble (
-					aBond[i].priceFromTSYSpread (
-						valParams,
-						mktParams,
+				"\tPrice From TSY Spread: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].priceFromTSYSpread (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
-						dblTreasurySpread
-					), 1, 0, 100.));
+						workoutDate,
+						workoutFactor,
+						treasurySpread
+					),
+					1,
+					0,
+					100.
+				)
+			);
 
 			System.out.println (
-				"\tYield From TSY Spread: " +
-				FormatUtil.FormatDouble (
-					aBond[i].yieldFromTSYSpread (
-						valParams,
-						mktParams,
+				"\tYield From TSY Spread: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].yieldFromTSYSpread (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
-						dblTreasurySpread
-					), 1, 0, 100.));
+						workoutDate,
+						workoutFactor,
+						treasurySpread
+					),
+					1,
+					0,
+					100.
+				)
+			);
 
 			System.out.println (
-				"\tASW From TSY Spread: " +
-				FormatUtil.FormatDouble (
-					aBond[i].aswFromTSYSpread (
-						valParams,
-						mktParams,
+				"\tASW From TSY Spread: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].aswFromTSYSpread (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
-						dblTreasurySpread
-					), 1, 0, 10000.));
+						workoutDate,
+						workoutFactor,
+						treasurySpread
+					),
+					1,
+					0,
+					10000.
+				)
+			);
 
 			System.out.println (
-				"\tCredit Basis From TSY Spread: " +
-				FormatUtil.FormatDouble (
-					aBond[i].creditBasisFromTSYSpread (
-						valParams,
-						mktParams,
+				"\tCredit Basis From TSY Spread: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].creditBasisFromTSYSpread (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
-						dblTreasurySpread
-					), 1, 0, 10000.));
-
-			/* System.out.println ("\tPECS From TSY Spread: " + FormatUtil.FormatDouble
-				(aBond[i].pecsFromTSYSpread (valParams, mktParams, null, 0.0188), 1, 0, 10000.)); */
+						workoutDate,
+						workoutFactor,
+						treasurySpread
+					),
+					1,
+					0,
+					10000.
+				)
+			);
 
 			System.out.println (
-				"\tTheoretical Price: " +
-				FormatUtil.FormatDouble (
-					aBond[i].priceFromCreditBasis (
-						valParams,
-						mktParams,
+				"\tTheoretical Price: " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].priceFromCreditBasis (
+						valuationParams,
+						curveSurfaceQuoteContainer,
 						null,
-						wi.date(),
-						wi.factor(),
+						workoutDate,
+						workoutFactor,
 						0.
-					), 1, 2, 100.));
+					),
+					1,
+					2,
+					100.
+				)
+			);
 		}
 	}
-
-	/*
-	 * API demonstrating how to calibrate a CDS curve from CDS and bond quotes
-	 * 
-	 *  	USE WITH CARE: This sample ignores errors and does not handle exceptions.
-	 */
 
 	private static void BondCDSCurveCalibration()
 		throws Exception
 	{
-		/*
-		 * Bond calibration instrument
-		 */
-
 		Bond bond = BondBuilder.CreateSimpleFixed (
 			"CCCalibBond",
 			"USD",
@@ -1021,87 +959,29 @@ public class CoreCashFlowMeasures {
 			0.05,
 			2,
 			"30/360",
-			DateUtil.CreateFromYMD (
-				2008,
-				9,
-				21
-			),
-			DateUtil.CreateFromYMD (
-				2023,
-				9,
-				20
-			),
+			DateUtil.CreateFromYMD (2008, 9, 21),
+			DateUtil.CreateFromYMD (2023, 9, 20),
 			null,
 			null
 		);
 
-		/*
-		 * Discount Curve
-		 */
+		JulianDate spotDate = DateUtil.CreateFromYMD (2018, 9, 11);
 
-		MergedDiscountForwardCurve dc = ScenarioDiscountCurveBuilder.ExponentiallyCompoundedFlatRate (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			),
-			"USD",
-			0.04
-		);
+		MergedDiscountForwardCurve discountCurve =
+			ScenarioDiscountCurveBuilder.ExponentiallyCompoundedFlatRate (spotDate, "USD", 0.04);
 
-		/*
-		 * Credit Curve
-		 */
+		CreditCurve creditCurve =
+			ScenarioCreditCurveBuilder.FlatHazard (spotDate.julian(), "CC", "USD", 0.01, 0.4);
 
-		CreditCurve cc = ScenarioCreditCurveBuilder.FlatHazard (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			).julian(),
-			"CC",
-			"USD",
-			0.01,
-			0.4
-		);
+		CurveSurfaceQuoteContainer curveSurfaceQuoteContainer =
+			MarketParamsBuilder.Create (discountCurve, null, null, creditCurve, null, null, null, null);
 
-		/*
-		 * Component Market Parameters Container
-		 */
+		ValuationParams valuationParams =
+			ValuationParams.Spot (spotDate, 0, "USD", Convention.DATE_ROLL_ACTUAL);
 
-		CurveSurfaceQuoteContainer mktParams =  MarketParamsBuilder.Create (
-			dc,
-			null,
-			null,
-			cc,
-			null,
-			null,
-			null,
-			null
-		);
-
-		/*
-		 * Valuation Parameters
-		 */
-
-		ValuationParams valParams = ValuationParams.Spot (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			),
-			0,
-			"USD",
-			Convention.DATE_ROLL_ACTUAL
-		);
-
-		/*
-		 * Theoretical Price
-		 */
-
-		double dblTheoreticalPrice = bond.priceFromCreditBasis (
-			valParams,
-			mktParams,
+		double theoreticalPrice = bond.priceFromCreditBasis (
+			valuationParams,
+			curveSurfaceQuoteContainer,
 			null,
 			bond.maturityDate().julian(),
 			1.,
@@ -1109,129 +989,69 @@ public class CoreCashFlowMeasures {
 		);
 
 
-		System.out.println ("Credit Price From DC and CC: " + dblTheoreticalPrice);
+		System.out.println ("Credit Price From DC and CC: " + theoreticalPrice);
 
-		/*
-		 * CDS calibration instrument
-		 */
+		CreditDefaultSwap cds =
+			CDSBuilder.CreateCDS (spotDate, spotDate.addTenor ("5Y"), 0.1, "USD", 0.40, "CC", "USD", true);
 
-		CreditDefaultSwap cds = CDSBuilder.CreateCDS (
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			),
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			).addTenor ("5Y"),
-			0.1,
-			"USD",
-			0.40,
-			"CC",
-			"USD",
-			true
-		);
-
-		/*
-		 * Set up the calibration instruments
-		 */
-
-		CalibratableComponent[] aCalibInst = new CalibratableComponent[] {
+		CalibratableComponent[] calibrationInstrumentArray =
+		{
 			cds,
 			bond
 		};
 
-		/*
-		 * Set up the calibration measures
-		 */
-
-		String[] astrCalibMeasure = new String[] {
+		String[] calibrationMeasureArray =
+		{
 			"FairPremium",
 			"FairPrice"
 		};
 
-		/*
-		 * Set up the calibration quotes
-		 */
-
-		double[] adblQuotes = new double[] {
+		double[] quoteArray =
+		{
 			100.,
-			dblTheoreticalPrice
+			theoreticalPrice
 		};
 
-		/*
-		 * Setup the curve scenario calibrator/generator and build the credit curve
-		 */
-
-		CreditCurve ccCalib = ScenarioCreditCurveBuilder.Custom (
-			"CC", 					// Name
-			DateUtil.CreateFromYMD (
-				2018,
-				9,
-				11
-			), 						// Date
-			aCalibInst,				// Calibration instruments
-			dc,						// Discount Curve
-			adblQuotes,				// Component Quotes
-			astrCalibMeasure,		// Calibration Measures
-			0.40,					// Recovery
-			false					// Calibration is not flat
+		CreditCurve calibrationCreditCurve = ScenarioCreditCurveBuilder.Custom (
+			"CC", 							// Name
+			spotDate, 						// Date
+			calibrationInstrumentArray,		// Calibration instruments
+			discountCurve,					// Discount Curve
+			quoteArray,						// Component Quotes
+			calibrationMeasureArray,		// Calibration Measures
+			0.40,							// Recovery
+			false							// Calibration is not flat
 		);
-
-		/*
-		 * Calculate the survival probability, and recover the input quotes
-		 */
 
 		System.out.println (
-			"Surv (2021, 1, 14): " +
-			ccCalib.survival (
-				DateUtil.CreateFromYMD (
-					2021,
-					1,
-					14
-				)
-			)
+			"Surv (2021, 1, 14): " + calibrationCreditCurve.survival (DateUtil.CreateFromYMD (2021, 1, 14))
 		);
 
-		/*
-		 * Calibrated Component Market Parameters Container
-		 */
-
-		CurveSurfaceQuoteContainer mktParamsCalib = MarketParamsBuilder.Create (
-			dc,
+		CurveSurfaceQuoteContainer calibrationCurveSurfaceQuoteContainer = MarketParamsBuilder.Create (
+			discountCurve,
 			null,
 			null,
-			ccCalib,
+			calibrationCreditCurve,
 			null,
 			null,
 			null,
 			null
 		);
 
-		/*
-		 * Verify the CDS fair premium using the calibrated credit curve
-		 */
-
 		System.out.println (
 			cds.primaryCode() + " => " + cds.measureValue (
-				valParams,
+				valuationParams,
 				CreditPricerParams.Standard(),
-				mktParamsCalib,
+				calibrationCurveSurfaceQuoteContainer,
 				null,
 				"FairPremium"
 			)
 		);
 
-		/*
-		 * Verify the Bond fair price using the calibrated credit curve
-		 */
-
 		System.out.println (
 			bond.primaryCode() + " => " + bond.priceFromCreditBasis (
-				valParams,
-				mktParamsCalib,
+				valuationParams,
+				calibrationCurveSurfaceQuoteContainer,
 				null,
 				bond.maturityDate().julian(),
 				1.,
@@ -1243,21 +1063,18 @@ public class CoreCashFlowMeasures {
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String astrArgs[])
+		final String argumentArray[])
 		throws Exception
 	{
 		// String strConfig = "c:\\Lakshmi\\BondAnal\\Config.xml";
 
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
 		CustomBondAPISample();
 

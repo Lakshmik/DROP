@@ -18,6 +18,11 @@ import org.drip.state.representation.LatentState;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -101,16 +106,27 @@ import org.drip.state.representation.LatentState;
  *  functions:
  *
  *  <ul>
- * 		<li>Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date</li>
+ * 		<li>Basis Latent State</li>
+ * 		<li>Basis Latent State Quantification Metric - Discount Factor</li>
+ * 		<li>Get the Curve Latent State Identifier Label</li>
+ * 		<li>Get the Currency</li>
+ * 		<li>Get the Epoch Date</li>
+ *		<li> Retrieve the Reference Index</li>
+ * 		<li>Retrieve the Derived Index</li>
+ * 		<li>Calculate the Basis to the given Julian Date</li>
+ * 		<li>Calculate the Basis to the given Tenor</li>
+ * 		<li>Set the Curve Construction Input Set Parameters</li>
+ * 		<li>Retrieve the Calibration Components</li>
+ * 		<li>Retrieve the Manifest Measure Map of the given Instrument used to construct the Curve</li>
+ * 		<li>Create a LatentState Instance from the Manifest Measure Parallel Shift</li>
+ * 		<li>Create a LatentState Instance from the Shift of the Specified Manifest Measure</li>
+ * 		<li>Create a LatentState Instance from the Manifest Measure Tweak Parameters</li>
+ * 		<li>Create a LatentState Instance from the Quantification Metric Parallel Shift</li>
+ * 		<li>Create a LatentState Instance from the Quantification Metric Tweak Parameters</li>
+ * 		<li>Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date #1</li>
+ * 		<li>Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date #2</li>
  * 		<li>Retrieve the Manifest Measure Jacobian of the Forward Rate to the date implied by the given Tenor</li>
  *  </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -122,7 +138,8 @@ import org.drip.state.representation.LatentState;
  * @author Lakshmi Krishnamurthy
  */
 
-public abstract class BasisCurve implements BasisEstimator, Curve
+public abstract class BasisCurve
+	implements BasisEstimator, Curve
 {
 
 	/**
@@ -150,27 +167,48 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		throws Exception
 	{
 		if (null == (_derivedForwardLabel = derivedForwardLabel) ||
-			null == (_referenceForwardLabel = referenceForwardLabel)) {
-			throw new Exception ("BasisCurve ctr: Invalid Inputs");
+			null == (_referenceForwardLabel = referenceForwardLabel))
+		{
+			throw new Exception ("BasisCurve Constructor => Invalid Inputs");
 		}
 
 		_epochDate = epochDate;
 		_basisOnReference = basisOnReference;
 	}
 
+	/**
+	 * Get the Curve Latent State Identifier Label
+	 * 
+	 * @return The Curve Latent State Identifier Label
+	 */
+
 	@Override public LatentStateLabel label()
 	{
+		String derivedFQN = _referenceForwardLabel.fullyQualifiedName();
+
+		String referenceFQN = _referenceForwardLabel.fullyQualifiedName();
+
 		return CustomLabel.Standard (
-			_basisOnReference ?
-				_referenceForwardLabel.fullyQualifiedName() + "::" + _derivedForwardLabel.fullyQualifiedName() :
-				_derivedForwardLabel.fullyQualifiedName() + "::" + _referenceForwardLabel.fullyQualifiedName()
-			);
+			_basisOnReference ? referenceFQN + "::" + derivedFQN : derivedFQN + "::" + referenceFQN
+		);
 	}
+
+	/**
+	 * Get the Currency
+	 * 
+	 * @return Currency
+	 */
 
 	@Override public String currency()
 	{
 		return _basisOnReference ? _referenceForwardLabel.currency() : _derivedForwardLabel.currency();
 	}
+
+	/**
+	 * Get the Epoch Date
+	 * 
+	 * @return The Epoch Date
+	 */
 
 	@Override public JulianDate epoch()
 	{
@@ -183,15 +221,37 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		return null;
 	}
 
+	/**
+	 * Retrieve the Reference Index
+	 * 
+	 * @return The Reference Index
+	 */
+
 	@Override public ForwardLabel referenceIndex()
 	{
 		return _referenceForwardLabel;
 	}
 
+	/**
+	 * Retrieve the Derived Index
+	 * 
+	 * @return The Derived Index
+	 */
+
 	@Override public ForwardLabel derivedIndex()
 	{
 		return _derivedForwardLabel;
 	}
+
+	/**
+	 * Calculate the Basis to the given Julian Date
+	 * 
+	 * @param date Date
+	 * 
+	 * @return The Basis
+	 * 
+	 * @throws Exception Thrown if the Basis cannot be calculated
+	 */
 
 	@Override public double basis (
 		final JulianDate date)
@@ -204,6 +264,16 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		return basis (date.julian());
 	}
 
+	/**
+	 * Calculate the Basis to the given Tenor
+	 * 
+	 * @param tenor The Tenor
+	 * 
+	 * @return The Basis
+	 * 
+	 * @throws Exception Thrown if the Basis cannot be calculated
+	 */
+
 	@Override public double basis (
 		final String tenor)
 		throws Exception
@@ -215,22 +285,53 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		return basis (epoch().addTenor (tenor));
 	}
 
+	/**
+	 * Set the Curve Construction Input Set Parameters
+	 * 
+	 * @param curveConstructionInputSet The Curve Construction Input Set Parameters
+	 * 
+	 * @return TRUE - Inputs successfully Set
+	 */
+
 	@Override public boolean setCCIS (
 		final CurveConstructionInputSet curveConstructionInputSet)
 	{
 		return true;
 	}
 
+	/**
+	 * Retrieve the Calibration Components
+	 * 
+	 * @return Array of Calibration Components
+	 */
+
 	@Override public CalibratableComponent[] calibComp()
 	{
 		return null;
 	}
 
+	/**
+	 * Retrieve the Manifest Measure Map of the given Instrument used to construct the Curve
+	 * 
+	 * @param instrumentCode The Calibration Instrument's Code whose Manifest Measure Map is sought
+	 * 
+	 * @return The Manifest Measure Map of the given Instrument used to construct the Curve
+	 */
+
 	@Override public CaseInsensitiveTreeMap<Double> manifestMeasure (
-		final String instrument)
+		final String instrumentCode)
 	{
 		return null;
 	}
+
+	/**
+	 * Create a LatentState Instance from the Manifest Measure Parallel Shift
+	 * 
+	 * @param manifestMeasure The Specified Manifest Measure
+	 * @param shift Parallel shift of the Manifest Measure
+	 * 
+	 * @return New LatentState Instance corresponding to the Parallel Shifted Manifest Measure
+	 */
 
 	@Override public LatentState parallelShiftManifestMeasure (
 		final String manifestMeasure,
@@ -238,6 +339,16 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 	{
 		return null;
 	}
+
+	/**
+	 * Create a LatentState Instance from the Shift of the Specified Manifest Measure
+	 * 
+	 * @param spanIndex Index into the Span that identifies the Instrument
+	 * @param manifestMeasure The Specified Manifest Measure
+	 * @param shift Shift of the Manifest Measure
+	 * 
+	 * @return New LatentState Instance corresponding to the Shift of the Specified Manifest Measure
+	 */
 
 	@Override public LatentState shiftManifestMeasure (
 		final int spanIndex,
@@ -247,6 +358,15 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		return null;
 	}
 
+	/**
+	 * Create a LatentState Instance from the Manifest Measure Tweak Parameters
+	 * 
+	 * @param manifestMeasure The Specified Manifest Measure
+	 * @param manifestMeasureTweak Manifest Measure Tweak Parameters
+	 * 
+	 * @return New LatentState Instance corresponding to the Tweaked Manifest Measure
+	 */
+
 	@Override public LatentState customTweakManifestMeasure (
 		final String manifestMeasure,
 		final ManifestMeasureTweak manifestMeasureTweak)
@@ -254,11 +374,27 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		return null;
 	}
 
+	/**
+	 * Create a LatentState Instance from the Quantification Metric Parallel Shift
+	 * 
+	 * @param shift Parallel shift of the Quantification Metric
+	 * 
+	 * @return New LatentState Instance corresponding to the Parallel Shifted Quantification Metric
+	 */
+
 	@Override public LatentState parallelShiftQuantificationMetric (
 		final double shift)
 	{
 		return null;
 	}
+
+	/**
+	 * Create a LatentState Instance from the Quantification Metric Tweak Parameters
+	 * 
+	 * @param manifestMeasureTweak Quantification Metric Tweak Parameters
+	 * 
+	 * @return New LatentState Instance corresponding to the Tweaked Quantification Metric
+	 */
 
 	@Override public LatentState customTweakQuantificationMetric (
 		final ManifestMeasureTweak manifestMeasureTweak)
@@ -267,7 +403,7 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 	}
 
 	/**
-	 * Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date
+	 * Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date #1
 	 * 
 	 * @param manifestMeasure Manifest Measure
 	 * @param date Date
@@ -281,7 +417,7 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 	);
 
 	/**
-	 * Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date
+	 * Retrieve the Manifest Measure Jacobian of the Forward Rate to the given date #2
 	 * 
 	 * @param manifestMeasure Manifest Measure
 	 * @param date Date
@@ -310,8 +446,8 @@ public abstract class BasisCurve implements BasisEstimator, Curve
 		final String tenor)
 	{
 		try {
-			return null == tenor || tenor.isEmpty() ? null :
-				jackDForwardDManifestMeasure (manifestMeasure, epoch().addTenor (tenor));
+			return null == tenor || tenor.isEmpty() ?
+				null : jackDForwardDManifestMeasure (manifestMeasure, epoch().addTenor (tenor));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

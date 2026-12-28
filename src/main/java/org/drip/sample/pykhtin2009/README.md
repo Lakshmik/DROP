@@ -20,7 +20,7 @@ DROP Sample Pykhtin (2009) illustrates the Regression Based Secondary Stochastic
  <i>LocalVolatilityRegressor</i> is a Demonstration of the Exposure Regression Local Volatility Methodology of Pykhtin (2009).
 
 
-## Class Components
+## References
 
  * Albanese, C., and L. Andersen (2014): Accounting for OTC Derivatives: Funding Adjustments and the Re-Hypothecation Option https://papers.ssrn.com/sol3/papers.cfm?abstract_id=2482955 <b>eSSRN</b>
 

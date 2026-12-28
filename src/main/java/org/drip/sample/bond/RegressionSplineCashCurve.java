@@ -26,6 +26,14 @@ import org.drip.state.discount.MergedDiscountForwardCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -102,637 +110,437 @@ import org.drip.state.discount.MergedDiscountForwardCurve;
 
 /**
  * <i>RegressionSplineCashCurve</i> demonstrates the Functionality behind the Regression Spline based OLS
- * best-fit Construction of a Cash Bond Discount Curve Based on Input Price/Yield.
+ * 	best-fit Construction of a Cash Bond Discount Curve Based on Input Price/Yield.
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></td></tr>
+ *  </table>
+ *	<br>
  *
  * @author Lakshmi Krishnamurthy
  */
 
-public class RegressionSplineCashCurve {
+public class RegressionSplineCashCurve
+{
 
-	static class CashFlowYieldDF {
-		double _dblCumulativeCashFlow = java.lang.Double.NaN;
-		double _dblDiscountedCumulativeCashFlow = java.lang.Double.NaN;
+	static class CashFlowYieldDiscountFactor
+	{
+		double _cumulativeCashFlow = Double.NaN;
+		double _discountedCumulativeCashFlow = Double.NaN;
 
-		CashFlowYieldDF (
-			final double dblCashFlow,
-			final double dblYieldDF)
+		CashFlowYieldDiscountFactor (
+			final double cashFlow,
+			final double yieldDiscountFactor)
 		{
-			_dblDiscountedCumulativeCashFlow = (_dblCumulativeCashFlow = dblCashFlow) * dblYieldDF;
+			_discountedCumulativeCashFlow = (_cumulativeCashFlow = cashFlow) * yieldDiscountFactor;
 		}
 
 		void accumulate (
-			final double dblCashFlow,
-			final double dblYieldDF)
+			final double cashFlow,
+			final double yieldDiscountFactor)
 		{
-			_dblCumulativeCashFlow += dblCashFlow;
-			_dblDiscountedCumulativeCashFlow += dblCashFlow * dblYieldDF;
+			_cumulativeCashFlow += cashFlow;
+			_discountedCumulativeCashFlow += cashFlow * yieldDiscountFactor;
 		}
 
 		double cumulativeCashFlow()
 		{
-			return _dblCumulativeCashFlow;
+			return _cumulativeCashFlow;
 		}
 
 		double discountedCumulativeCashFlow()
 		{
-			return _dblDiscountedCumulativeCashFlow;
+			return _discountedCumulativeCashFlow;
 		}
 
-		double weightedDF()
+		double weightedDiscountFactor()
 		{
-			return _dblDiscountedCumulativeCashFlow / _dblCumulativeCashFlow;
+			return _discountedCumulativeCashFlow / _cumulativeCashFlow;
 		}
 	}
 
 	private static final SegmentCustomBuilderControl PolynomialSplineSegmentBuilder()
 		throws Exception
 	{
-		int iCk = 2;
-		int iNumPolyBasis = 4;
-
-		SegmentInelasticDesignControl sdic = new SegmentInelasticDesignControl (
-			iCk,
-			null, // SegmentFlexurePenaltyControl (iLengthPenaltyDerivativeOrder, dblLengthPenaltyAmplitude)
-			null  // SegmentFlexurePenaltyControl (iCurvaturePenaltyDerivativeOrder, dblCurvaturePenaltyAmplitude)
-		);
+		int ck = 2;
+		int polynomialBasisCount = 4;
 
 		return new SegmentCustomBuilderControl (
 			MultiSegmentSequenceBuilder.BASIS_SPLINE_POLYNOMIAL,
-			new PolynomialFunctionSetParams (iNumPolyBasis),
-			sdic,
+			new PolynomialFunctionSetParams (polynomialBasisCount),
+			new SegmentInelasticDesignControl (ck, null, null),
 			null,
 			null
 		);
 	}
 
 	private static final Bond FixedCouponBond (
-		final String strName,
-		final JulianDate dtEffective,
-		final JulianDate dtMaturity,
-		final double dblCoupon,
-		final String strCurrency,
-		final String strDayCount,
-		final int iFreq)
+		final String name,
+		final JulianDate effectiveDate,
+		final JulianDate maturityDate,
+		final double coupon,
+		final String currency,
+		final String dayCount,
+		final int frequency)
 		throws Exception
 	{
 		return BondBuilder.CreateSimpleFixed (
-			strName,
-			strCurrency,
+			name,
+			currency,
 			"",
-			dblCoupon,
-			iFreq,
-			strDayCount,
-			dtEffective,
-			dtMaturity,
+			coupon,
+			frequency,
+			dayCount,
+			effectiveDate,
+			maturityDate,
 			null,
 			null
 		);
 	}
 
 	private static final Bond[] CalibBondSet (
-		final String strCurrency,
-		final String strDayCount)
+		final String currency,
+		final String dayCount)
 		throws Exception
 	{
-		Bond bond1 = FixedCouponBond (
-			"MBONO  8.00  12/17/2015",
-			DateUtil.CreateFromYMD (
-				2006,
-				DateUtil.JANUARY,
-				5
+		return new Bond[]
+		{
+			FixedCouponBond (
+				"MBONO  8.00  12/17/2015",
+				DateUtil.CreateFromYMD (2006, DateUtil.JANUARY, 5),
+				DateUtil.CreateFromYMD (2015, DateUtil.DECEMBER, 17),
+				0.08,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2015,
-				DateUtil.DECEMBER,
-				17
+			FixedCouponBond (
+				"MBONO  6.25  06/16/2016",
+				DateUtil.CreateFromYMD (2011, DateUtil.JULY, 22),
+				DateUtil.CreateFromYMD (2016, DateUtil.JUNE, 16),
+				0.08,
+				currency,
+				dayCount,
+				2
 			),
-			0.08,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond2 = FixedCouponBond (
-			"MBONO  6.25  06/16/2016",
-			DateUtil.CreateFromYMD (
-				2011,
-				DateUtil.JULY,
-				22
+			FixedCouponBond (
+				"MBONO  7.25  12/15/2016",
+				DateUtil.CreateFromYMD (2007, DateUtil.FEBRUARY, 1),
+				DateUtil.CreateFromYMD (2016, DateUtil.DECEMBER, 15),
+				0.0725,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2016,
-				DateUtil.JUNE,
-				16
+			FixedCouponBond (
+				"MBONO  5.00  06/15/2017",
+				DateUtil.CreateFromYMD (2012, DateUtil.JULY, 19),
+				DateUtil.CreateFromYMD (2017, DateUtil.JUNE, 15),
+				0.0500,
+				currency,
+				dayCount,
+				2
 			),
-			0.08,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond3 = FixedCouponBond (
-			"MBONO  7.25  12/15/2016",
-			DateUtil.CreateFromYMD (
-				2007,
-				DateUtil.FEBRUARY,
-				1
+			FixedCouponBond (
+				"MBONO  7.75  12/14/2017",
+				DateUtil.CreateFromYMD (2008, DateUtil.JANUARY, 31),
+				DateUtil.CreateFromYMD (2017, DateUtil.DECEMBER, 14),
+				0.0775,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2016,
-				DateUtil.DECEMBER,
-				15
+			FixedCouponBond (
+				"MBONO  4.75  06/14/2018",
+				DateUtil.CreateFromYMD (2013, DateUtil.AUGUST, 30),
+				DateUtil.CreateFromYMD (2018, DateUtil.JUNE, 14),
+				0.0475,
+				currency,
+				dayCount,
+				2
 			),
-			0.0725,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond4 = FixedCouponBond (
-			"MBONO  5.00  06/15/2017",
-			DateUtil.CreateFromYMD (
-				2012,
-				DateUtil.JULY,
-				19
+			FixedCouponBond (
+				"MBONO  8.50  12/13/2018",
+				DateUtil.CreateFromYMD (2009, DateUtil.FEBRUARY, 12),
+				DateUtil.CreateFromYMD (2018, DateUtil.DECEMBER, 13),
+				0.085,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2017,
-				DateUtil.JUNE,
-				15
+			FixedCouponBond (
+				"MBONO  5.00  12/11/2019",
+				DateUtil.CreateFromYMD (2014, DateUtil.NOVEMBER, 7),
+				DateUtil.CreateFromYMD (2019, DateUtil.DECEMBER, 11),
+				0.05,
+				currency,
+				dayCount,
+				2
 			),
-			0.0500,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond5 = FixedCouponBond (
-			"MBONO  7.75  12/14/2017",
-			DateUtil.CreateFromYMD (
-				2008,
-				DateUtil.JANUARY,
-				31
+			FixedCouponBond (
+				"MBONO  8.00  06/11/2020",
+				DateUtil.CreateFromYMD (2010, DateUtil.FEBRUARY, 25),
+				DateUtil.CreateFromYMD (2020, DateUtil.JUNE, 11),
+				0.08,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2017,
-				DateUtil.DECEMBER,
-				14
+			FixedCouponBond (
+				"MBONO  6.50  06/10/2021",
+				DateUtil.CreateFromYMD (2011, DateUtil.FEBRUARY, 3),
+				DateUtil.CreateFromYMD (2021, DateUtil.JUNE, 10),
+				0.065,
+				currency,
+				dayCount,
+				2
 			),
-			0.0775,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond6 = FixedCouponBond (
-			"MBONO  4.75  06/14/2018",
-			DateUtil.CreateFromYMD (
-				2013,
-				DateUtil.AUGUST,
-				30
+			FixedCouponBond (
+				"MBONO  6.50  06/09/2022",
+				DateUtil.CreateFromYMD (2012, DateUtil.FEBRUARY, 15),
+				DateUtil.CreateFromYMD (2022, DateUtil.JUNE, 9),
+				0.065,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2018,
-				DateUtil.JUNE,
-				14
+			FixedCouponBond (
+				"MBONO  8.00  12/07/2023",
+				DateUtil.CreateFromYMD (2003, DateUtil.OCTOBER, 30),
+				DateUtil.CreateFromYMD (2023, DateUtil.DECEMBER, 7),
+				0.065,
+				currency,
+				dayCount,
+				2
 			),
-			0.0475,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond7 = FixedCouponBond (
-			"MBONO  8.50  12/13/2018",
-			DateUtil.CreateFromYMD (
-				2009,
-				DateUtil.FEBRUARY,
-				12
+			FixedCouponBond (
+				"MBONO 10.00  12/05/2024",
+				DateUtil.CreateFromYMD (2005, DateUtil.JANUARY, 20),
+				DateUtil.CreateFromYMD (2024, DateUtil.DECEMBER, 5),
+				0.1,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2018,
-				DateUtil.DECEMBER,
-				13
+			FixedCouponBond (
+				"MBONO  7.50  06/03/2027",
+				DateUtil.CreateFromYMD (2007, DateUtil.JANUARY, 18),
+				DateUtil.CreateFromYMD (2027, DateUtil.JUNE, 3),
+				0.075,
+				currency,
+				dayCount,
+				2
 			),
-			0.085,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond8 = FixedCouponBond (
-			"MBONO  5.00  12/11/2019",
-			DateUtil.CreateFromYMD (
-				2014,
-				DateUtil.NOVEMBER,
-				7
+			FixedCouponBond (
+				"MBONO  8.50  05/31/2029",
+				DateUtil.CreateFromYMD (2009, DateUtil.JANUARY, 15),
+				DateUtil.CreateFromYMD (2029, DateUtil.MAY, 31),
+				0.085,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2019,
-				DateUtil.DECEMBER,
-				11
+			FixedCouponBond (
+				"MBONO  7.75  05/29/2031",
+				DateUtil.CreateFromYMD (2009, DateUtil.SEPTEMBER, 11),
+				DateUtil.CreateFromYMD (2031, DateUtil.MAY, 29),
+				0.0775,
+				currency,
+				dayCount,
+				2
 			),
-			0.05,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond9 = FixedCouponBond (
-			"MBONO  8.00  06/11/2020",
-			DateUtil.CreateFromYMD (
-				2010,
-				DateUtil.FEBRUARY,
-				25
+			FixedCouponBond (
+				"MBONO  7.75  11/23/2034",
+				DateUtil.CreateFromYMD (2014, DateUtil.APRIL, 11),
+				DateUtil.CreateFromYMD (2034, DateUtil.NOVEMBER, 23),
+				0.0775,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2020,
-				DateUtil.JUNE,
-				11
+			FixedCouponBond (
+				"MBONO 10.00  11/20/2036",
+				DateUtil.CreateFromYMD (2006, DateUtil.OCTOBER, 26),
+				DateUtil.CreateFromYMD (2036, DateUtil.NOVEMBER, 20),
+				0.1,
+				currency,
+				dayCount,
+				2
 			),
-			0.08,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond10 = FixedCouponBond (
-			"MBONO  6.50  06/10/2021",
-			DateUtil.CreateFromYMD (
-				2011,
-				DateUtil.FEBRUARY,
-				3
+			FixedCouponBond (
+				"MBONO  8.50  11/18/2038",
+				DateUtil.CreateFromYMD (2009, DateUtil.JANUARY, 29),
+				DateUtil.CreateFromYMD (2038, DateUtil.NOVEMBER, 18),
+				0.085,
+				currency,
+				dayCount,
+				2
 			),
-			DateUtil.CreateFromYMD (
-				2021,
-				DateUtil.JUNE,
-				10
-			),
-			0.065,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond11 = FixedCouponBond (
-			"MBONO  6.50  06/09/2022",
-			DateUtil.CreateFromYMD (
-				2012,
-				DateUtil.FEBRUARY,
-				15
-			),
-			DateUtil.CreateFromYMD (
-				2022,
-				DateUtil.JUNE,
-				9
-			),
-			0.065,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond12 = FixedCouponBond (
-			"MBONO  8.00  12/07/2023",
-			DateUtil.CreateFromYMD (
-				2003,
-				DateUtil.OCTOBER,
-				30
-			),
-			DateUtil.CreateFromYMD (
-				2023,
-				DateUtil.DECEMBER,
-				7
-			),
-			0.065,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond13 = FixedCouponBond (
-			"MBONO 10.00  12/05/2024",
-			DateUtil.CreateFromYMD (
-				2005,
-				DateUtil.JANUARY,
-				20
-			),
-			DateUtil.CreateFromYMD (
-				2024,
-				DateUtil.DECEMBER,
-				5
-			),
-			0.1,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond14 = FixedCouponBond (
-			"MBONO  7.50  06/03/2027",
-			DateUtil.CreateFromYMD (
-				2007,
-				DateUtil.JANUARY,
-				18
-			),
-			DateUtil.CreateFromYMD (
-				2027,
-				DateUtil.JUNE,
-				3
-			),
-			0.075,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond15 = FixedCouponBond (
-			"MBONO  8.50  05/31/2029",
-			DateUtil.CreateFromYMD (
-				2009,
-				DateUtil.JANUARY,
-				15
-			),
-			DateUtil.CreateFromYMD (
-				2029,
-				DateUtil.MAY,
-				31
-			),
-			0.085,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond16 = FixedCouponBond (
-			"MBONO  7.75  05/29/2031",
-			DateUtil.CreateFromYMD (
-				2009,
-				DateUtil.SEPTEMBER,
-				11
-			),
-			DateUtil.CreateFromYMD (
-				2031,
-				DateUtil.MAY,
-				29
-			),
-			0.0775,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond17 = FixedCouponBond (
-			"MBONO  7.75  11/23/2034",
-			DateUtil.CreateFromYMD (
-				2014,
-				DateUtil.APRIL,
-				11
-			),
-			DateUtil.CreateFromYMD (
-				2034,
-				DateUtil.NOVEMBER,
-				23
-			),
-			0.0775,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond18 = FixedCouponBond (
-			"MBONO 10.00  11/20/2036",
-			DateUtil.CreateFromYMD (
-				2006,
-				DateUtil.OCTOBER,
-				26
-			),
-			DateUtil.CreateFromYMD (
-				2036,
-				DateUtil.NOVEMBER,
-				20
-			),
-			0.1,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond19 = FixedCouponBond (
-			"MBONO  8.50  11/18/2038",
-			DateUtil.CreateFromYMD (
-				2009,
-				DateUtil.JANUARY,
-				29
-			),
-			DateUtil.CreateFromYMD (
-				2038,
-				DateUtil.NOVEMBER,
-				18
-			),
-			0.085,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		Bond bond20 = FixedCouponBond (
-			"MBONO  7.75  11/13/2042",
-			DateUtil.CreateFromYMD (
-				2012,
-				DateUtil.APRIL,
-				20
-			),
-			DateUtil.CreateFromYMD (
-				2042,
-				DateUtil.NOVEMBER,
-				13
-			),
-			0.0775,
-			strCurrency,
-			strDayCount,
-			2
-		);
-
-		return new Bond[] {
-			bond1,
-			bond2,
-			bond3,
-			bond4,
-			bond5,
-			bond6,
-			bond7,
-			bond8,
-			bond9,
-			bond10,
-			bond11,
-			bond12,
-			bond13,
-			bond14,
-			bond15,
-			bond16,
-			bond17,
-			bond18,
-			bond19,
-			bond20
+			FixedCouponBond (
+				"MBONO  7.75  11/13/2042",
+				DateUtil.CreateFromYMD (2012, DateUtil.APRIL, 20),
+				DateUtil.CreateFromYMD (2042, DateUtil.NOVEMBER, 13),
+				0.0775,
+				currency,
+				dayCount,
+				2
+			)
 		};
 	}
 
-	private static final Map<JulianDate, CashFlowYieldDF> BondYieldFlows (
-		final Bond[] aBond,
-		final double[] adblYield,
-		final int iValueDate)
+	private static final Map<JulianDate, CashFlowYieldDiscountFactor> BondYieldFlows (
+		final Bond[] bondArray,
+		final double[] yieldArray,
+		final int valueDateJulian)
 		throws Exception
 	{
-		Map<JulianDate, CashFlowYieldDF> mapDateYieldDF = new TreeMap<JulianDate, CashFlowYieldDF>();
+		JulianDate valueDate = new JulianDate (valueDateJulian);
 
-		ValuationParams valParams = new ValuationParams (
-			new JulianDate (iValueDate),
-			new JulianDate (iValueDate),
-			""
-		);
+		ValuationParams valuationParams = new ValuationParams (valueDate, valueDate, "");
 
-		for (int i = 0; i < aBond.length; ++i) {
-			for (CompositePeriod cp : aBond[i].couponPeriods()) {
-				if (cp.payDate() <= iValueDate) continue;
+		Map<JulianDate, CashFlowYieldDiscountFactor> dateYieldDiscountFactorMap =
+			new TreeMap<JulianDate, CashFlowYieldDiscountFactor>();
 
-				double dblCashFlow = aBond[i].couponMetrics (
-					cp.endDate(),
-					valParams,
+		for (int bondIndex = 0; bondIndex < bondArray.length; ++bondIndex) {
+			int bondCouponFrequency = bondArray[bondIndex].freq();
+
+			String bondCouponCurrency = bondArray[bondIndex].currency();
+
+			String bondCouponDayCount = bondArray[bondIndex].couponDC();
+
+			for (CompositePeriod compositePeriod : bondArray[bondIndex].couponPeriods()) {
+				int payDateJulian = compositePeriod.payDate();
+
+				if (payDateJulian <= valueDateJulian) {
+					continue;
+				}
+
+				double cashFlow = bondArray[bondIndex].couponMetrics (
+					compositePeriod.endDate(),
+					valuationParams,
 					null
-				).rate() / aBond[i].freq();
+				).rate() / bondCouponFrequency;
 
-				double dblYieldDF = Helper.Yield2DF (
-					aBond[i].freq(),
-					adblYield[i],
+				double yieldDiscountFactor = Helper.Yield2DF (
+					bondCouponFrequency,
+					yieldArray[bondIndex],
 					Convention.YearFraction (
-						iValueDate,
-						cp.payDate(),
-						aBond[i].couponDC(),
+						valueDateJulian,
+						payDateJulian,
+						bondCouponDayCount,
 						false,
 						null,
-						aBond[i].currency()
+						bondCouponCurrency
 					)
 				);
 
-				JulianDate dtPay = new JulianDate (cp.payDate());
+				JulianDate payDate = new JulianDate (payDateJulian);
 
-				if (mapDateYieldDF.containsKey (dtPay))
-					mapDateYieldDF.get (dtPay).accumulate (
-						dblCashFlow,
-						dblYieldDF
+				if (dateYieldDiscountFactorMap.containsKey (payDate)) {
+					dateYieldDiscountFactorMap.get (payDate).accumulate (cashFlow, yieldDiscountFactor);
+				} else {
+					dateYieldDiscountFactorMap.put (
+						payDate,
+						new CashFlowYieldDiscountFactor (cashFlow, yieldDiscountFactor)
 					);
-				else
-					mapDateYieldDF.put (
-						dtPay,
-						new CashFlowYieldDF (
-							dblCashFlow,
-							dblYieldDF
-						)
-					);
+				}
 			}
 
-			JulianDate dtMaturity = aBond[i].maturityDate();
+			JulianDate maturityDate = bondArray[bondIndex].maturityDate();
 
-			double dblYieldDF = Helper.Yield2DF (
-				aBond[i].freq(),
-				adblYield[i],
+			double yieldDiscountFactor = Helper.Yield2DF (
+				bondCouponFrequency,
+				yieldArray[bondIndex],
 				Convention.YearFraction (
-					iValueDate,
-					dtMaturity.julian(),
-					aBond[i].couponDC(),
+					valueDateJulian,
+					maturityDate.julian(),
+					bondCouponDayCount,
 					false,
 					null,
-					aBond[i].currency()
+					bondCouponCurrency
 				)
 			);
 
-			if (mapDateYieldDF.containsKey (dtMaturity))
-				mapDateYieldDF.get (dtMaturity).accumulate (
-					1.,
-					dblYieldDF
+			if (dateYieldDiscountFactorMap.containsKey (maturityDate)) {
+				dateYieldDiscountFactorMap.get (maturityDate).accumulate (1., yieldDiscountFactor);
+			} else {
+				dateYieldDiscountFactorMap.put (
+					maturityDate,
+					new CashFlowYieldDiscountFactor (1., yieldDiscountFactor)
 				);
-			else
-				mapDateYieldDF.put (
-					dtMaturity,
-					new CashFlowYieldDF (
-						1.,
-						dblYieldDF
-					)
-				);
+			}
 		}
 
-		return mapDateYieldDF;
+		return dateYieldDiscountFactorMap;
 	}
 
 	private static final StretchBestFitResponse SBFR (
-		final Map<JulianDate, CashFlowYieldDF> mapDateYieldDF)
+		final Map<JulianDate, CashFlowYieldDiscountFactor> dateYieldDiscountFactorMap)
 		throws Exception
 	{
-		int iMapSize = mapDateYieldDF.size();
+		int mapSize = dateYieldDiscountFactorMap.size();
 
 		int i = 0;
-		int[] aiDate = new int[iMapSize];
-		double[] adblYieldDF = new double[iMapSize];
-		double[] adblWeight = new double[iMapSize];
+		int[] dateArray = new int[mapSize];
+		double[] weightArray = new double[mapSize];
+		double[] yieldDiscountFactorArray = new double[mapSize];
 
-		for (Map.Entry<JulianDate, CashFlowYieldDF> me : mapDateYieldDF.entrySet()) {
-			aiDate[i] = me.getKey().julian();
+		for (Map.Entry<JulianDate, CashFlowYieldDiscountFactor> dateYieldDiscountFactorMapEntry :
+			dateYieldDiscountFactorMap.entrySet())
+		{
+			CashFlowYieldDiscountFactor cashFlowYieldDiscountFactor =
+				dateYieldDiscountFactorMapEntry.getValue();
 
-			adblYieldDF[i] = me.getValue().weightedDF();
+			yieldDiscountFactorArray[i] = cashFlowYieldDiscountFactor.weightedDiscountFactor();
 
-			adblWeight[i] = me.getValue().cumulativeCashFlow();
+			weightArray[i] = cashFlowYieldDiscountFactor.cumulativeCashFlow();
+
+			dateArray[i] = dateYieldDiscountFactorMapEntry.getKey().julian();
 
 			++i;
 		}
 
-		return StretchBestFitResponse.Create (
-			aiDate,
-			adblYieldDF,
-			adblWeight
-		);
+		return StretchBestFitResponse.Create (dateArray, yieldDiscountFactorArray, weightArray);
 	}
 
 	private static final MultiSegmentSequence BondRegressionSplineStretch (
-		final JulianDate dtSpot,
-		final Bond[] aBondSet,
-		final int iNumKnots,
-		final Map<JulianDate, CashFlowYieldDF> mapDateDF)
+		final JulianDate spotDate,
+		final Bond[] bondArray,
+		final int knotCount,
+		final Map<JulianDate, CashFlowYieldDiscountFactor> dateYieldDiscountFactorMap)
 		throws Exception
 	{
-		SegmentCustomBuilderControl scbc = PolynomialSplineSegmentBuilder();
+		SegmentCustomBuilderControl segmentCustomBuilderControl = PolynomialSplineSegmentBuilder();
 
-		double dblXStart = dtSpot.julian();
+		double xFinish = bondArray[bondArray.length - 1].maturityDate().julian();
 
-		double dblXFinish = aBondSet[aBondSet.length - 1].maturityDate().julian();
+		double xStart = spotDate.julian();
 
-		double adblX[] = new double[iNumKnots + 2];
-		adblX[0] = dblXStart;
+		double xArray[] = new double[knotCount + 2];
+		xArray[0] = xStart;
 
-		for (int i = 1; i < adblX.length; ++i)
-			adblX[i] = adblX[i - 1] + (dblXFinish - dblXStart) / (iNumKnots + 1);
+		for (int knotIndex = 1; knotIndex < xArray.length; ++knotIndex) {
+			xArray[knotIndex] = xArray[knotIndex - 1] + (xFinish - xStart) / (knotCount + 1);
+		}
 
-		SegmentCustomBuilderControl[] aSCBC = new SegmentCustomBuilderControl[adblX.length - 1]; 
+		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
+			new SegmentCustomBuilderControl[xArray.length - 1]; 
 
-		for (int i = 0; i < adblX.length - 1; ++i)
-			aSCBC[i] = scbc;
+		for (int knotIndex = 0; knotIndex < xArray.length - 1; ++knotIndex) {
+			segmentCustomBuilderControlArray[knotIndex] = segmentCustomBuilderControl;
+		}
 
 		return MultiSegmentSequenceBuilder.CreateCalibratedStretchEstimator (
 			"SPLINE_STRETCH",
-			adblX,
+			xArray,
 			1.,
 			null,
-			aSCBC,
-			SBFR (mapDateDF), 
+			segmentCustomBuilderControlArray,
+			SBFR (dateYieldDiscountFactorMap), 
 			BoundarySettings.NaturalStandard(),
 			MultiSegmentSequence.CALIBRATE
 		);
@@ -741,31 +549,25 @@ public class RegressionSplineCashCurve {
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String[] astrArgs)
+		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
-		int iNumKnots = 10;
-		String strCurrency = "MXN";
-		String strDayCount = "30/360";
+		int knotCount = 10;
+		String currency = "MXN";
+		String dayCount = "30/360";
 
-		JulianDate dtSpot = DateUtil.CreateFromYMD (
-			2015,
-			DateUtil.JUNE,
-			13
-		);
+		JulianDate spotDate = DateUtil.CreateFromYMD (2015, DateUtil.JUNE, 13);
 
-		double[] aCalibYield = new double[] {
+		double[] calibrationYieldArray =
+		{
 			0.0315960,
 			0.0354184,
 			0.0389543,
@@ -788,43 +590,44 @@ public class RegressionSplineCashCurve {
 			0.0684978
 		};
 
-		Bond[] aBondSet = CalibBondSet (
-			strCurrency,
-			strDayCount
-		);
+		Bond[] bondArray = CalibBondSet (currency, dayCount);
 
-		Map<JulianDate, CashFlowYieldDF> mapDateDF = BondYieldFlows (
-			aBondSet,
-			aCalibYield,
-			dtSpot.julian()
-		);
+		Map<JulianDate, CashFlowYieldDiscountFactor> dateYieldDiscountFactorMap =
+			BondYieldFlows (bondArray, calibrationYieldArray, spotDate.julian());
 
-		MultiSegmentSequence mss = BondRegressionSplineStretch (
-			dtSpot,
-			aBondSet,
-			iNumKnots,
-			mapDateDF
-		);
+		MultiSegmentSequence multiSegmentSequence =
+			BondRegressionSplineStretch (spotDate, bondArray, knotCount, dateYieldDiscountFactorMap);
 
-		MergedDiscountForwardCurve dfdc = new DiscountFactorDiscountCurve (
-			strCurrency,
-			new OverlappingStretchSpan (mss)
-		);
+		MergedDiscountForwardCurve discountCurve =
+			new DiscountFactorDiscountCurve (currency, new OverlappingStretchSpan (multiSegmentSequence));
 
 		System.out.println ("\n\n\t|--------------------------------------------|");
 
-		System.out.println ("\t|  Curve Stretch [" +
-			new JulianDate ((int) mss.getLeftPredictorOrdinateEdge()) + " -> " +
-			new JulianDate ((int) mss.getRightPredictorOrdinateEdge()) + "]  |"
+		System.out.println (
+			"\t|  Curve Stretch [" +
+			new JulianDate ((int) multiSegmentSequence.getLeftPredictorOrdinateEdge()) + " -> " +
+			new JulianDate ((int) multiSegmentSequence.getRightPredictorOrdinateEdge()) + "]  |"
 		);
 
 		System.out.println ("\t|--------------------------------------------|");
 
-		for (Map.Entry<JulianDate, CashFlowYieldDF> me : mapDateDF.entrySet()) {
+		for (Map.Entry<JulianDate, CashFlowYieldDiscountFactor> dateYieldDiscountFactorMapEntry :
+			dateYieldDiscountFactorMap.entrySet())
+		{
+			JulianDate dateKey = dateYieldDiscountFactorMapEntry.getKey();
+
 			System.out.println (
-				"\t|\t " + me.getKey() + " => " +
-				FormatUtil.FormatDouble (me.getValue().weightedDF(), 1, 4, 1.) + " | " +
-				FormatUtil.FormatDouble (dfdc.df (me.getKey().julian()), 1, 4, 1.) + "     |"
+				"\t|\t " + dateKey + " => " + FormatUtil.FormatDouble (
+					dateYieldDiscountFactorMapEntry.getValue().weightedDiscountFactor(),
+					1,
+					4,
+					1.
+				) + " | " + FormatUtil.FormatDouble (
+					discountCurve.df (dateKey.julian()),
+					1,
+					4,
+					1.
+				) + "     |"
 			);
 		}
 
@@ -850,33 +653,45 @@ public class RegressionSplineCashCurve {
 
 		System.out.println ("\t|---------------------------------------------------------------||");
 
-		ValuationParams valParams = new ValuationParams (
-			dtSpot,
-			dtSpot,
-			""
-		);
+		ValuationParams valuationParams = new ValuationParams (spotDate, spotDate, "");
 
-		CurveSurfaceQuoteContainer mktParams = MarketParamsBuilder.Discount (dfdc);
+		CurveSurfaceQuoteContainer curveSurfaceQuoteContainer = MarketParamsBuilder.Discount (discountCurve);
 
-		for (int i = 0; i < aBondSet.length; ++i) {
+		for (int bondIndex = 0; bondIndex < bondArray.length; ++bondIndex) {
 			System.out.println (
-				"\t| " + aBondSet[i].name() + " ==> " +
-				FormatUtil.FormatDouble (aCalibYield[i], 1, 2, 100.) + "% | " +
-				FormatUtil.FormatDouble (aBondSet[i].yieldFromBondBasis (
-					valParams,
-					mktParams,
-					null,
-					0.
-				), 1, 2, 100.) + "% | " +
-				FormatUtil.FormatDouble (aBondSet[i].yieldFromYieldSpread (
-					valParams,
-					mktParams,
-					null,
-					0.
-				), 1, 2, 100.) + "% | " +
-				FormatUtil.FormatDouble (dfdc.zero (
-					aBondSet[i].maturityDate().julian()
-				), 1, 2, 100.) + "% || "
+				"\t| " + bondArray[bondIndex].name() + " ==> " + FormatUtil.FormatDouble (
+					calibrationYieldArray[bondIndex],
+					1,
+					2,
+					100.
+				) + "% | " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].yieldFromBondBasis (
+						valuationParams,
+						curveSurfaceQuoteContainer,
+						null,
+						0.
+					),
+					1,
+					2,
+					100.
+				) + "% | " + FormatUtil.FormatDouble (
+					bondArray[bondIndex].yieldFromYieldSpread (
+						valuationParams,
+						curveSurfaceQuoteContainer,
+						null,
+						0.
+					),
+					1,
+					2,
+					100.
+				) + "% | " + FormatUtil.FormatDouble (
+					discountCurve.zero (
+						bondArray[bondIndex].maturityDate().julian()
+					),
+					1,
+					2,
+					100.
+				) + "% || "
 			);
 		}
 

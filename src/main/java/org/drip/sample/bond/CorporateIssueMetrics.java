@@ -24,6 +24,14 @@ import org.drip.state.govvie.GovvieCurve;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
+ * Copyright (C) 2025 Lakshmi Krishnamurthy
+ * Copyright (C) 2024 Lakshmi Krishnamurthy
+ * Copyright (C) 2023 Lakshmi Krishnamurthy
  * Copyright (C) 2022 Lakshmi Krishnamurthy
  * Copyright (C) 2021 Lakshmi Krishnamurthy
  * Copyright (C) 2020 Lakshmi Krishnamurthy
@@ -100,49 +108,51 @@ import org.drip.state.govvie.GovvieCurve;
 
 /**
  * <i>CorporateIssueMetrics</i> demonstrates the Corporate Bond Pricing and Relative Value Measure Generation
- * Functionality.
+ * 	Functionality.
  *  
- * <br><br>
- *  <ul>
- *		<li><b>Module </b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></li>
- *		<li><b>Library</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></li>
- *		<li><b>Project</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></li>
- *		<li><b>Package</b> = <a href = "https://github.com/lakshmiDRIP/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></li>
- *  </ul>
- * <br><br>
+ *	<br>
+ *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
+ *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
+ *		<tr><td><b>Library</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/FixedIncomeAnalyticsLibrary.md">Fixed Income Analytics</a></td></tr>
+ *		<tr><td><b>Project</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/README.md">DROP API Construction and Usage</a></td></tr>
+ *		<tr><td><b>Package</b></td> <td><a href = "https://github.com/lakshmik/DROP/tree/master/src/main/java/org/drip/sample/bond/README.md">Bullet, EOS Bond Metrics + Curve</a></td></tr>
+ *  </table>
+ *	<br>
  * 
  * @author Lakshmi Krishnamurthy
  */
 
-public class CorporateIssueMetrics {
+public class CorporateIssueMetrics
+{
 
 	private static final MergedDiscountForwardCurve FundingCurve (
-		final JulianDate dtSpot,
-		final String strCurrency)
+		final JulianDate spotDate,
+		final String currency)
 		throws Exception
 	{
-		String[] astrDepositMaturityTenor = new String[] {
+		String[] depositMaturityTenorArray =
+		{
 			"2D",
 			"1W",
 			"1M",
 			"2M",
 			"3M"
 		};
-
-		double[] adblDepositQuote = new double[] {
+		double[] depositQuoteArray =
+		{
 			0.00195, // 2D
 			0.00176, // 1W
 			0.00301, // 1M
 			0.00401, // 2M
 			0.00492  // 3M
 		};
-
-		double[] adblFuturesQuote = new double[] {
+		double[] futuresQuoteArray =
+		{
 			0.00609,
 			0.00687
 		};
-
-		String[] astrFixFloatMaturityTenor = new String[] {
+		String[] fixFloatMaturityTenorArray =
+		{
 			"01Y",
 			"02Y",
 			"03Y",
@@ -162,8 +172,8 @@ public class CorporateIssueMetrics {
 			"40Y",
 			"50Y"
 		};
-
-		double[] adblFixFloatQuote = new double[] {
+		double[] fixFloatQuoteArray =
+		{
 			0.00762, //  1Y
 			0.01055, //  2Y
 			0.01300, //  3Y
@@ -184,403 +194,473 @@ public class CorporateIssueMetrics {
 			0.02632  // 50Y
 		};
 
-		MergedDiscountForwardCurve dcFunding = LatentMarketStateBuilder.SmoothFundingCurve (
-			dtSpot,
-			strCurrency,
-			astrDepositMaturityTenor,
-			adblDepositQuote,
+		MergedDiscountForwardCurve fundingCurve = LatentMarketStateBuilder.SmoothFundingCurve (
+			spotDate,
+			currency,
+			depositMaturityTenorArray,
+			depositQuoteArray,
 			"ForwardRate",
-			adblFuturesQuote,
+			futuresQuoteArray,
 			"ForwardRate",
-			astrFixFloatMaturityTenor,
-			adblFixFloatQuote,
+			fixFloatMaturityTenorArray,
+			fixFloatQuoteArray,
 			"SwapRate"
 		);
 
-		Component[] aDepositComp = OTCInstrumentBuilder.FundingDeposit (
-			dtSpot,
-			strCurrency,
-			astrDepositMaturityTenor
+		Component[] depositComponentArray = OTCInstrumentBuilder.FundingDeposit (
+			spotDate,
+			currency,
+			depositMaturityTenorArray
 		);
 
-		Component[] aFuturesComp = ExchangeInstrumentBuilder.ForwardRateFuturesPack (
-			dtSpot,
-			adblFuturesQuote.length,
-			strCurrency
+		Component[] futuresArray = ExchangeInstrumentBuilder.ForwardRateFuturesPack (
+			spotDate,
+			futuresQuoteArray.length,
+			currency
 		);
 
-		Component[] aFixFloatComp = OTCInstrumentBuilder.FixFloatStandard (
-			dtSpot,
-			strCurrency,
+		Component[] fixFloatComponentArray = OTCInstrumentBuilder.FixFloatStandard (
+			spotDate,
+			currency,
 			"ALL",
-			astrFixFloatMaturityTenor,
+			fixFloatMaturityTenorArray,
 			"MAIN",
 			0.
 		);
 
-		ValuationParams valParams = new ValuationParams (
-			dtSpot,
-			dtSpot,
-			strCurrency
-		);
+		ValuationParams valuationParams = new ValuationParams (spotDate, spotDate, currency);
 
-		CurveSurfaceQuoteContainer csqc = MarketParamsBuilder.Create (
-			dcFunding,
-			null,
-			null,
-			null,
-			null,
-			null,
-			null
-		);
+		CurveSurfaceQuoteContainer curveSurfaceQuoteContainer =
+			MarketParamsBuilder.Create (fundingCurve, null, null, null, null, null, null);
 
-		System.out.println ("\n\n\t|------------------------------------||");
+		System.out.println ("\n\t|-------------------------------------||");
 
-		System.out.println ("\t|       DEPOSIT INPUT vs. CALC       ||");
+		System.out.println ("\t|       DEPOSIT INPUT vs. CALC        ||");
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-------------------------------------||");
 
-		for (int i = 0; i < aDepositComp.length; ++i)
-			System.out.println ("\t| [" + aDepositComp[i].maturityDate() + "] =" +
-				FormatUtil.FormatDouble (aDepositComp[i].measureValue (
-					valParams,
-					null,
-					csqc,
-					null,
-					"ForwardRate"
-				), 1, 6, 1.) + " |" +
-				FormatUtil.FormatDouble (adblDepositQuote[i], 1, 6, 1.) + " ||"
+		for (int depositIndex = 0; depositIndex < depositComponentArray.length; ++depositIndex) {
+			System.out.println (
+				"\t| [" + depositComponentArray[depositIndex].maturityDate() + "] =" +
+				FormatUtil.FormatDouble (
+					depositComponentArray[depositIndex].measureValue (
+						valuationParams,
+						null,
+						curveSurfaceQuoteContainer,
+						null,
+						"ForwardRate"
+					),
+					1,
+					6,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					depositQuoteArray[depositIndex],
+					1,
+					6,
+					1.
+				) + " ||"
 			);
+		}
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-------------------------------------||");
 
-		System.out.println ("\n\t|------------------------------------||");
+		System.out.println ("\n\t|-------------------------------------||");
 
-		System.out.println ("\t|       FUTURES INPUT vs. CALC       ||");
+		System.out.println ("\t|       FUTURES INPUT vs. CALC        ||");
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-------------------------------------||");
 
-		for (int i = 0; i < aFuturesComp.length; ++i)
-			System.out.println ("\t| [" + aFuturesComp[i].maturityDate() + "] =" +
-				FormatUtil.FormatDouble (aFuturesComp[i].measureValue (
-					valParams,
-					null,
-					csqc,
-					null,
-					"ForwardRate"
-				), 1, 6, 1.) + " |" +
-				FormatUtil.FormatDouble (adblFuturesQuote[i], 1, 6, 1.) + " ||"
+		for (int futuresIndex = 0; futuresIndex < futuresArray.length; ++futuresIndex) {
+			System.out.println (
+				"\t| [" + futuresArray[futuresIndex].maturityDate() + "] =" + FormatUtil.FormatDouble (
+					futuresArray[futuresIndex].measureValue (
+						valuationParams,
+						null,
+						curveSurfaceQuoteContainer,
+						null,
+						"ForwardRate"
+					),
+					1,
+					6,
+					1.
+				) + " |" + FormatUtil.FormatDouble (
+					futuresQuoteArray[futuresIndex],
+					1,
+					6,
+					1.
+				) + " ||"
 			);
+		}
 
-		System.out.println ("\t|------------------------------------||");
+		System.out.println ("\t|-------------------------------------||");
 
-		System.out.println ("\n\t|-----------------------------------------------|| ");
+		System.out.println ("\n\t|------------------------------------------------|| ");
 
-		System.out.println ("\t|         FIX-FLOAT INPUTS vs CALIB             ||");
+		System.out.println ("\t|           FIX-FLOAT INPUTS vs CALIB            ||");
 
-		System.out.println ("\t|-----------------------------------------------|| ");
+		System.out.println ("\t|------------------------------------------------||");
 
-		for (int i = 0; i < aFixFloatComp.length; ++i)
-			System.out.println ("\t| [" + aFixFloatComp[i].maturityDate() + "] =" +
-				FormatUtil.FormatDouble (aFixFloatComp[i].measureValue (
-					valParams,
-					null,
-					csqc,
-					null,
-					"CalibSwapRate"
-				), 1, 6, 1.) + " |" +
-				FormatUtil.FormatDouble (adblFixFloatQuote[i], 1, 6, 1.) + " |" +
-				FormatUtil.FormatDouble (aFixFloatComp[i].measureValue (
-					valParams,
-					null,
-					csqc,
-					null,
-					"FairPremium"
-				), 1, 6, 1.) + " ||"
+		for (int fixFloatIndex = 0; fixFloatIndex < fixFloatComponentArray.length; ++fixFloatIndex) {
+			System.out.println (
+				"\t| [" + fixFloatComponentArray[fixFloatIndex].maturityDate() + "] =" +
+					FormatUtil.FormatDouble (
+						fixFloatComponentArray[fixFloatIndex].measureValue (
+							valuationParams,
+							null,
+							curveSurfaceQuoteContainer,
+							null,
+							"CalibSwapRate"
+						),
+						1,
+						6,
+						1.
+					) + " |" + FormatUtil.FormatDouble (
+						fixFloatQuoteArray[fixFloatIndex],
+						1,
+						6,
+						1.
+					) + " |" + FormatUtil.FormatDouble (
+						fixFloatComponentArray[fixFloatIndex].measureValue (
+							valuationParams,
+							null,
+							curveSurfaceQuoteContainer,
+							null,
+							"FairPremium"
+						),
+						1,
+						6,
+						1.
+				) + " ||"
 			);
+		}
 
-		System.out.println ("\t|-----------------------------------------------|| \n");
+		System.out.println ("\t|------------------------------------------------||\n");
 
-		return dcFunding;
+		return fundingCurve;
 	}
 
 	private static final void AccumulateBondMarketQuote (
-		final CurveSurfaceQuoteContainer csqc,
-		final String[] astrOnTheRunCode,
-		final double[] adblYield)
+		final CurveSurfaceQuoteContainer curveSurfaceQuoteContainer,
+		final String[] onTheRunCodeArray,
+		final double[] yieldArray)
 		throws Exception
 	{
-		for (int i = 0; i < astrOnTheRunCode.length; ++i) {
-			ProductMultiMeasure pmmq = new ProductMultiMeasure();
+		for (int onTheRunIndex = 0; onTheRunIndex < onTheRunCodeArray.length; ++onTheRunIndex) {
+			ProductMultiMeasure productMultiMeasure = new ProductMultiMeasure();
 
-			pmmq.addQuote (
-				"Yield",
-				new MultiSided (
-					"mid",
-					adblYield[i]
-				),
-				true
-			);
+			productMultiMeasure.addQuote ("Yield", new MultiSided ("mid", yieldArray[onTheRunIndex]), true);
 
-			csqc.setProductQuote (
-				astrOnTheRunCode[i],
-				pmmq
+			curveSurfaceQuoteContainer.setProductQuote (
+				onTheRunCodeArray[onTheRunIndex],
+				productMultiMeasure
 			);
 		}
 	}
 
 	private static final Map<String, GovvieCurve> GovvieCurve (
-		final JulianDate dtSpot,
-		final String strCode,
-		final double[] adblCoupon,
-		final double[] adblYield)
+		final JulianDate spotDate,
+		final String code,
+		final double[] couponArray,
+		final double[] yieldArray)
 		throws Exception
 	{
-		JulianDate[] adtEffective = new JulianDate[] {
-			dtSpot,
-			dtSpot,
-			dtSpot,
-			dtSpot,
-			dtSpot,
-			dtSpot,
-			dtSpot
+		JulianDate[] effectiveDateArray =
+		{
+			spotDate,
+			spotDate,
+			spotDate,
+			spotDate,
+			spotDate,
+			spotDate,
+			spotDate
 		};
 
-		JulianDate[] adtMaturity = new JulianDate[] {
-			dtSpot.addTenor ("1Y"),
-			dtSpot.addTenor ("2Y"),
-			dtSpot.addTenor ("3Y"),
-			dtSpot.addTenor ("5Y"),
-			dtSpot.addTenor ("7Y"),
-			dtSpot.addTenor ("10Y"),
-			dtSpot.addTenor ("30Y")
+		JulianDate[] maturityDateArray =
+		{
+			spotDate.addTenor ("1Y"),
+			spotDate.addTenor ("2Y"),
+			spotDate.addTenor ("3Y"),
+			spotDate.addTenor ("5Y"),
+			spotDate.addTenor ("7Y"),
+			spotDate.addTenor ("10Y"),
+			spotDate.addTenor ("30Y")
 		};
 
-		Map<String, GovvieCurve> mapGovvieCurve = LatentMarketStateBuilder.BumpedGovvieCurve (
-			strCode,
-			dtSpot,
-			adtEffective,
-			adtMaturity,
-			adblCoupon,
-			adblYield,
+		Map<String, GovvieCurve> govvieCurveMap = LatentMarketStateBuilder.BumpedGovvieCurve (
+			code,
+			spotDate,
+			effectiveDateArray,
+			maturityDateArray,
+			couponArray,
+			yieldArray,
 			"Yield",
 			LatentMarketStateBuilder.SHAPE_PRESERVING,
 			0.0001,
 			false
 		);
 
-		BondComponent[] aComp = TreasuryBuilder.FromCode (
-			strCode,
-			adtEffective,
-			adtMaturity,
-			adblCoupon
+		BondComponent[] treasuryArray = TreasuryBuilder.FromCode (
+			code,
+			effectiveDateArray,
+			maturityDateArray,
+			couponArray
 		);
 
-		ValuationParams valParams = ValuationParams.Spot (dtSpot.julian());
+		ValuationParams valuationParams = ValuationParams.Spot (spotDate.julian());
 
-		CurveSurfaceQuoteContainer csqc = new CurveSurfaceQuoteContainer();
+		CurveSurfaceQuoteContainer curveSurfaceQuoteContainer = new CurveSurfaceQuoteContainer();
 
-		csqc.setGovvieState (mapGovvieCurve.get ("BASE"));
+		curveSurfaceQuoteContainer.setGovvieState (govvieCurveMap.get ("BASE"));
 
-		System.out.println ("\n\t|------------------------------------------||");
+		System.out.println ("\n\t|-------------------------------------------||");
 
-		System.out.println ("\t|      TREASURY INPUT vs CALIB YIELD       ||");
+		System.out.println ("\t|       TREASURY INPUT vs CALIB YIELD       ||");
 
-		System.out.println ("\t|------------------------------------------||");
+		System.out.println ("\t|-------------------------------------------||");
 
-		for (int i = 0; i < aComp.length; ++i)
-			System.out.println ("\t| " + aComp[i].name() + " | " +
-				FormatUtil.FormatDouble (adblYield[i], 1, 3, 100.) + "% | " +
-				FormatUtil.FormatDouble (aComp[i].yieldFromPrice (
-					valParams,
-					null,
-					null,
-					aComp[i].maturityDate().julian(),
-					1.,
-					aComp[i].priceFromYield (
-						valParams,
+		for (int treasuryIndex = 0; treasuryIndex < treasuryArray.length; ++treasuryIndex) {
+			int maturityDateJulian = treasuryArray[treasuryIndex].maturityDate().julian();
+
+			System.out.println (
+				"\t| " + treasuryArray[treasuryIndex].name() + " | " + FormatUtil.FormatDouble (
+					yieldArray[treasuryIndex],
+					1,
+					3,
+					100.
+				) + "% | " + FormatUtil.FormatDouble (
+					treasuryArray[treasuryIndex].yieldFromPrice (
+						valuationParams,
 						null,
 						null,
-						mapGovvieCurve.get ("BASE").yld (aComp[i].maturityDate().julian())
-					)
-				), 1, 3, 100.) + "% ||"
+						maturityDateJulian,
+						1.,
+						treasuryArray[treasuryIndex].priceFromYield (
+							valuationParams,
+							null,
+							null,
+							govvieCurveMap.get ("BASE").yld (maturityDateJulian)
+						)
+					),
+					1,
+					3,
+					100.
+				) + "% ||"
 			);
+		}
 
-		System.out.println ("\t|------------------------------------------||");
+		System.out.println ("\t|-------------------------------------------||");
 
-		return mapGovvieCurve;
+		return govvieCurveMap;
 	}
 
 	private static final Bond USDCorporate (
-		final JulianDate dtEffective,
-		final JulianDate dtMaturity,
-		final double dblCoupon)
+		final JulianDate effectiveDate,
+		final JulianDate maturityDate,
+		final double coupon)
 		throws Exception
 	{
 		return BondBuilder.CreateSimpleFixed (
-			"JPM " + FormatUtil.FormatDouble (dblCoupon, 1, 4, 100.) + " " + dtMaturity,
+			"JPM " + FormatUtil.FormatDouble (coupon, 1, 4, 100.) + " " + maturityDate,
 			"USD",
 			"",
-			dblCoupon,
+			coupon,
 			2,
 			"30/360",
-			dtEffective,
-			dtMaturity,
+			effectiveDate,
+			maturityDate,
 			null,
 			null
 		);
 	}
 
 	private static final double[] RVMeasures (
-		final Bond[] aBond,
-		final JulianDate dtValue,
-		final CurveSurfaceQuoteContainer csqc,
-		final double[] adblCleanPrice)
+		final Bond[] bondArray,
+		final JulianDate valueDate,
+		final CurveSurfaceQuoteContainer curveSurfaceQuoteContainer,
+		final double[] cleanPriceArray)
 		throws Exception
 	{
-		JulianDate dtSettle = dtValue.addBusDays (
-			3,
-			aBond[0].currency()
-		);
+		JulianDate settleDate = valueDate.addBusDays (3, bondArray[0].currency());
 
-		ValuationParams valParams = new ValuationParams (
-			dtValue,
-			dtSettle,
-			aBond[0].currency()
-		);
+		ValuationParams valuationParams =
+			new ValuationParams (valueDate, settleDate, bondArray[0].currency());
 
-		System.out.println ("\n\t|-------------------------------||");
+		System.out.println ("\n\t|--------------------------------||");
 
-		System.out.println ("\t| Trade Date       : " + dtValue + " ||");
+		System.out.println ("\t| Trade Date       : " + valueDate + " ||");
 
-		System.out.println ("\t| Cash Settle Date : " + dtSettle + " ||");
+		System.out.println ("\t| Cash Settle Date : " + settleDate + " ||");
 
-		System.out.println ("\t|-------------------------------||\n");
+		System.out.println ("\t|--------------------------------||\n");
 
-		String strCurveMetrics = "";
-		String strSecularMetrics = "";
-		double[] adblOAS = new double[aBond.length];
+		String curveMetrics = "";
+		String secularMetrics = "";
+		double[] oasArray = new double[bondArray.length];
 
-		for (int i = 0; i < aBond.length; ++i) {
-			WorkoutInfo wi = aBond[i].exerciseYieldFromPrice (
-				valParams,
-				csqc,
+		for (int bondIndex = 0; bondIndex < bondArray.length; ++bondIndex) {
+			WorkoutInfo workoutInfo = bondArray[bondIndex].exerciseYieldFromPrice (
+				valuationParams,
+				curveSurfaceQuoteContainer,
 				null,
-				adblCleanPrice[i]
+				cleanPriceArray[bondIndex]
 			);
 
-			BondRVMeasures rvm = aBond[i].standardMeasures (
-				valParams,
+			BondRVMeasures bondRVMeasures = bondArray[bondIndex].standardMeasures (
+				valuationParams,
 				null,
-				csqc,
+				curveSurfaceQuoteContainer,
 				null,
-				wi,
-				adblCleanPrice[i]
+				workoutInfo,
+				cleanPriceArray[bondIndex]
 			);
 
-			strSecularMetrics += "\t| " +
-				aBond[i].name() + " | " +
-				aBond[i].effectiveDate() + " | " +
-				aBond[i].maturityDate() + " |  " +
-				aBond[i].firstCouponDate() + "  |" +
-				FormatUtil.FormatDouble (adblCleanPrice[i], 3, 3, 100.) + " |" +
-				FormatUtil.FormatDouble (wi.yield(), 1, 2, 100.) + "% | " +
-				FormatUtil.FormatDouble (rvm.macaulayDuration(), 2, 2, 1.) + "  | " +
-				FormatUtil.FormatDouble (rvm.modifiedDuration(), 2, 2, 10000.) + "  |  " +
-				FormatUtil.FormatDouble (rvm.yield01(), 2, 2, 10000.) + "  |" +
-				FormatUtil.FormatDouble (rvm.yield01(), 4, 0, 1000000.) + " |" +
-				FormatUtil.FormatDouble (rvm.convexity(), 1, 2, 1000000.) + " |   " +
-				FormatUtil.FormatDouble (rvm.bondBasis(), 3, 0, 10000.) + "     ||" + "\n";
+			secularMetrics += "\t| " + bondArray[bondIndex].name() + " | " +
+				bondArray[bondIndex].effectiveDate() + " | " + bondArray[bondIndex].maturityDate() + " |  " +
+				bondArray[bondIndex].firstCouponDate() + "  |" +
+				FormatUtil.FormatDouble (cleanPriceArray[bondIndex], 3, 3, 100.) + " |" +
+				FormatUtil.FormatDouble (workoutInfo.yield(), 1, 2, 100.) + "% | " +
+				FormatUtil.FormatDouble (bondRVMeasures.macaulayDuration(), 2, 2, 1.) + "  | " +
+				FormatUtil.FormatDouble (bondRVMeasures.modifiedDuration(), 2, 2, 10000.) + "  |  " +
+				FormatUtil.FormatDouble (bondRVMeasures.yield01(), 2, 2, 10000.) + "  |" +
+				FormatUtil.FormatDouble (bondRVMeasures.yield01(), 4, 0, 1000000.) + " |" +
+				FormatUtil.FormatDouble (bondRVMeasures.convexity(), 1, 2, 1000000.) + " |   " +
+				FormatUtil.FormatDouble (bondRVMeasures.bondBasis(), 3, 0, 10000.) + "     ||" + "\n";
 
-			adblOAS[i] = rvm.oas();
+			oasArray[bondIndex] = bondRVMeasures.oas();
 
-			double dblCleanPriceOASUp = aBond[i].priceFromOAS (
-				valParams,
-				csqc,
+			double cleanPriceOASUp = bondArray[bondIndex].priceFromOAS (
+				valuationParams,
+				curveSurfaceQuoteContainer,
 				null,
-				adblOAS[i] + 0.0001
+				oasArray[bondIndex] + 0.0001
 			);
 
-			double dblCleanPriceOASDown = aBond[i].priceFromOAS (
-				valParams,
-				csqc,
+			double cleanPriceOASDown = bondArray[bondIndex].priceFromOAS (
+				valuationParams,
+				curveSurfaceQuoteContainer,
 				null,
-				adblOAS[i] - 0.0001
+				oasArray[bondIndex] - 0.0001
 			);
 
-			strCurveMetrics += "\t| " +
-				aBond[i].name() + " |" +
-				FormatUtil.FormatDouble (adblCleanPrice[i], 3, 3, 100.) + " |" +
-				FormatUtil.FormatDouble (wi.yield(), 1, 2, 100.) + "% |   " +
-				FormatUtil.FormatDouble (rvm.zSpread(), 3, 0, 10000.) + "   |" +
-				FormatUtil.FormatDouble (adblOAS[i], 3, 0, 10000.) + " | " +
-				FormatUtil.FormatDouble (0.5 * (dblCleanPriceOASDown - dblCleanPriceOASUp) / adblCleanPrice[i], 2, 2, 10000.) + "  |  " +
-				FormatUtil.FormatDouble ((dblCleanPriceOASDown + dblCleanPriceOASUp - 2. * adblCleanPrice[i]) / adblCleanPrice[i], 2, 2, 1000000.) + "   |" +
-				FormatUtil.FormatDouble (rvm.asw(), 3, 0, 10000.) + " |  " +
-				FormatUtil.FormatDouble (rvm.gSpread(), 3, 0, 10000.) + "    |   " +
-				FormatUtil.FormatDouble (rvm.iSpread(), 3, 0, 10000.) + "   |    " +
-				FormatUtil.FormatDouble (rvm.tsySpread(), 3, 0, 10000.) + "    |  " +
-				Helper.BaseTsyBmk (
-					dtValue.julian(),
-					aBond[i].maturityDate().julian()
-				) + "  ||" + "\n";
+			curveMetrics += "\t| " + bondArray[bondIndex].name() + " |" + FormatUtil.FormatDouble (
+				cleanPriceArray[bondIndex],
+				3,
+				3,
+				100.
+			) + " |" + FormatUtil.FormatDouble (
+				workoutInfo.yield(),
+				1,
+				2,
+				100.
+			) + "% |   " + FormatUtil.FormatDouble (
+				bondRVMeasures.zSpread(),
+				3,
+				0,
+				10000.
+			) + "   |" + FormatUtil.FormatDouble (
+				oasArray[bondIndex],
+				3,
+				0,
+				10000.
+			) + " | " + FormatUtil.FormatDouble (
+				0.5 * (cleanPriceOASDown - cleanPriceOASUp) / cleanPriceArray[bondIndex],
+				2,
+				2,
+				10000.
+			) + "  |  " + FormatUtil.FormatDouble (
+				(cleanPriceOASDown + cleanPriceOASUp - 2. * cleanPriceArray[bondIndex]) /
+					cleanPriceArray[bondIndex],
+				2,
+				2,
+				1000000.
+			) + "   |" + FormatUtil.FormatDouble (
+				bondRVMeasures.asw(),
+				3,
+				0,
+				10000.
+			) + " |  " + FormatUtil.FormatDouble (
+				bondRVMeasures.gSpread(),
+				3,
+				0,
+				10000.
+			) + "    |   " + FormatUtil.FormatDouble (
+				bondRVMeasures.iSpread(),
+				3,
+				0,
+				10000.
+			) + "   |    " + FormatUtil.FormatDouble (
+				bondRVMeasures.tsySpread(),
+				3,
+				0,
+				10000.
+			) + "    |  " + Helper.BaseTsyBmk (
+				valueDate.julian(),
+				bondArray[bondIndex].maturityDate().julian()
+			) + "  ||" + "\n";
 		}
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|----------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|           BOND         | EFFECTIVE  |  MATURITY  | FIRST COUPON |  PRICE  | YIELD | MAC DUR | MOD DUR | YIELD 01 | DV01 | CONV | BOND BASIS ||");
+		System.out.println (
+			"\t|           BOND          | EFFECTIVE  |  MATURITY  | FIRST COUPON |  PRICE  | YIELD | MAC DUR | MOD DUR | YIELD 01 | DV01 | CONV | BOND BASIS ||"
+			);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|----------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.print (strSecularMetrics);
+		System.out.print (secularMetrics);
 
-		System.out.println ("\t|---------------------------------------------------------------------------------------------------------------------------------------------||\n");
+		System.out.println (
+			"\t|----------------------------------------------------------------------------------------------------------------------------------------------||\n"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.println ("\t|           BOND         |  PRICE  | YIELD | Z SPREAD | OAS | OAS DUR |  OAS CONV | ASW | G SPREAD | I SPREAD | TSY SPREAD | TSY BMK ||");
+		System.out.println (
+			"\t|           BOND          |  PRICE  | YIELD | Z SPREAD | OAS | OAS DUR |  OAS CONV | ASW | G SPREAD | I SPREAD | TSY SPREAD | TSY BMK ||"
+		);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		System.out.print (strCurveMetrics);
+		System.out.print (curveMetrics);
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|-------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		return adblOAS;
+		return oasArray;
 	}
 
 	/**
 	 * Entry Point
 	 * 
-	 * @param astrArgs Command Line Argument Array
+	 * @param argumentArray Command Line Argument Array
 	 * 
 	 * @throws Exception Thrown on Error/Exception Situation
 	 */
 
 	public static final void main (
-		final String[] astrArgs)
+		final String[] argumentArray)
 		throws Exception
 	{
-		EnvManager.InitEnv (
-			"",
-			true
-		);
+		EnvManager.InitEnv ("", true);
 
-		JulianDate dtSpot = DateUtil.CreateFromYMD (
-			2015,
-			DateUtil.DECEMBER,
-			8
-		);
+		JulianDate spotDate = DateUtil.CreateFromYMD (2015, DateUtil.DECEMBER, 8);
 
-		String strCurrency = "USD";
-		String strTreasuryCode = "UST";
+		String currency = "USD";
+		String treasuryCode = "UST";
 
-		MergedDiscountForwardCurve dcFunding = FundingCurve (
-			dtSpot,
-			strCurrency
-		);
+		MergedDiscountForwardCurve fundingCurve = FundingCurve (spotDate, currency);
 
-		double[] adblTreasuryCoupon = new double[] {
+		double[] treasuryCouponArray =
+		{
 			0.0100,
 			0.0100,
 			0.0125,
@@ -590,7 +670,8 @@ public class CorporateIssueMetrics {
 			0.0300
 		};
 
-		double[] adblTreasuryYield = new double[] {
+		double[] treasuryYieldArray =
+		{
 			0.00692,
 			0.00945,
 			0.01257,
@@ -600,15 +681,15 @@ public class CorporateIssueMetrics {
 			0.02972
 		};
 
-		Map<String, GovvieCurve> mapGovvieCurve = GovvieCurve (
-			dtSpot,
-			strTreasuryCode,
-			adblTreasuryCoupon,
-			adblTreasuryYield
+		Map<String, GovvieCurve> govvieCurveMap = GovvieCurve (
+			spotDate,
+			treasuryCode,
+			treasuryCouponArray,
+			treasuryYieldArray
 		);
 
-		CurveSurfaceQuoteContainer csqc = MarketParamsBuilder.Create (
-			dcFunding,
+		CurveSurfaceQuoteContainer curveSurfaceQuoteContainer = MarketParamsBuilder.Create (
+			fundingCurve,
 			null,
 			null,
 			null,
@@ -617,11 +698,12 @@ public class CorporateIssueMetrics {
 			null
 		);
 
-		csqc.setGovvieState (mapGovvieCurve.get ("BASE"));
+		curveSurfaceQuoteContainer.setGovvieState (govvieCurveMap.get ("BASE"));
 
 		AccumulateBondMarketQuote (
-			csqc,
-			new String[] {
+			curveSurfaceQuoteContainer,
+			new String[]
+			{
 				"01YON",
 				"02YON",
 				"03YON",
@@ -630,21 +712,55 @@ public class CorporateIssueMetrics {
 				"10YON",
 				"30YON"
 			},
-			adblTreasuryYield
+			treasuryYieldArray
 		);
 
-		Bond[] aCorporateBond = new Bond[] {
-			USDCorporate (DateUtil.CreateFromYMD (2007, 12, 20), DateUtil.CreateFromYMD (2018,  1, 15), 0.06000),
-			USDCorporate (DateUtil.CreateFromYMD (1996,  7, 25), DateUtil.CreateFromYMD (2025,  7, 15), 0.07750),
-			USDCorporate (DateUtil.CreateFromYMD (1996, 10, 29), DateUtil.CreateFromYMD (2026, 10, 15), 0.07625),
-			USDCorporate (DateUtil.CreateFromYMD (2014, 12,  9), DateUtil.CreateFromYMD (2026, 12, 15), 0.04125),
-			USDCorporate (DateUtil.CreateFromYMD (1997,  4, 29), DateUtil.CreateFromYMD (2027,  4, 29), 0.08000),
-			USDCorporate (DateUtil.CreateFromYMD (2014,  9, 25), DateUtil.CreateFromYMD (2027, 10,  1), 0.04250),
-			USDCorporate (DateUtil.CreateFromYMD (2008,  5, 22), DateUtil.CreateFromYMD (2038,  5, 15), 0.06400),
-			USDCorporate (DateUtil.CreateFromYMD (2011,  7, 21), DateUtil.CreateFromYMD (2041,  7, 15), 0.05600)
+		Bond[] corporateBondArray =
+		{
+			USDCorporate (
+				DateUtil.CreateFromYMD (2007, 12, 20),
+				DateUtil.CreateFromYMD (2018,  1, 15),
+				0.06000
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (1996,  7, 25),
+				DateUtil.CreateFromYMD (2025,  7, 15),
+				0.07750
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (1996, 10, 29),
+				DateUtil.CreateFromYMD (2026, 10, 15),
+				0.07625
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (2014, 12,  9),
+				DateUtil.CreateFromYMD (2026, 12, 15),
+				0.04125
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (1997,  4, 29),
+				DateUtil.CreateFromYMD (2027,  4, 29),
+				0.08000
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (2014,  9, 25),
+				DateUtil.CreateFromYMD (2027, 10,  1),
+				0.04250
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (2008,  5, 22),
+				DateUtil.CreateFromYMD (2038,  5, 15),
+				0.06400
+			),
+			USDCorporate (
+				DateUtil.CreateFromYMD (2011,  7, 21),
+				DateUtil.CreateFromYMD (2041,  7, 15),
+				0.05600
+			)
 		};
 
-		double[] adblCleanPrice = new double[] {
+		double[] cleanPriceArray =
+		{
 			1.08529,
 			1.27021,
 			1.27274,
@@ -655,62 +771,73 @@ public class CorporateIssueMetrics {
 			1.17460
 		};
 
-		double[] adblOAS = RVMeasures (
-			aCorporateBond,
-			dtSpot,
-			csqc,
-			adblCleanPrice
+		double[] oasArray = RVMeasures (
+			corporateBondArray,
+			spotDate,
+			curveSurfaceQuoteContainer,
+			cleanPriceArray
 		);
 
-		ValuationParams valParams = new ValuationParams (
-			dtSpot,
-			dtSpot.addBusDays (
-				3,
-				dcFunding.currency()
-			),
-			dcFunding.currency()
-		);
+		ValuationParams valuationParams =
+			new ValuationParams (spotDate, spotDate.addBusDays (3, currency), currency);
 
-		System.out.println ("\n\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\n\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		System.out.print ("\t|           BOND        ");
 
-		for (Map.Entry<String, GovvieCurve> meGovvieCurve : mapGovvieCurve.entrySet()) {
-			if ("BASE".equalsIgnoreCase (meGovvieCurve.getKey()) || "BUMP".equalsIgnoreCase (meGovvieCurve.getKey()))
-				continue;
+		for (Map.Entry<String, GovvieCurve> meGovvieCurve : govvieCurveMap.entrySet()) {
+			String scenarioKey = meGovvieCurve.getKey();
 
-			System.out.print (" | " + meGovvieCurve.getKey());
+			if ("BASE".equalsIgnoreCase (scenarioKey) || "BUMP".equalsIgnoreCase (scenarioKey)) {
+				continue;
+			}
+
+			System.out.print (" | " + scenarioKey);
 		}
 
 		System.out.println (" ||");
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
-		for (int i = 0; i < adblOAS.length; ++i) {
-			System.out.print ("\t| " + aCorporateBond[i].name());
+		for (int oasIndex = 0; oasIndex < oasArray.length; ++oasIndex) {
+			System.out.print ("\t| " + corporateBondArray[oasIndex].name());
 
-			for (Map.Entry<String, GovvieCurve> meGovvieCurve : mapGovvieCurve.entrySet()) {
-				if ("BASE".equalsIgnoreCase (meGovvieCurve.getKey()) || "BUMP".equalsIgnoreCase (meGovvieCurve.getKey()))
+			for (Map.Entry<String, GovvieCurve> meGovvieCurve : govvieCurveMap.entrySet()) {
+				String scenarioKey = meGovvieCurve.getKey();
+
+				if ("BASE".equalsIgnoreCase (scenarioKey) || "BUMP".equalsIgnoreCase (scenarioKey)) {
 					continue;
+				}
 
-				csqc.setGovvieState (meGovvieCurve.getValue());
+				curveSurfaceQuoteContainer.setGovvieState (meGovvieCurve.getValue());
 
 				System.out.print (" |     " +
 					FormatUtil.FormatDouble (
-						(adblCleanPrice[i] - aCorporateBond[i].priceFromOAS (
-							valParams,
-							csqc,
-							null,
-							adblOAS[i]
-						)) / adblCleanPrice[i],
-					2, 2, 10000.) + "     "
+						(
+							cleanPriceArray[oasIndex] - corporateBondArray[oasIndex].priceFromOAS (
+								valuationParams,
+								curveSurfaceQuoteContainer,
+								null,
+								oasArray[oasIndex]
+							)
+						) / cleanPriceArray[oasIndex],
+						2,
+						2,
+						10000.
+					) + "     "
 				);
 			}
 
 			System.out.println (" ||");
 		}
 
-		System.out.println ("\t|------------------------------------------------------------------------------------------------------------------------------------------------------||");
+		System.out.println (
+			"\t|------------------------------------------------------------------------------------------------------------------------------------------------------||"
+		);
 
 		EnvManager.TerminateEnv();
 	}

@@ -20,6 +20,11 @@ import org.drip.state.identifier.CustomLabel;
  */
 
 /*!
+ * Copyright (C) 2030 Lakshmi Krishnamurthy
+ * Copyright (C) 2029 Lakshmi Krishnamurthy
+ * Copyright (C) 2028 Lakshmi Krishnamurthy
+ * Copyright (C) 2027 Lakshmi Krishnamurthy
+ * Copyright (C) 2026 Lakshmi Krishnamurthy
  * Copyright (C) 2025 Lakshmi Krishnamurthy
  * Copyright (C) 2024 Lakshmi Krishnamurthy
  * Copyright (C) 2023 Lakshmi Krishnamurthy
@@ -111,13 +116,6 @@ import org.drip.state.identifier.CustomLabel;
  * 		<li>Construct a Term Structure Instance based off of a KLK Rational Linear Tension Spline</li>
  * 		<li>Construct a Term Structure Instance based off of a KLK Rational Quadratic Tension Spline</li>
  * </ul>
- *
- *  <br>
- *  <style>table, td, th {
- *  	padding: 1px; border: 2px solid #008000; border-radius: 8px; background-color: #dfff00;
- *		text-align: center; color:  #0000ff;
- *  }
- *  </style>
  *  
  *  <table style="border:1px solid black;margin-left:auto;margin-right:auto;">
  *		<tr><td><b>Module </b></td> <td><a href = "https://github.com/lakshmiDRIP/DROP/tree/master/ProductCore.md">Product Core Module</a></td></tr>
@@ -153,20 +151,18 @@ public class ScenarioTermStructureBuilder
 		final double[] nodeArray,
 		final SegmentCustomBuilderControl segmentCustomBuilderControl)
 	{
-		if (null == startDate || null == dateArray || null == nodeArray ||
-			null == segmentCustomBuilderControl) {
+		if (null == startDate ||
+			null == dateArray || 0 == dateArray.length ||
+			null == nodeArray || dateArray.length != nodeArray.length ||
+			null == segmentCustomBuilderControl)
+		{
 			return null;
 		}
 
-		int nodeCount = dateArray.length;
 		SegmentCustomBuilderControl[] segmentCustomBuilderControlArray =
-			new SegmentCustomBuilderControl[nodeCount - 1];
+			new SegmentCustomBuilderControl[dateArray.length - 1];
 
-		if (0 == nodeCount || nodeCount != nodeArray.length) {
-			return null;
-		}
-
-		for (int nodeIndex = 0; nodeIndex < nodeCount - 1; ++nodeIndex) {
+		for (int nodeIndex = 0; nodeIndex < nodeArray.length - 1; ++nodeIndex) {
 			segmentCustomBuilderControlArray[nodeIndex] = segmentCustomBuilderControl;
 		}
 
@@ -213,18 +209,13 @@ public class ScenarioTermStructureBuilder
 		final String[] tenorArray,
 		final double[] nodeArray)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] dateArray = new double[tenorCount];
+		double[] dateArray = new double[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -269,18 +260,13 @@ public class ScenarioTermStructureBuilder
 		final String[] tenorArray,
 		final double[] nodeArray)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] dateArray = new double[tenorCount];
+		double[] dateArray = new double[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -325,18 +311,13 @@ public class ScenarioTermStructureBuilder
 		final String[] tenorArray,
 		final double[] nodeArray)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] dateArray = new double[tenorCount];
+		double[] dateArray = new double[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -383,18 +364,13 @@ public class ScenarioTermStructureBuilder
 		final double[] nodeArray,
 		final double tension)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] dateArray = new double[tenorCount];
+		double[] dateArray = new double[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -441,18 +417,13 @@ public class ScenarioTermStructureBuilder
 		final double[] nodeArray,
 		final double tension)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] dateArray = new double[tenorCount];
+		double[] dateArray = new double[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
@@ -499,18 +470,13 @@ public class ScenarioTermStructureBuilder
 		final double[] nodeArray,
 		final double tension)
 	{
-		if (null == startDate || null == tenorArray) {
+		if (null == startDate || null == tenorArray || 0 == tenorArray.length) {
 			return null;
 		}
 
-		int tenorCount = tenorArray.length;
-		double[] dateArray = new double[tenorCount];
+		double[] dateArray = new double[tenorArray.length];
 
-		if (0 == tenorCount) {
-			return null;
-		}
-
-		for (int tenorIndex = 0; tenorIndex < tenorCount; ++tenorIndex) {
+		for (int tenorIndex = 0; tenorIndex < tenorArray.length; ++tenorIndex) {
 			dateArray[tenorIndex] = startDate.addTenor (tenorArray[tenorIndex]).julian();
 		}
 
